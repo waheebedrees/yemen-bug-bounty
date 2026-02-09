@@ -1,0 +1,7 @@
+packages:
+  - .
+
+ignoredBuiltDependencies:
+  - es5-ext
+  - sharp
+  - unrs-resolver

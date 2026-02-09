@@ -1,0 +1,10 @@
+# frontend/.dockerignore
+node_modules
+node_modules/.bin
+
+*.log
+
+.next
+
+.DS_Store
+.vscode/

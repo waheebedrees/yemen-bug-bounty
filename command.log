@@ -1,0 +1,30 @@
+mkdir yemen-bug-bounty-platform
+cd yemen-bug-bounty-platform
+
+mkdir frontend
+mkdir backend
+====================
+
+cd backend
+npm install -g @nestjs/cli
+
+
+nest new .
+cd .. 
+
+
+cd backend
+npm install @nestjs/config class-validator class-transformer
+npm install @nestjs/passport passport passport-local @nestjs/jwt passport-jwt
+npm install bcrypt
+npm install pg @nestjs/typeorm typeorm
+npm install -D @types/passport-local @types/bcrypt @types/passport-jwt
+cd ..
+
+
+
+===============================
+
+cd frontend
+pnpm create next-app .
+cd ..

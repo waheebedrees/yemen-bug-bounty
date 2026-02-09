@@ -1,0 +1,394 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// store/authStore.ts
+
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import {
+  User,
+  UserStats,
+  YemenVerificationStatusResponse,
+  MfaEnableResponse,
+  UpdateProfileData,
+} from '@/lib/types';
+import { api } from '@/lib/api';
+import { useNotificationStore } from '@/store/notificationStore';
+
+interface AuthStore {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+
+  // MFA state
+  mfaEnabled: boolean;
+  mfaRequired: boolean;
+  mfaSetupData: MfaEnableResponse | null;
+
+  // Yemen verification state
+  yemenVerificationStatus: YemenVerificationStatusResponse | null;
+
+  // User stats
+  userStats: UserStats | null;
+
+  // Auth actions
+  login: (email: string, password: string, mfaCode?: string) => Promise<boolean>;
+  register: (data: any) => Promise<void>;
+  logout: (user: User) => Promise<void>;
+  fetchProfile: () => Promise<void>;
+  getCurrentUser: () => Promise<void>;
+  clearError: () => void;
+  setUser: (user: User | null) => void;
+
+  // Password reset actions
+  forgotPassword: (email: string) => Promise<void>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
+  verifyEmail: (token: string) => Promise<void>;
+
+  // MFA actions
+  enableMfa: () => Promise<MfaEnableResponse>;
+  disableMfa: (code: string) => Promise<void>;
+  verifyMfa: (code: string) => Promise<void>;
+
+  // Yemen verification actions
+  verifyYemenId: (data: any) => Promise<void>;
+  verifyYemenPhone: (phoneNumber: string, code?: string) => Promise<void>;
+  fetchYemenVerificationStatus: () => Promise<void>;
+
+  // User profile actions
+  updateProfile: (data: UpdateProfileData) => Promise<void>;
+  fetchUserStats: () => Promise<void>;
+}
+
+export const useAuthStore = create<AuthStore>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+      mfaEnabled: false,
+      mfaRequired: false,
+      mfaSetupData: null,
+      yemenVerificationStatus: null,
+      userStats: null,
+      login: async (email: string, password: string, mfaCode?: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          const response = await api.login({ email, password, mfaCode });
+
+          if (response.requiresMfa) {
+            set({
+              mfaRequired: true,
+              isLoading: false,
+            });
+            return false;
+          }
+
+          set({
+            user: response.user,
+            isAuthenticated: true,
+            isLoading: false,
+            mfaEnabled: response.user.mfaEnabled || false,
+            mfaRequired: false,
+          });
+          return true;
+        } catch (error: any) {
+          const raw = error?.response?.data?.message ?? 'Login failed';
+          const message = typeof raw === 'string'
+            ? raw
+            : Array.isArray(raw)
+              ? raw.join(', ')
+              : raw?.message ?? JSON.stringify(raw);
+
+          // Push a toast notification for invalid credentials or other login failures
+          try {
+            useNotificationStore.getState().push({
+              type: error.response?.status === 401 ? 'error' : 'warning',
+              title: 'Login failed',
+              description: message,
+              duration: 5000,
+            });
+          } catch (notifyErr) {
+            // ignore notify failures
+          }
+
+          set({
+            error: message,
+            isLoading: false,
+          });
+          // Do not rethrow to avoid unhandled Axios error logging in UI code
+          return false;
+        }
+      },
+
+      register: async (data) => {
+        set({ isLoading: true, error: null });
+        try {
+          const response = await api.register(data);
+          set({
+            user: response.user,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Registration failed',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      
+    logout: async (user: User) => {
+        set({ isLoading: true });
+        
+        try {
+            await api.logout(user);
+        } catch (error: any) {
+            console.error('Logout API call failed:', error);
+            // Continue with local logout even if API fails
+        } finally {
+            // Always clear local state
+            set({
+                user: null,
+                isAuthenticated: false,
+                isLoading: false,
+                mfaEnabled: false,
+                mfaRequired: false,
+                mfaSetupData: null,
+                yemenVerificationStatus: null,
+                userStats: null,
+            });
+            
+            // Clear localStorage and cookies
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('auth-storage');
+                document.cookie = 'session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            }
+        }
+    },
+      fetchProfile: async () => {
+        set({ isLoading: true });
+        try {
+          const user = await api.getProfile();
+          set({
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+            mfaEnabled: user.mfaEnabled || false,
+          });
+        } catch (error: any) {
+          set({
+            user: null,
+            isAuthenticated: false,
+            isLoading: false,
+          });
+        }
+      },
+      getCurrentUser: async () => {
+        set({ isLoading: true });
+        try {
+          const user = await api.getCurrentUser();
+          set({
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+            mfaEnabled: user.mfaEnabled || false,
+          });
+        } catch (error: any) {
+          set({
+            user: null,
+            isAuthenticated: false,
+            isLoading: false,
+          });
+        }
+      },
+
+      forgotPassword: async (email: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.forgotPassword(email);
+          set({ isLoading: false });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Failed to send reset email',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      resetPassword: async (token: string, newPassword: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.resetPassword(token, newPassword);
+          set({ isLoading: false });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Failed to reset password',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      verifyEmail: async (token: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.verifyEmail(token);
+          set({ isLoading: false });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Email verification failed',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      enableMfa: async () => {
+        set({ isLoading: true, error: null });
+        try {
+          const mfaData = await api.enableMfa();
+          set({
+            mfaSetupData: mfaData,
+            isLoading: false,
+          });
+          return mfaData;
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Failed to enable MFA',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      disableMfa: async (code: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.disableMfa(code);
+          set({
+            mfaEnabled: false,
+            mfaSetupData: null,
+            isLoading: false,
+            user: get().user ? { ...get().user!, mfaEnabled: false } : null,
+          });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Failed to disable MFA',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      verifyMfa: async (code: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.verifyMfa(code);
+          set({
+            mfaEnabled: true,
+            mfaSetupData: null,
+            isLoading: false,
+            user: get().user ? { ...get().user!, mfaEnabled: true } : null,
+          });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'MFA verification failed',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      verifyYemenId: async (data: any) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.verifyYemenId(data);
+          set({ isLoading: false });
+          // Refresh verification status
+          await get().fetchYemenVerificationStatus();
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Yemen ID verification failed',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      verifyYemenPhone: async (phoneNumber: string, code?: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          await api.verifyYemenPhone(phoneNumber, code);
+          set({ isLoading: false });
+          // Refresh verification status
+          await get().fetchYemenVerificationStatus();
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Yemen phone verification failed',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      fetchYemenVerificationStatus: async () => {
+        set({ isLoading: true });
+        try {
+          const status = await api.getYemenVerificationStatus();
+          set({
+            yemenVerificationStatus: status,
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({ isLoading: false });
+        }
+      },
+
+      updateProfile: async (data: UpdateProfileData) => {
+        set({ isLoading: true, error: null });
+        try {
+          const updatedUser = await api.updateProfile(data);
+          set({
+            user: updatedUser,
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({
+            error: error.response?.data?.message || 'Failed to update profile',
+            isLoading: false,
+          });
+          throw error;
+        }
+      },
+
+      fetchUserStats: async () => {
+        set({ isLoading: true });
+        try {
+          const stats = await api.getUserStats();
+          set({
+            userStats: stats,
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      clearError: () => set({ error: null }),
+      setUser: (user) => set({ user, isAuthenticated: !!user }),
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({
+        user: state.user,
+        mfaEnabled: state.mfaEnabled,
+      }),
+    }
+  )
+);
