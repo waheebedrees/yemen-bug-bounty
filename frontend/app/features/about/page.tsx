@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/no-unescaped-entities */
-'use client';
 
-import Layout from '@/components/Layout';
+
+'use client';
+import DefaultLayout from '@/components/DefaultLayout';
 import Link from 'next/link';
 import {
     Shield, Target, Award, Users, FileText, CheckCircle,
@@ -77,7 +78,7 @@ export default function AboutPage() {
     };
 
     return (
-        <Layout showNav maxWidth="full">
+        <DefaultLayout showNav maxWidth="full">
             {/* Hero Section */}
             <section className="relative py-20 px-4 overflow-hidden">
                 <div className="container mx-auto max-w-6xl">
@@ -377,6 +378,6 @@ export default function AboutPage() {
                     </div>
                 </div>
             </section>
-        </Layout>
+        </DefaultLayout>
     );
 }

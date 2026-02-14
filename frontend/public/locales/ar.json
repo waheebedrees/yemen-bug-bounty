@@ -1,0 +1,65 @@
+{
+  "common": {
+    "welcome": "مرحباً",
+    "dashboard": "لوحة التحكم",
+    "reports": "التقارير",
+    "bounties": "المكافآت",
+    "payments": "المدفوعات",
+    "profile": "الملف الشخصي",
+    "logout": "تسجيل الخروج",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "view": "عرض",
+    "submit": "إرسال",
+    "search": "بحث",
+    "filter": "تصفية",
+    "actions": "الإجراءات"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "noAccount": "ليس لديك حساب؟",
+    "hasAccount": "لديك حساب بالفعل؟"
+  },
+  "hacker": {
+    "submitReport": "تقديم تقرير",
+    "myReports": "تقاريري",
+    "availablePrograms": "البرامج المتاحة",
+    "bountyEarned": "المكافآت المكتسبة",
+    "reputation": "السمعة",
+    "leaderboard": "تصنيف الباحثين",
+    "paymentRequest": "طلب دفعة"
+  },
+  "institution": {
+    "teamMembers": "أعضاء الفريق",
+    "programs": "البرامج",
+    "analytics": "التحليلات",
+    "settings": "الإعدادات",
+    "triage": "فرز التقارير",
+    "approveBounties": "اعتماد المكافآت",
+    "processPayments": "معالجة المدفوعات"
+  },
+  "admin": {
+    "userManagement": "إدارة المستخدمين",
+    "institutionManagement": "إدارة المؤسسات",
+    "systemConfig": "إعدادات النظام",
+    "auditLogs": "سجلات التدقيق",
+    "securityMonitoring": "مراقبة الأمن"
+  },
+  "moderator": {
+    "contentModeration": "مراجعة المحتوى",
+    "disputeResolution": "حل النزاعات",
+    "sensitiveContent": "المحتوى الحساس"
+  },
+  "errors": {
+    "required": "هذا الحقل مطلوب",
+    "invalidEmail": "البريد الإلكتروني غير صالح",
+    "invalidPhone": "رقم الهاتف غير صالح",
+    "passwordMismatch": "كلمات المرور غير متطابقة"
+  }
+}

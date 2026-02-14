@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import Link from 'next/link';
-import Layout from '@/components/Layout';
-import { Mail, ArrowRight, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
+import { ArrowRight, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
+import DefaultLayout from '@/components/DefaultLayout';
 
 export default function VerifyEmailPage() {
     const router = useRouter();
@@ -47,7 +47,7 @@ export default function VerifyEmailPage() {
 
     if (verifying) {
         return (
-            <Layout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
+            <DefaultLayout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-sm space-y-8">
                     <div className="bg-black/80 backdrop-blur-md border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
                         <div className="text-center">
@@ -61,13 +61,13 @@ export default function VerifyEmailPage() {
                         </div>
                     </div>
                 </div>
-            </Layout>
+            </DefaultLayout>
         );
     }
 
     if (success) {
         return (
-            <Layout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
+            <DefaultLayout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-sm space-y-8">
                     <div className="bg-black/80 backdrop-blur-md border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
                         <div className="text-center mb-6">
@@ -95,12 +95,12 @@ export default function VerifyEmailPage() {
                         </div>
                     </div>
                 </div>
-            </Layout>
+            </DefaultLayout>
         );
     }
 
     return (
-        <Layout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
+        <DefaultLayout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
             <div className="w-full max-w-sm space-y-8">
                 <div className="bg-black/80 backdrop-blur-md border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
                     <div className="text-center mb-6">
@@ -131,6 +131,6 @@ export default function VerifyEmailPage() {
                     </div>
                 </div>
             </div>
-        </Layout>
+        </DefaultLayout>
     );
 }

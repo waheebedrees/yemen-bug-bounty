@@ -23,8 +23,7 @@ export class SessionMiddleware implements NestMiddleware {
 
     if (sessionToken) {
       try {
-      const sessionData = await this.sessionService.validateSession(sessionToken);
-
+      const sessionData = await this.sessionService.validateSessionByToken(sessionToken);
         if (sessionData) {
           req.user = sessionData.user;
           req.session = sessionData.session;

@@ -1,17 +1,16 @@
 /* eslint-disable react/no-unescaped-entities */
 
-import Layout from "@/components/Layout";
 import Hero from '@/components/Hero';
 import Card from '@/components/Card';
+import DefaultLayout from '@/components/DefaultLayout';
 
 export default function FAQPage() {
     return (
-        <Layout>
+        <DefaultLayout>
             <Hero title="Frequently Asked Questions" subtitle="Find answers to common questions about our bug bounty platform.">
-                <div className="mt-4 text-sm text-red-300/80">Still have questions? <a href="mailto:contact@yemen-bug-bounty.com" className="text-red-400 hover:underline">contact@yemen-bug-bounty.com</a> or join our <a href="https://discord.gg/yemen-bug-bounty" className="text-red-400 hover:underline">Discord</a>.</div>
+                <div className="mt-4 text-sm text-red-300/80 ">Still have questions? <a href="mailto:contact@yemen-bug-bounty.com" className="text-red-400 hover:underline">contact@yemen-bug-bounty.com</a> or join our <a href="https://discord.gg/yemen-bug-bounty" className="text-red-400 hover:underline">Discord</a>.</div>
             </Hero>
-
-            <section className="max-w-6xl mx-auto px-6 py-12">
+            <section className="max-w-6xl mx-auto px-6 py-12 flex items-start gap-3 p-4 bg-red-900/10 border border-red-900/30 rounded-lg">
                 <Card>
                 <article className="prose prose-invert mx-auto">
                     <h2>How the platform works</h2>
@@ -75,6 +74,6 @@ export default function FAQPage() {
                 </article>
                 </Card>
             </section>
-        </Layout>
+        </DefaultLayout>
     );
 }

@@ -15,13 +15,17 @@ export const useUserProfile = () => {
         clearError,
     } = useAuthStore();
 
-    // Fetch user stats on mount
+    // Only fetch stats when we have a user and stats are missing
     useEffect(() => {
         if (user && !userStats && !isLoading) {
             fetchUserStats();
         }
     }, [user, userStats, fetchUserStats, isLoading]);
 
+
+    useEffect(()=>{
+        console.log("user from userprofile hooks", user)
+    } , [user])
     const handleUpdateProfile = useCallback(async (data: UpdateProfileData) => {
         try {
             await updateProfile(data);

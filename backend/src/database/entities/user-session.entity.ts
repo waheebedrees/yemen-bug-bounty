@@ -94,6 +94,10 @@ export class Session {
   @Index()
   sessionTokenHash: string; // Store only the hash, never the raw token
 
+  @Column({ nullable: true })
+  @Index()
+  lookupKey: string;
+
   @Column()
   @Index()
   refreshTokenHash: string; // For session rotation
@@ -137,7 +141,7 @@ export class Session {
 
   @Exclude()
   @Column({ type: 'varchar', length: 255, nullable: true })
-  csrfToken: string; // Store as plain text for easy comparison
+  csrfTokenHash: string; // Store as plain text for easy comparison
 
 
   isExpired(): boolean {

@@ -1,10 +1,10 @@
-import Layout from "@/components/Layout";
 import Hero from '@/components/Hero';
 import Card from '@/components/Card';
+import DefaultLayout from '@/components/DefaultLayout';
 
 export default function ServicesPage() {
   return (
-    <Layout>
+    <DefaultLayout>
       <Hero title="Services" subtitle="Security services to help you find, validate and remediate vulnerabilities faster." />
 
       <section className="max-w-6xl mx-auto px-6 py-16">
@@ -36,6 +36,6 @@ export default function ServicesPage() {
           <a href="mailto:services@yemen-bug-bounty.com" className="inline-block mt-4 bg-white text-red-900 px-4 py-2 rounded font-semibold">Contact Sales</a>
         </div>
       </section>
-    </Layout>
+    </DefaultLayout>
   );
 }

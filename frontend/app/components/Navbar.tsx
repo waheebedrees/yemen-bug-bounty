@@ -1,16 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
 import { Menu, X, Shield, FileText, Trophy, HelpCircle, LogIn, User, LogOut, Settings, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
-import { useAuth } from '@/hooks/useAuth';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
 
-export function Nav() {
+export function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const { user, isAuthenticated, logout } = useAuth();
     const pathname = usePathname();
+    const router = useRouter();
 
     const publicLinks = [
         { name: 'About', href: '/features/about', icon: Shield },
@@ -30,8 +33,9 @@ export function Nav() {
     const handleLogout = async () => {
         if (user) {
             await logout(user);
+              router.push('/');
+
             setIsUserMenuOpen(false);
-            window.location.href = '/';
         }
     };
 

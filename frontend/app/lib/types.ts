@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // User Types
 export interface User {
   id: string;
@@ -11,9 +12,23 @@ export interface User {
   mfaEnabled?: boolean;
   yemenVerified?: boolean;
   yemenVerificationStatus?: YemenVerificationStatus;
-  phoneNumber?: string;
   createdAt?: string;
   updatedAt?: string;
+  governorate?: YemeniGovernorate;
+  city?: string;
+  phoneNumber?: string;
+  role?: UserRole;
+}
+
+
+export type UserRole = 'hacker' | 'institution_admin' | 'platform_admin' | 'moderator' | 'government_official';
+export type UserStatus = 'pending' | 'active' | 'suspended' | 'banned';
+
+export interface YemeniGovernorate {
+  id: number;
+  governorateCode: string;
+  governorateName: string;
+  arabicName?: string;
 }
 
 // Authentication Types
@@ -30,6 +45,12 @@ export interface RegisterCredentials {
   lastName: string;
 }
 
+export interface Session {
+  id: string;
+  deviceInfo: any;
+  lastActivityAt: string;
+  expiresAt: string;
+}
 export interface AuthResponse {
   user: User;
   sessionId: string;

@@ -24,7 +24,6 @@ export default function YemenVerification() {
         error,
         verifyId,
         verifyPhone,
-        refreshStatus,
         clearError,
     } = useYemenVerification();
 
@@ -181,7 +180,7 @@ export default function YemenVerification() {
 
                 <Tabs defaultValue="id" className="w-full">
                     <TabsList className="grid w-full grid-cols-2 bg-black/40 border border-red-900/50">
-                        <TabsTrigger value="id" className="data-[state=active]:bg-red-900/40 data-[state=active]:text-red-400 font-mono text-xs">
+                        <TabsTrigger value="id"   className="data-[state=active]:bg-red-900/40 data-[state=active]:text-red-400 font-mono text-xs">
                             ID Verification
                         </TabsTrigger>
                         <TabsTrigger value="phone" className="data-[state=active]:bg-red-900/40 data-[state=active]:text-red-400 font-mono text-xs">

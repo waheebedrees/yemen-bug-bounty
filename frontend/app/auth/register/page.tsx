@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import Link from 'next/link';
-import Layout from '@/components/Layout';
 import { Lock, Mail, ArrowRight, AlertCircle, User, Eye, EyeOff, CheckCircle } from 'lucide-react';
-
-export default function RegisterPage() {
+import DefaultLayout from '@/components/DefaultLayout';
+function RegisterForm() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     firstName: '',
@@ -61,7 +60,7 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <Layout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
+      <DefaultLayout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
         <div className="w-full max-w-md space-y-8">
           <div className="bg-black/80 backdrop-blur-md border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
             <div className="text-center mb-6">
@@ -91,12 +90,12 @@ export default function RegisterPage() {
             </div>
           </div>
         </div>
-      </Layout>
+      </DefaultLayout>
     );
   }
 
   return (
-    <Layout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
+    <DefaultLayout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         <div className="bg-black/80 backdrop-blur-md border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
           <div className="text-center mb-6">
@@ -275,6 +274,16 @@ export default function RegisterPage() {
           </div>
         </div>
       </div>
-    </Layout>
+    </DefaultLayout>
   );
+}
+
+
+
+
+export default function RegisterPage() {
+  return (
+      <Suspense fallback={<div className="text-red-500 font-mono">Loading...</div>}>
+        <RegisterForm />
+      </Suspense>  );
 }

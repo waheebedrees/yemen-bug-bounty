@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // lib/api.ts
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 import {
   LoginCredentials,
   User,
@@ -26,6 +26,7 @@ import {
   UserBounty,
   PaginationParams,
   PaginatedResponse,
+  Session
 } from './types';
 
 export interface ApiResponse<T = any> {
@@ -43,10 +44,28 @@ export interface ApiResponse<T = any> {
     [key: string]: any;
   };
 }
+function getCookie(name: string): string | null {
+    if (typeof document === 'undefined') return null;
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
+    return null;
+  }
+
+function clearCookiesOnFrontend(): void {
+    if (typeof window === 'undefined') return;
+    // Clear cookies by setting them to expire in the past
+    document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+    document.cookie = 'csrf_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+    
+    // Also clear from localStorage/sessionStorage if you're storing anything there
+    localStorage.removeItem('auth-storage');
+    sessionStorage.removeItem('csrf_token');
+    sessionStorage.clear();
+}
+
 class ApiClient {
   private client: AxiosInstance;
-  private csrfToken: string | null = null;
-
   constructor() {
     this.client = axios.create({
       baseURL: "http://localhost:5000",
@@ -59,227 +78,81 @@ class ApiClient {
     this.setupInterceptors();
   }
 
+  
   private setupInterceptors() {
     // Request interceptor to add CSRF token
     this.client.interceptors.request.use(
-      (config) => {
-        // Only add CSRF token for non-GET requests
-        if (config.method && !['get', 'GET', 'head', 'HEAD', 'options', 'OPTIONS'].includes(config.method)) {
-          const csrfToken = this.getCsrfToken();
-          if (csrfToken && config.headers) {
-            config.headers['x-csrf-token'] = csrfToken;
+      async (config: InternalAxiosRequestConfig) => {
+        // Skip CSRF for GET requests and auth endpoints
+        const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
+        const authEndpoints = ['/auth/login', '/auth/register'];
+        if (
+          !safeMethods.includes(config.method?.toUpperCase() || '') &&
+          !authEndpoints.some(endpoint => config.url?.includes(endpoint))
+        ) {
+          try {
+            // Get CSRF token from cookie (set by server)
+            const csrfToken = getCookie('csrf_token');
+            if (csrfToken && config.headers) {
+              config.headers['x-csrf-token'] = csrfToken;
+            }
+          } catch (error) {
+            console.warn('CSRF token not available');
           }
         }
         return config;
       },
       (error) => Promise.reject(error)
     );
-
-    // Response interceptor
     this.client.interceptors.response.use(
-      (response: AxiosResponse) => {
-        // After successful response, extract CSRF token from cookies if present
-        if (response.headers['set-cookie']) {
-          this.extractCsrfTokenFromSetCookie(response.headers['set-cookie']);
-
-        }
-        return response;
-      },
+      (response) => response,
       async (error) => {
-        const originalRequest = error.config;
-
-        if (error.response?.status === 401) {
-          // Don't redirect for login/logout requests
-          if (originalRequest.url !== '/api/auth/login' && originalRequest.url !== '/api/auth/logout') {
-            // Clear auth state
-            this.clearCsrfToken();
-
-            // If we're on a public marketing page, do not force redirect to login
-            if (typeof window !== 'undefined') {
-              const publicPaths = ['/', '/about', '/faq', '/features', '/services', '/teams'];
-              const pathname = window.location.pathname || '/';
-              const isPublic = publicPaths.some(p => pathname === p || pathname.startsWith(p + '/'));
-              if (isPublic) {
-                // don't navigate away from public content; let the UI show logged-out state
-                return Promise.reject(error);
-              }
-
-              // Redirect to login page
-              window.location.href = '/login?session=expired';
-            }
-          }
+        // Don't log 401 errors - they're normal for logout
+        if (error.response?.status !== 401) {
+          console.error('API Error:', error.response?.status, error.message);
         }
-
-        if (error.response?.status === 403 && error.config?.url !== '/api/auth/login') {
-          // CSRF token issues (but not for login attempts)
-          // console.error('CSRF token validation failed');
-          // Try to get a new CSRF token
-          await this.refreshCsrfToken();
-        }
-        return Promise.reject(error);
-
+            return Promise.reject(error);
       }
     );
-  }
-
-  private extractCsrfTokenFromSetCookie(setCookieHeaders: string[] | string): void {
-    if (!setCookieHeaders) return;
-
-    const headers = Array.isArray(setCookieHeaders) ? setCookieHeaders : [setCookieHeaders];
-    console.log("headers", headers)
-    for (const header of headers) {
-      const cookieMatch = header.match(/csrf_token=([^;]+)/);
-      if (cookieMatch) {
-        this.csrfToken = cookieMatch[1];
-        break;
-      }
-    }
-      console.log("this.csrfToken headers", this.csrfToken )
 
   }
-
-  private async refreshCsrfToken(): Promise<void> {
-    try {
-      const response = await this.client.get('/api/auth/csrf-token');
-      if (response.data.csrfToken) {
-        this.csrfToken = response.data.csrfToken;
-      }
-    } catch (error) {
-      console.error('Failed to refresh CSRF token:', error);
-    }
-  }
-
-  private getCsrfToken(): string | null {
-    if (typeof window === 'undefined') return null;
-
-    // Try to get from memory first
-    if (this.csrfToken) return this.csrfToken;
-
-    // Fallback to cookie
-    const cookies = document.cookie.split(';');
-    for (const cookie of cookies) {
-      const [name, value] = cookie.trim().split('=');
-      if (name === 'csrf_token') {
-        this.csrfToken = decodeURIComponent(value);
-        return this.csrfToken;
-      }
-    }
-    return null;
-  }
-
-  public setCsrfToken(token: string) {
-    this.csrfToken = token;
-  }
-
-  public clearCsrfToken() {
-    this.csrfToken = null;
-  }
-
   // Auth endpoints
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    try {
-      const url = '/api/auth/login';
-      // log the resolved base URL and endpoint for debugging 404s
-      if (typeof window !== 'undefined') {
-        // eslint-disable-next-line no-console
-        console.debug('[ApiClient] POST', (this.client.defaults.baseURL || '') + url);
-      }
-
-      const response = await this.client.post<AuthResponse>(url, credentials);
-
-      // Extract CSRF token from response cookies
-      if (response.headers['set-cookie']) {
-        this.extractCsrfTokenFromSetCookie(response.headers['set-cookie']);
-      }
-
+      const response = await this.client.post<AuthResponse>('/api/auth/login', credentials);
       return response.data;
-    } catch (error) {
-      // Improve error diagnostics for 404/other responses
-      // Prefer serializable representation when available (axios error.toJSON)
-      // eslint-disable-next-line no-console
-      try {
-        const errObj = error && typeof (error as any).toJSON === 'function' ? (error as any).toJSON() : { message: (error as any)?.message, stack: (error as any)?.stack };
-        console.debug('[ApiClient.login] Login failed:', errObj, {
-          url: (error as any)?.config?.url,
-          baseURL: this.client.defaults.baseURL,
-          status: (error as any)?.response?.status,
-          responseData: (error as any)?.response?.data,
-          responseHeaders: (error as any)?.response?.headers,
-          request: (error as any)?.request,
-        });
-      } catch (logErr) {
-        // Fallback if accessing error properties throws
-        // eslint-disable-next-line no-console
-        console.debug('[ApiClient.login] Login failed (fallback):', error);
-      }
-      // If 404, try common alternate login endpoints before failing
-      try {
-        if ((error as any)?.response?.status === 404) {
-          const alternates = ['/auth/login', '/api/auth/login'];
-          for (const alt of alternates) {
-            try {
-              // eslint-disable-next-line no-console
-              console.debug('[ApiClient.login] Trying alternate endpoint', alt);
-              const altResp = await this.client.post<AuthResponse>(alt, credentials);
-              if (altResp.headers['set-cookie']) {
-                this.extractCsrfTokenFromSetCookie(altResp.headers['set-cookie']);
-              }
-              return altResp.data;
-            } catch (altErr) {
-              // eslint-disable-next-line no-console
-              console.debug('[ApiClient.login] Alternate endpoint failed', alt, (altErr as any)?.response?.status);
-              // continue to next
-            }
-          }
-        }
-      } catch (inner) {
-        // ignore
-      }
-
-      throw error;
-    }
   }
-
   async register(credentials: RegisterCredentials): Promise<AuthResponse> {
-
     const response = await this.client.post<AuthResponse>('/api/auth/register', credentials);
-
-    // Extract CSRF token from response cookies
-    if (response.headers['set-cookie']) {
-      this.extractCsrfTokenFromSetCookie(response.headers['set-cookie']);
-    }
-
     return response.data;
   }
 
   async logout(user: User): Promise<void> {
+
     try {
       await this.client.post('/api/auth/logout', { user: user });
     } finally {
-      this.clearCsrfToken();
-      
-      // Manually clear cookies on the frontend
-      this.clearCookiesOnFrontend();
+      clearCookiesOnFrontend();
     }
   }
 
-  private clearCookiesOnFrontend(): void {
-    if (typeof window === 'undefined') return;
-    
-    // Clear cookies by setting them to expire in the past
-    document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
-    document.cookie = 'csrf_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
-    
-    // Also clear from localStorage/sessionStorage if you're storing anything there
-    localStorage.removeItem('auth-storage');
-    sessionStorage.removeItem('csrf_token');
-    sessionStorage.clear();
+  async logoutAllDevices(): Promise<void> {
+    try {
+      await this.client.post('/api/auth/logout/all');
+    } finally {
+      clearCookiesOnFrontend();
+    }
   }
-  async getProfile(): Promise<User> {
-    const response = await this.client.get<User>('/api/auth/profile');
-    return response.data;
+  async getCurrentUser(): Promise<User> {
+  console.trace('🔥 getCurrentUser called from:');
+
+  const response = await this.client.get<{ user: User }>('/api/auth/me');
+
+  return response.data.user;
+
   }
 
+
+  
   // Email Verification
   async verifyEmail(token: string): Promise<VerifyEmailResponse> {
     const response = await this.client.post<VerifyEmailResponse>('/api/v1/auth/verify-email', { token });
@@ -300,11 +173,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Token Refresh
-  async refreshToken(): Promise<RefreshTokenResponse> {
-    const response = await this.client.post<RefreshTokenResponse>('/api/v1/auth/refresh');
-    return response.data;
-  }
 
   // MFA Methods
   async enableMfa(): Promise<MfaEnableResponse> {
@@ -341,76 +209,30 @@ class ApiClient {
     return response.data;
   }
 
-  // User Profile Methods
-  async getCurrentUser(): Promise<User> {
-    const response = await this.client.get<User>('/api/users/me');
-    return response.data;
-  }
+
 
   async updateProfile(data: UpdateProfileData): Promise<User> {
-    const response = await this.client.put<User>('/api/users/me', data);
+    const response = await this.client.put<User>('/api/auth/me', data);
     return response.data;
   }
 
   async getUserStats(): Promise<UserStats> {
-    try {
       const response = await this.client.get<UserStats>('/api/auth/me/stats');
-      return response.data;
-    } catch (error) {
-      console.warn('Stats endpoint not found, using mock data');
-      return {
-        totalReports: 0,
-        acceptedReports: 0,
-        pendingReports: 0,
-        rejectedReports: 0,
-        totalEarnings: 0,
-        totalBounties: 0,
-        successRate: 0,
-        rank: undefined
-      };
-    }
+      return response.data; 
   }
 
   async getUserReports(params?: PaginationParams): Promise<PaginatedResponse<UserReport>> {
-    try {
-      const response = await this.client.get<PaginatedResponse<UserReport>>('/api/users/me/reports', {
+      const response = await this.client.get<PaginatedResponse<UserReport>>('/api/auth/me/reports', {
         params,
       });
       return response.data;
-    } catch (error) {
-      return {
-        data: [],
-        meta: {
-          pagination: {
-            page: params?.page || 1,
-            limit: params?.limit || 10,
-            total: 0,
-            pages: 0
-          }
-        }
-      };
-    }
   }
 
   async getUserBounties(params?: PaginationParams): Promise<PaginatedResponse<UserBounty>> {
-    try {
-      const response = await this.client.get<PaginatedResponse<UserBounty>>('/api/users/me/bounties', {
+      const response = await this.client.get<PaginatedResponse<UserBounty>>('/api/auth/me/bounties', {
         params,
       });
-      return response.data;
-    } catch (error) {
-      return {
-        data: [],
-        meta: {
-          pagination: {
-            page: params?.page || 1,
-            limit: params?.limit || 10,
-            total: 0,
-            pages: 0
-          }
-        }
-      };
-    }
+    return response.data;
   }
 
   // Generic methods

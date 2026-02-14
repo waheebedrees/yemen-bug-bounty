@@ -1,10 +1,10 @@
-import Layout from "@/components/Layout";
 import Hero from '@/components/Hero';
 import Card from '@/components/Card';
-
+import DefaultLayout from '@/components/DefaultLayout';
+  
 export default function PrivacyPage() {
   return (
-    <Layout>
+    <DefaultLayout>
       <Hero title="Privacy Policy" subtitle="We are committed to protecting your privacy." />
 
       <section className="max-w-6xl mx-auto px-6 py-12">
@@ -42,6 +42,6 @@ export default function PrivacyPage() {
           </section>
         </Card>
       </section>
-    </Layout>
+    </DefaultLayout>
   );
 }

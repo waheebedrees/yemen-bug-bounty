@@ -85,24 +85,6 @@ export class AuthController {
     });
   }
 
-  @Public()
-  @Post('decode')
-  async decode(
-    @Body('sessionId') sessionId: string,
-    @Res() res: Response,
-    @Req() req: Request,
-  ) {
-    let user = req.user;
-    let sessionToken = req.session.sessionTokenHash;
-    let csrfToken = req.session.csrfToken;
-    if (!user || !sessionToken || !csrfToken) {
-    }
-
-    return res.json({
-      user,
-    });
-  }
-
   @Post('logout')
   @UseGuards(AuthGuard, CsrfGuard)
   @HttpCode(HttpStatus.OK)
@@ -125,7 +107,32 @@ export class AuthController {
   this.cookieService.clearSessionCookies(res);
   
   // Redirect to login page
-  return res.redirect('http://localhost:3000/auth/login');
+  return res.send(
+    {
+      success: true,
+      message: 'Logged out successfully',
+    }
+  );
+  }
+
+
+
+  @Post('test')
+  @UseGuards(AuthGuard, CsrfGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Logout user' })
+  async test(
+    @CurrentUser() user: User,
+
+    @Body('sessionId') sessionId: string,
+    @Res() res: Response,
+    @Req() req: Request,
+  ) {
+
+    return res.json({
+      user,
+    });
   }
 
   @Post('logout/all')
@@ -204,19 +211,97 @@ export class AuthController {
     );
   }
 
-  @Get('csrf-token')
-  @Public()
-  @ApiOperation({ summary: 'Get CSRF token' })
-  getCsrfToken(
+  @Get('me/reports')
+  @UseGuards(AuthGuard, CsrfGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Get current user profile' })
+  async reports(
     @Req() req: Request,
-    @Res() res: Response
-  ) {
-    const csrfToken = req.cookies?.csrf_token;
-    return res.send( {
-      success: true,
-      csrfToken: csrfToken || null,
-    });
+    @Res() res: Response,
+  ): Promise<any> {
+    return res.send(
+       {
+        data: [],
+        meta: {
+          pagination: {
+            page: 1,
+            limit: 10,
+            total: 0,
+            pages: 0
+          }
+        }
+      }
+    );
   }
+  @Get('me/bounties')
+  @UseGuards(AuthGuard, CsrfGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Get current user profile' })
+  async bounties(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return res.send(
+       {
+        data: [],
+        meta: {
+          pagination: {
+            page: 1,
+            limit: 10,
+            total: 0,
+            pages: 0
+          }
+        }
+      }
+    );
+  }
+
+  // Yemen verification endpoints (stubs)
+  @Post('yemen/verify-id')
+  @UseGuards(AuthGuard, CsrfGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Submit Yemen ID verification' })
+  async verifyYemenId(@Body() body: any, @CurrentUser() user: User) {
+    // TODO: implement real verification logic (queueing/third-party integration)
+    return {
+      success: true,
+      message: 'Yemen ID verification submitted',
+      data: {
+        idVerified: false,
+        status: 'pending',
+      },
+    };
+  }
+
+  @Post('yemen/verify-phone')
+  @UseGuards(AuthGuard, CsrfGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Submit Yemen phone verification' })
+  async verifyYemenPhone(@Body() body: any, @CurrentUser() user: User) {
+    // TODO: implement SMS flow / verification code check
+    return {
+      success: true,
+      message: 'Yemen phone verification submitted',
+      data: {
+        phoneVerified: false,
+        status: 'pending',
+      },
+    };
+  }
+
+  @Get('yemen/status')
+  @UseGuards(AuthGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Get Yemen verification status for current user' })
+  async getYemenStatus(@CurrentUser() user: User) {
+    // Return a sensible default; replace with real lookup later
+    return {
+      idVerified: false,
+      phoneVerified: false,
+      status: 'not_verified',
+    };
+  }
+
 
   @Get('validate')
   @UseGuards(AuthGuard)

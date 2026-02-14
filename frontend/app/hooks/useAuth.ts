@@ -1,7 +1,5 @@
-// hooks/useAuth.ts
-import { useEffect } from 'react';
-import { useAuthStore } from '@/store/authStore';
 
+import { useAuthStore } from '@/store/authStore';
 export const useAuth = () => {
   const {
     user,
@@ -9,30 +7,11 @@ export const useAuth = () => {
     isLoading,
     error,
     login,
-    logout,
     register,
+    logout,
     fetchProfile,
     clearError,
   } = useAuthStore();
-
-
-
-
-
-  // Initialize auth on mount
-  // useEffect(() => {
-  //   const initializeAuth = async () => {
-  //     if (!user && !isLoading) {
-  //       try {
-  //         await fetchProfile();
-  //       } catch (error) {
-  //         console.log('Not authenticated');
-  //       }
-  //     }
-  //   };
-  //   // initializeAuth();
-  // }, []);
-
   
 
   return {
@@ -41,8 +20,9 @@ export const useAuth = () => {
     isLoading,
     error,
     login,
-    logout,
     register,
+    logout,
+    fetchProfile,
     clearError,
   };
 };

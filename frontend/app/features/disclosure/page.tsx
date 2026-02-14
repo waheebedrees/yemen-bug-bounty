@@ -1,10 +1,11 @@
-import Layout from "@/components/Layout";
 import Hero from '@/components/Hero';
 import Card from '@/components/Card';
+import DefaultLayout from '@/components/DefaultLayout';
+
 
 export default function DisclosurePage() {
   return (
-    <Layout>
+    <DefaultLayout>
       <Hero title="Responsible Disclosure" subtitle="How to report vulnerabilities and what to expect." />
 
       <section className="max-w-6xl mx-auto px-6 py-12">
@@ -40,6 +41,6 @@ export default function DisclosurePage() {
           </section>
         </Card>
       </section>
-    </Layout>
+    </DefaultLayout>
   );
 }

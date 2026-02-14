@@ -1,42 +1,29 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import Layout from '../components/Layout';
+import DashboardLayout from '@/dashboard-layout';
+
 import {
-    BarChart3, FileText, AlertTriangle, CheckCircle, Clock,
+    FileText, AlertTriangle, CheckCircle, Clock,
     TrendingUp, DollarSign, Award, Shield, Target, ArrowRight,
     Plus, Bell, Activity
 } from 'lucide-react';
 import Link from 'next/link';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function DashboardPage() {
-    const router = useRouter();
-    const { user, isAuthenticated, isLoading: authLoading } = useAuth();
-    const { userStats, isLoading: statsLoading, refreshStats } = useUserProfile();
+    const { user, isLoading: authLoading } = useAuth();
+    const { userStats} = useUserProfile();
 
-    useEffect(() => {
-        if (!authLoading && !isAuthenticated) {
-            router.push('/auth/login');
-        }
-    }, [isAuthenticated, authLoading, router]);
-
-
-    if (authLoading || !user) {
-        return (
-            <Layout showFooter={false} showNav={false}>
-                <div className="min-h-screen flex items-center justify-center">
-                    <div className="text-center">
-                        <div className="w-12 h-12 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                        <p className="text-red-400 font-mono">...</p>
-                    </div>
-                </div>
-            </Layout>
-        );
+    if (authLoading) {
+        return <LoadingSpinner message="Loading dashboard..." />;
     }
 
+    if (!user) {
+        return null; // ProtectedRoute will redirect
+    }
+    
     const stats = userStats || {
         totalReports: 0,
         acceptedReports: 0,
@@ -49,7 +36,7 @@ export default function DashboardPage() {
     };
 
     return (
-        <Layout showNav maxWidth="container">
+        <DashboardLayout showNav maxWidth="container">
             <section className="min-h-screen py-8 px-4">
                 {/* Welcome Header */}
                 <div className="mb-8">
@@ -296,6 +283,6 @@ export default function DashboardPage() {
                     )}
                 </div>
             </section>
-        </Layout>
+        </DashboardLayout>
     );
 }

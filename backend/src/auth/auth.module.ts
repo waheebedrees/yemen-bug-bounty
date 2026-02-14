@@ -10,7 +10,6 @@ import { SessionService } from './services/session.service';
 import { CookieService } from './services/cookie.service';
 import { DeviceFingerprintService } from './services/device-fingerprint.service';
 import { SessionCleanupService } from './services/session-cleanup.service';
-import { APP_GUARD, APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 
 @Module({
   imports: [

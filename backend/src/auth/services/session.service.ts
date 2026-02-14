@@ -31,7 +31,9 @@ export class SessionService {
   private generateCSRFToken(): string {
     return crypto.randomBytes(32).toString('hex');
   }
-
+private generateLookupKey(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
+}
   async createSession(
     user: User,
     deviceInfo: any,
@@ -59,7 +61,8 @@ export class SessionService {
       lastRotatedAt: new Date(),
       lastActivityAt: new Date(),
       isRememberMe,
-      csrfToken: csrfToken,
+      lookupKey: this.generateLookupKey(sessionToken), // KEEP THIS ONE
+      csrfTokenHash: await this.hashToken(csrfToken),
     });
 
     await this.sessionRepository.save(session);
@@ -67,44 +70,49 @@ export class SessionService {
     return { sessionToken, refreshToken, csrfToken };
   }
 
-  async validateSession(
+  async getSessionByToken(sessionToken: string): Promise<Session | null> {
+    const lookupKey = crypto.createHash('sha256').update(sessionToken).digest('hex').slice(0, 16);
+
+    const session = await this.sessionRepository.findOne({
+      where: { lookupKey, isRevoked: false },
+      relations: ['user'],
+    });
+    
+    if (!session) {
+      return null;
+    }
+    const isValidToken = await this.verifyTokenHash(sessionToken, session.sessionTokenHash);
+    if (!isValidToken || session.isExpired()) {
+      return null;
+    }
+    return session;
+  }
+
+
+  async validateSessionByToken(
     sessionToken: string,
     csrfToken?: string,
   ): Promise<{ session: Session; user: User } | null> {
-    const sessions = await this.sessionRepository.find({
-      where: { isRevoked: false },
-      relations: ['user'],
-    });
-
-    if (sessions) {
+    const session = await this.getSessionByToken(sessionToken);
+    if (!session) {
+      return null;
     }
-    for (const session of sessions) {
-      const isValidSessionToken = await this.verifyTokenHash(
-        sessionToken,
-        session.sessionTokenHash,
-      );
 
-      if (isValidSessionToken && !session.isExpired()) {
-        if (csrfToken) {
-          if (session.csrfToken !== csrfToken) {
-            console.log('CSRF token mismatch');
-            return null;
-          }
-        }
+  if (csrfToken && !(await this.verifyTokenHash(csrfToken, session.csrfTokenHash))) {
 
-        session.lastActivityAt = new Date();
-        await this.sessionRepository.save(session);
-
-        // Rotate session if needed
-        if (session.shouldRotate()) {
-          await this.rotateSession(session);
-        }
-
-        return { session, user: session.user };
-      }
+      return null;
     }
-    return null;
+    session.lastActivityAt = new Date();
+    await this.sessionRepository.save(session);
+
+    // Rotate session if needed
+    if (session.shouldRotate()) {
+      await this.rotateSession(session);
+    }
+
+    return { session, user: session.user };
   }
+
 
   async rotateSession(session: Session): Promise<{ newSessionToken: string }> {
     const newSessionToken = this.generateToken();
@@ -181,6 +189,6 @@ export class SessionService {
       return false;
     }
 
-    return this.verifyTokenHash(csrfToken, session.csrfToken);
+    return this.verifyTokenHash(csrfToken, session.csrfTokenHash);
   }
 }

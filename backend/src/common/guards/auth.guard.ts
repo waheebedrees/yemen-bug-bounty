@@ -30,7 +30,7 @@ export class AuthGuard implements CanActivate {
 
     // Get session token from cookie
     const sessionToken = request.cookies?.session_token;
-    console.log("AuthGuard - sessionToken:", sessionToken);
+    // console.log("AuthGuard - sessionToken:", sessionToken);
 
   
     if (!sessionToken) {
@@ -38,17 +38,14 @@ export class AuthGuard implements CanActivate {
     }
     try {
       // Validate session
-      const sessionData = await this.sessionService.validateSession(sessionToken);
-      if(!sessionData)
-
+      const sessionData = await this.sessionService.validateSessionByToken(sessionToken);
       if (!sessionData) {
         throw new UnauthorizedException('Invalid');
       }
-      // Attach user and session to request
       request.user = sessionData.user;
       request.session = sessionData.session;
-      console.log("AuthGuard - User attached:", sessionData.user.email);
-      
+      // console.log("AuthGuard - User attached:", sessionData.user.email);
+      // console.log("AuthGuard - Session attached:", sessionData.session.id);
       return true;
 
       // Attach user and session to request

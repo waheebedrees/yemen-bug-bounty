@@ -1,17 +1,13 @@
 
 'use client';
-
-
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useAuth } from '@/hooks/useAuth';
 import Link from 'next/link';
-import Layout from '@/components/Layout';
 import { Lock, Mail, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useState, Suspense } from 'react';
-
+import { useAuth } from '@/hooks/useAuth';
 
 const loginSchema = z.object({
     email: z.string().email('Invalid email address'),
@@ -44,13 +40,12 @@ function LoginForm() {
                 router.push(redirect);
             }
         } catch (err) {
-            // error handled in store (toast + inline message); no further action
         }
     };
 
     return (
         <div className="w-full max-w-sm space-y-8">
-            <div className="bg-black/80 backdrop-blur-md border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
+            <div className=" border border-red-900/40 rounded-xl p-6 shadow-[0_0_50px_rgba(220,38,38,0.05)]">
                 <div className="text-center mb-6">
                     <h1 className="text-2xl font-bold text-red-500 mb-2 font-mono tracking-wider">WELCOME BACK</h1>
                     <p className="text-red-300/60 font-mono text-xs">Sign in to continue hunting</p>
@@ -140,12 +135,14 @@ function LoginForm() {
     );
 }
 
+
+
 export default function LoginPage() {
-    return (
-        <Layout className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" showNav={false} showFooter={false}>
-            <Suspense fallback={<div className="text-red-500 font-mono">Loading...</div>}>
-                <LoginForm />
-            </Suspense>
-        </Layout>
-    );
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <Suspense fallback={<div className="text-red-500 font-mono">Loading...</div>}>
+        <LoginForm />
+      </Suspense>
+    </div>
+  );
 }

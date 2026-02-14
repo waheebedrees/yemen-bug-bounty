@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/useYemenVerification.ts
-import { useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { YemenIdVerification } from '@/lib/types';
 
@@ -13,13 +13,6 @@ export const useYemenVerification = () => {
         fetchYemenVerificationStatus,
         clearError,
     } = useAuthStore();
-
-    // Fetch verification status on mount
-    useEffect(() => {
-        if (!yemenVerificationStatus) {
-            fetchYemenVerificationStatus();
-        }
-    }, [yemenVerificationStatus, fetchYemenVerificationStatus]);
 
     const handleVerifyId = async (data: YemenIdVerification) => {
         try {

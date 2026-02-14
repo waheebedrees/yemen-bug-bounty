@@ -1,11 +1,10 @@
 /* eslint-disable react/no-unescaped-entities */
-import Layout from "@/components/Layout";
 import Hero from '@/components/Hero';
 import Card from '@/components/Card';
-
+import DashboardLayout from "@/dashboard-layout";
 export default function TermsPage() {
   return (
-    <Layout>
+    <DashboardLayout>
       <Hero title="Terms of Service" subtitle="By using our services you agree to the following terms and conditions." />
 
       <section className="max-w-6xl mx-auto px-6 py-12">
@@ -53,6 +52,6 @@ export default function TermsPage() {
           </section>
         </Card>
       </section>
-    </Layout>
+    </DashboardLayout>
   );
 }

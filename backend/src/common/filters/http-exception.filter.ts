@@ -27,11 +27,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? exception.getResponse()
         : 'Internal server error';
 
-    // Log error
-    this.logger.error(
-      `${request.method} ${request.url} ${status}`,
-      exception instanceof Error ? exception.stack : '',
-    );
+    // Log based on severity: treat client auth errors as warnings to avoid noise
+    if (status >= 500) {
+      this.logger.error(
+        `${request.method} ${request.url} ${status}`,
+        exception instanceof Error ? exception.stack : '',
+      );
+    } else if (status === 401 || status === 403) {
+      this.logger.warn(`${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`);
+    } else {
+      this.logger.log(`${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`);
+    }
 
     response.status(status).json({
       statusCode: status,

@@ -1,6 +1,6 @@
-import Layout from "@/components/Layout";
 import Hero from '@/components/Hero';
 import Card from '@/components/Card';
+import DefaultLayout from '@/components/DefaultLayout';
 
 const people = [
   { name: 'Aisha Al-Hadid', role: 'Head of Security', bio: '15+ years building secure platforms and leading incident response.' },
@@ -11,7 +11,7 @@ const people = [
 
 export default function TeamsPage() {
   return (
-    <Layout>
+    <DefaultLayout>
       <Hero title="Our Team" subtitle="A cross-functional team of security professionals, researchers and engineers." />
 
       <section className="max-w-6xl mx-auto px-6 py-16 grid gap-8 md:grid-cols-2">
@@ -30,6 +30,6 @@ export default function TeamsPage() {
           <p className="text-red-300/80">We run private and public programs, and partner with organizations for long-term security engagements. To discuss a program or open a partnership, email <a href="mailto:team@yemen-bug-bounty.com" className="text-red-400 hover:underline">team@yemen-bug-bounty.com</a>.</p>
         </div>
       </section>
-    </Layout>
+    </DefaultLayout>
   );
 }

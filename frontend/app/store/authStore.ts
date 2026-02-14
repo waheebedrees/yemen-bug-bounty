@@ -18,7 +18,10 @@ interface AuthStore {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  isInitialized: boolean; // Track if we've checked session
+  rehydrated: boolean; // ADD THIS
 
+  
   // MFA state
   mfaEnabled: boolean;
   mfaRequired: boolean;
@@ -30,12 +33,13 @@ interface AuthStore {
   // User stats
   userStats: UserStats | null;
 
+  initialize: () => Promise<void>; // NEW: Initialize and validate session
+
   // Auth actions
   login: (email: string, password: string, mfaCode?: string) => Promise<boolean>;
   register: (data: any) => Promise<void>;
   logout: (user: User) => Promise<void>;
   fetchProfile: () => Promise<void>;
-  getCurrentUser: () => Promise<void>;
   clearError: () => void;
   setUser: (user: User | null) => void;
 
@@ -57,7 +61,10 @@ interface AuthStore {
   // User profile actions
   updateProfile: (data: UpdateProfileData) => Promise<void>;
   fetchUserStats: () => Promise<void>;
+  
 }
+
+
 
 export const useAuthStore = create<AuthStore>()(
   persist(
@@ -68,26 +75,60 @@ export const useAuthStore = create<AuthStore>()(
       error: null,
       mfaEnabled: false,
       mfaRequired: false,
+      rehydrated: false, // Initialize as false
+
+      
       mfaSetupData: null,
       yemenVerificationStatus: null,
       userStats: null,
-      login: async (email: string, password: string, mfaCode?: string) => {
+      
+      isInitialized: false, // Start as false
+      // In store/authStore.ts, update the initialize function:
+      initialize: async () => {
+        if (get().isInitialized) return;
+        
+        set({ isLoading: true });
+        
+        // Add a small delay to ensure cookies are available
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        try {
+          const user = await api.getCurrentUser();
+          set({
+            user,
+            isAuthenticated: true,
+            isInitialized: true,
+            isLoading: false,
+            error: null,
+          });
+        } catch (error: any) {
+          console.log('Initialize: No valid session');
+          set({
+            user: null,
+            isAuthenticated: false,
+            isInitialized: true,
+            isLoading: false,
+            error: null, // Don't set error for 401
+          });
+        }
+      },
+     login: async (email: string, password: string, mfaCode?: string) => {
         set({ isLoading: true, error: null });
         try {
           const response = await api.login({ email, password, mfaCode });
-
-          if (response.requiresMfa) {
-            set({
-              mfaRequired: true,
-              isLoading: false,
-            });
-            return false;
-          }
+          // if (response.requiresMfa) {
+          //   set({
+          //     mfaRequired: true,
+          //     isLoading: false,
+          //   });
+          //   return false;
+          // }
 
           set({
             user: response.user,
             isAuthenticated: true,
             isLoading: false,
+            isInitialized: true,
             mfaEnabled: response.user.mfaEnabled || false,
             mfaRequired: false,
           });
@@ -100,7 +141,6 @@ export const useAuthStore = create<AuthStore>()(
               ? raw.join(', ')
               : raw?.message ?? JSON.stringify(raw);
 
-          // Push a toast notification for invalid credentials or other login failures
           try {
             useNotificationStore.getState().push({
               type: error.response?.status === 401 ? 'error' : 'warning',
@@ -109,7 +149,6 @@ export const useAuthStore = create<AuthStore>()(
               duration: 5000,
             });
           } catch (notifyErr) {
-            // ignore notify failures
           }
 
           set({
@@ -140,54 +179,39 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       
-    logout: async (user: User) => {
-        set({ isLoading: true });
-        
-        try {
-            await api.logout(user);
-        } catch (error: any) {
-            console.error('Logout API call failed:', error);
-            // Continue with local logout even if API fails
-        } finally {
-            // Always clear local state
-            set({
-                user: null,
-                isAuthenticated: false,
-                isLoading: false,
-                mfaEnabled: false,
-                mfaRequired: false,
-                mfaSetupData: null,
-                yemenVerificationStatus: null,
-                userStats: null,
-            });
-            
-            // Clear localStorage and cookies
-            if (typeof window !== 'undefined') {
-                localStorage.removeItem('auth-storage');
-                document.cookie = 'session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-                document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-            }
-        }
-    },
-      fetchProfile: async () => {
-        set({ isLoading: true });
-        try {
-          const user = await api.getProfile();
-          set({
-            user,
-            isAuthenticated: true,
-            isLoading: false,
-            mfaEnabled: user.mfaEnabled || false,
-          });
-        } catch (error: any) {
-          set({
-            user: null,
-            isAuthenticated: false,
-            isLoading: false,
-          });
-        }
+      
+      logout: async (user: User) => {
+          set({ isLoading: true });
+          
+          try {
+              await api.logout(user);
+          } catch (error: any) {
+              console.error('Logout API call failed:', error);
+              // Continue with local logout even if API fails
+          } finally {
+              // Always clear local state
+              set({
+                  user: null,
+                  isAuthenticated: false,
+                  isLoading: false,
+                  mfaEnabled: false,
+                  mfaRequired: false,
+                  mfaSetupData: null,
+                  yemenVerificationStatus: null,
+                  userStats: null,
+                  isInitialized: true,
+
+              });
+              
+              // Clear localStorage and cookies
+              if (typeof window !== 'undefined') {
+                  localStorage.removeItem('auth-storage');
+                  document.cookie = 'session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                  document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+              }
+          }
       },
-      getCurrentUser: async () => {
+      fetchProfile: async () => {
         set({ isLoading: true });
         try {
           const user = await api.getCurrentUser();
@@ -205,6 +229,7 @@ export const useAuthStore = create<AuthStore>()(
           });
         }
       },
+
 
       forgotPassword: async (email: string) => {
         set({ isLoading: true, error: null });
@@ -389,6 +414,12 @@ export const useAuthStore = create<AuthStore>()(
         user: state.user,
         mfaEnabled: state.mfaEnabled,
       }),
+
+      onRehydrateStorage: () => (state) => {
+         if (state) {
+          state.rehydrated = true;
+          state.isAuthenticated = !!state.user; }
+      },
     }
   )
 );

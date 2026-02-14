@@ -30,7 +30,6 @@ export class AuthService {
     private sessionService: SessionService,
     private cookieService: CookieService,
     private deviceFingerprintService: DeviceFingerprintService,
-    private configService: ConfigService,
   ) {}
 
   toSafeObject(user: User) {

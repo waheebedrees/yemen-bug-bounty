@@ -36,8 +36,8 @@ export class CsrfGuard implements CanActivate {
     // Get CSRF token from cookie and header
     const csrfCookie = request.cookies?.csrf_token;
     const csrfHeader = request.headers['x-csrf-token'] as string;
-    console.log('CSRF Cookie:', csrfCookie);
-    console.log('CSRF Header:', csrfHeader);
+    // console.log('CSRF Cookie:', csrfCookie);
+    // console.log('CSRF Header:', csrfHeader);
 
     // Check if both tokens exist
     if (!csrfCookie || !csrfHeader) {
@@ -50,24 +50,20 @@ export class CsrfGuard implements CanActivate {
       console.log('CSRF tokens do not match');
       throw new ForbiddenException('Invalid CSRF token');
     }
-
-    // Additional validation with session
-    if (request.session && request.session.id) {
+      if (request.session && request.session.id) {
       try {
-        const session = await this.sessionService.sessionRepository.findOne({
-          where: { id: request.session.id, isRevoked: false },
-        });
-
-        if (!session || session.csrfToken !== csrfHeader) {
-          console.log('Session CSRF validation failed');
+        const isValid = await this.sessionService.validateCSRFToken(
+          request.session.id,
+          csrfHeader,
+        );
+        if (!isValid) {
           throw new ForbiddenException('CSRF token validation failed');
         }
       } catch (error) {
-          console.log('Session validation error:', error.message);
+          // Log the error if needed, but don't expose details
           throw new ForbiddenException('CSRF token validation failed');
       }
     }
-
     return true;
   }
 }
