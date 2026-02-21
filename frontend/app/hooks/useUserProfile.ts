@@ -2,7 +2,7 @@
 // hooks/useUserProfile.ts
 import { useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
-import { UpdateProfileData } from '@/lib/types';
+import { UpdateProfileData } from '@/types';
 
 export const useUserProfile = () => {
     const {
@@ -24,7 +24,6 @@ export const useUserProfile = () => {
 
 
     useEffect(()=>{
-        console.log("user from userprofile hooks", user)
     } , [user])
     const handleUpdateProfile = useCallback(async (data: UpdateProfileData) => {
         try {

@@ -11,8 +11,10 @@ export const useAuth = () => {
     logout,
     fetchProfile,
     clearError,
+    clear,
   } = useAuthStore();
   
+
 
   return {
     user,
@@ -24,5 +26,6 @@ export const useAuth = () => {
     logout,
     fetchProfile,
     clearError,
+    clear,
   };
 };

@@ -1,39 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan } from 'typeorm';
-import * as crypto from 'crypto';
-import * as bcrypt from 'bcrypt';
-import { ConfigService } from '@nestjs/config';
 import { User } from 'src/database/entities';
-import { Session } from 'src/database/entities/user-session.entity';
-
+import { UserSession } from '../../database/entities/UserSession.entity';
+import { CryptoService } from 'src/security/crypto/crypto.service';
+import { SessionActivity } from 'src/database/entities';
 @Injectable()
 export class SessionService {
-  private readonly SALT_ROUNDS = 12;
-
+  private readonly logger = new Logger(SessionService.name);
   constructor(
-    @InjectRepository(Session)
-    public sessionRepository: Repository<Session>,
+    @InjectRepository(UserSession)
+    private sessionRepository: Repository<UserSession>,
+    @InjectRepository(SessionActivity)
+    private readonly activityRepository: Repository<SessionActivity>,
+    private cryptoService: CryptoService,
   ) {}
-
-  private hashToken(token: string): Promise<string> {
-    return bcrypt.hash(token, this.SALT_ROUNDS);
-  }
-
-  public verifyTokenHash(token: string, hash: string): Promise<boolean> {
-    return bcrypt.compare(token, hash);
-  }
-
-  private generateToken(): string {
-    return crypto.randomBytes(64).toString('hex');
-  }
-
-  private generateCSRFToken(): string {
-    return crypto.randomBytes(32).toString('hex');
-  }
-private generateLookupKey(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
-}
   async createSession(
     user: User,
     deviceInfo: any,
@@ -43,81 +24,86 @@ private generateLookupKey(token: string): string {
     refreshToken: string;
     csrfToken: string;
   }> {
-    const sessionToken = this.generateToken();
-    const refreshToken = this.generateToken();
-    const csrfToken = this.generateCSRFToken();
-
+    const sessionToken = this.cryptoService.generateSessionToken();
+    const refreshToken = this.cryptoService.generateSessionToken();
+    const csrfToken = this.cryptoService.generateCSRFToken();
     const sessionDuration = isRememberMe
       ? 30 * 24 * 60 * 60 * 1000 // 30 days
-      : 24 * 60 * 60 * 1000; // 1 day
+      : // : 1000; // 1 day
+        24 * 60 * 60 * 1000; // 1 day
 
     const session = this.sessionRepository.create({
-      sessionTokenHash: await this.hashToken(sessionToken),
-      refreshTokenHash: await this.hashToken(refreshToken),
+      sessionTokenHash: await this.cryptoService.hashToken(sessionToken),
+      refreshTokenHash: await this.cryptoService.hashToken(refreshToken),
       user,
       userId: user.id,
       deviceInfo,
       expiresAt: new Date(Date.now() + sessionDuration),
       lastRotatedAt: new Date(),
-      lastActivityAt: new Date(),
+      lastActiveAt: new Date(),
       isRememberMe,
-      lookupKey: this.generateLookupKey(sessionToken), // KEEP THIS ONE
-      csrfTokenHash: await this.hashToken(csrfToken),
+      lookupKey: this.cryptoService.generateLookupKey(sessionToken), // KEEP THIS ONE
+      csrfTokenHash: await this.cryptoService.hashToken(csrfToken),
     });
-
     await this.sessionRepository.save(session);
-
     return { sessionToken, refreshToken, csrfToken };
   }
 
-  async getSessionByToken(sessionToken: string): Promise<Session | null> {
-    const lookupKey = crypto.createHash('sha256').update(sessionToken).digest('hex').slice(0, 16);
+  async getSessionByToken(sessionToken: string): Promise<UserSession | null> {
+    const lookupKey = this.cryptoService.generateLookupKey(sessionToken);
 
     const session = await this.sessionRepository.findOne({
       where: { lookupKey, isRevoked: false },
       relations: ['user'],
     });
-    
+
     if (!session) {
       return null;
     }
-    const isValidToken = await this.verifyTokenHash(sessionToken, session.sessionTokenHash);
+    const isValidToken = await this.cryptoService.verifyToken(
+      sessionToken,
+      session.sessionTokenHash,
+    );
     if (!isValidToken || session.isExpired()) {
       return null;
     }
     return session;
   }
 
-
   async validateSessionByToken(
     sessionToken: string,
     csrfToken?: string,
-  ): Promise<{ session: Session; user: User } | null> {
+  ): Promise<{ session: UserSession; user: User } | null> {
     const session = await this.getSessionByToken(sessionToken);
     if (!session) {
       return null;
     }
 
-  if (csrfToken && !(await this.verifyTokenHash(csrfToken, session.csrfTokenHash))) {
-
+    if (
+      csrfToken &&
+      !(await this.cryptoService.verifyHash(csrfToken, session.csrfTokenHash))
+    ) {
       return null;
     }
-    session.lastActivityAt = new Date();
+
+    session.lastActiveAt = new Date();
     await this.sessionRepository.save(session);
 
     // Rotate session if needed
-    if (session.shouldRotate()) {
-      await this.rotateSession(session);
-    }
+    // if (session.shouldRotate()) {
+    //   await this.rotateSession(session);
+    // }
 
     return { session, user: session.user };
   }
 
+  async rotateSession(
+    session: UserSession,
+  ): Promise<{ newSessionToken: string }> {
+    const newSessionToken = this.cryptoService.generateSessionToken();
 
-  async rotateSession(session: Session): Promise<{ newSessionToken: string }> {
-    const newSessionToken = this.generateToken();
-
-    session.sessionTokenHash = await this.hashToken(newSessionToken);
+    session.sessionTokenHash =
+      await this.cryptoService.hashToken(newSessionToken);
     session.lastRotatedAt = new Date();
 
     // Extend expiration if it's close to expiring
@@ -139,7 +125,6 @@ private generateLookupKey(token: string): string {
       { isRevoked: true },
     );
   }
-
   async revokeAllSessions(
     userId: string,
     excludeSessionId?: string,
@@ -151,10 +136,10 @@ private generateLookupKey(token: string): string {
     await this.sessionRepository.update(query, { isRevoked: true });
   }
 
-  async getUserSessions(userId: string): Promise<Session[]> {
+  async getUserSessions(userId: string): Promise<UserSession[]> {
     return this.sessionRepository.find({
       where: { userId, isRevoked: false },
-      order: { lastActivityAt: 'DESC' },
+      order: { lastActiveAt: 'DESC' },
     });
   }
 
@@ -170,7 +155,7 @@ private generateLookupKey(token: string): string {
     cutoffDate.setDate(cutoffDate.getDate() - maxInactiveDays);
 
     const result = await this.sessionRepository.update(
-      { lastActivityAt: LessThan(cutoffDate), isRevoked: false },
+      { lastActiveAt: LessThan(cutoffDate), isRevoked: false },
       { isRevoked: true },
     );
 
@@ -188,7 +173,55 @@ private generateLookupKey(token: string): string {
     if (!session) {
       return false;
     }
+    return this.cryptoService.verifyToken(csrfToken, session.csrfTokenHash);
+  }
 
-    return this.verifyTokenHash(csrfToken, session.csrfTokenHash);
+  /**
+   * Log session activity
+   */
+  async logActivity(
+    sessionId: string,
+    activityType: string,
+    endpoint: string,
+    ipAddress: string,
+    userAgent: string,
+  ): Promise<void> {
+    const activity = new SessionActivity();
+    activity.sessionId = sessionId;
+    activity.action = activityType;
+    activity.endpoint = endpoint;
+    activity.ipAddress = ipAddress;
+    activity.userAgent = userAgent;
+    activity.occurredAt = new Date();
+    await this.activityRepository.save(activity);
+  }
+
+  /**
+   * Check for suspicious activity
+   */
+  private async checkSuspiciousActivity(
+    session: UserSession,
+    currentIp: string,
+  ): Promise<void> {
+    const suspiciousReasons: string[] = [];
+
+    // Check IP change
+    if (session.deviceInfo.ip !== currentIp) {
+      suspiciousReasons.push('IP address changed');
+    }
+    // If suspicious, mark session
+    if (suspiciousReasons.length > 0) {
+      session.isRisky = true;
+      session.riskReasons = suspiciousReasons;
+      session.riskScore = Math.min(
+        100,
+        session.riskScore + suspiciousReasons.length * 20,
+      );
+      await this.sessionRepository.save(session);
+      // Log suspicious activity
+      this.logger.warn(
+        `Suspicious activity detected for session ${session.id}: ${suspiciousReasons.join(', ')}`,
+      );
+    }
   }
 }

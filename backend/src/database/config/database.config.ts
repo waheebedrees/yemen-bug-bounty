@@ -64,3 +64,24 @@ export const getMasterDatabaseConfig = (): TypeOrmModuleOptions => {
     logging: false,
   };
 };
+
+
+// database.config.ts
+import { DataSourceOptions } from 'typeorm';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import * as entities from '../entities'; // adjust path
+
+export function getDataSourceOptions(): DataSourceOptions {
+  return {
+    type: 'postgres',
+    host: process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.DB_PORT || '5432', 10),
+    username: process.env.DB_USER || 'postgres',
+    password: process.env.DB_PASSWORD || 'postgres',
+    database: process.env.DB_NAME || 'my_database',
+    entities: Object.values(entities),
+    namingStrategy: new SnakeNamingStrategy(),
+    synchronize: false,
+    migrationsRun: false,
+  };
+}

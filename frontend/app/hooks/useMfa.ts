@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/useMfa.ts
 import { useState } from 'react';
 import { useAuthStore } from '@/store/authStore';

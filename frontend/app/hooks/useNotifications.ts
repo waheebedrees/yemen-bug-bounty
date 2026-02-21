@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback } from 'react';
-import { useNotificationStore, Toast, ToastType } from '@/store/notificationStore';
+import { useNotificationStore, ToastType } from '@/store/notificationStore';
 
 export function useNotifications() {
   const push = useNotificationStore((s: any) => s.push);

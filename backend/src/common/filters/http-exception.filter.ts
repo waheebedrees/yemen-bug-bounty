@@ -34,10 +34,19 @@ export class HttpExceptionFilter implements ExceptionFilter {
         exception instanceof Error ? exception.stack : '',
       );
     } else if (status === 401 || status === 403) {
-      this.logger.warn(`${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`);
+      response.clearCookie('session_token');
+      response.clearCookie('csrf_token');
+
+      this.logger.warn(
+        `${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`,
+      );
     } else {
-      this.logger.log(`${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`);
+      this.logger.log(
+        `${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`,
+      );
     }
+
+    // Clear invalid cookies
 
     response.status(status).json({
       statusCode: status,

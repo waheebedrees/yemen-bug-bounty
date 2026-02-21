@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import * as geoip from 'geoip-lite';
 import { Request } from 'express';
 import { UAParser } from 'ua-parser-js';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class DeviceFingerprintService {
@@ -49,6 +50,23 @@ export class DeviceFingerprintService {
     };
   }
 
+  private generateDeviceId(userAgent: string): string {
+    return crypto
+      .createHash('sha256')
+      .update(userAgent + Date.now().toString())
+      .digest('hex')
+      .substring(0, 32);
+  }
+
+  private getDeviceType(deviceInfo: any): string {
+    if (deviceInfo.device.type === 'mobile') return 'mobile';
+    if (deviceInfo.device.type === 'tablet') return 'tablet';
+    if (deviceInfo.device.type === 'smarttv') return 'smarttv';
+    if (deviceInfo.device.type === 'wearable') return 'wearable';
+    if (deviceInfo.device.type === 'embedded') return 'embedded';
+    return 'desktop';
+  }
+
   generateFingerprint(request: Request): string {
     const deviceInfo = this.getDeviceInfo(request);
     const components = [
@@ -64,6 +82,18 @@ export class DeviceFingerprintService {
     return this.hashString(components.join('|'));
   }
 
+  private async checkNetworkThreats(
+    ipAddress: string,
+  ): Promise<{ vpnDetected: boolean; proxyDetected: boolean }> {
+    // Implement VPN/Proxy detection
+    // This is a simplified version - use a service like ipinfo.io, maxmind, or similar
+
+    // For now, return false for both
+    return {
+      vpnDetected: false,
+      proxyDetected: false,
+    };
+  }
   private hashString(str: string): string {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {

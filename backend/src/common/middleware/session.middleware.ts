@@ -16,18 +16,24 @@ export class SessionMiddleware implements NestMiddleware {
   async use(req: Request, res: Response, next: NextFunction) {
     const sessionToken = req.cookies?.session_token;
     const { method, originalUrl, ip } = req;
-     const userAgent = req.get('user-agent') || '';
+    const userAgent = req.get('user-agent') || '';
 
-    console.log("\n========== Middleware =============== ")
-    console.log(`method=${method} url=${originalUrl} ip= ${ip} userAgent ${userAgent}` );
+    console.log('\n========== Middleware =============== ');
+    console.log(
+      `method=${method} url=${originalUrl} ip= ${ip} userAgent ${userAgent}`,
+    );
 
     if (sessionToken) {
       try {
-      const sessionData = await this.sessionService.validateSessionByToken(sessionToken);
+        const sessionData =
+          await this.sessionService.validateSessionByToken(sessionToken);
         if (sessionData) {
           req.user = sessionData.user;
           req.session = sessionData.session;
-          console.log("Middleware - Session validated for user:", sessionData.user.email);
+          console.log(
+            'Middleware - Session validated for user:',
+            sessionData.user.email,
+          );
         }
       } catch (error) {
         // Clear invalid cookies

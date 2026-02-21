@@ -6,10 +6,10 @@ import { persist } from 'zustand/middleware';
 import {
   User,
   UserStats,
-  YemenVerificationStatusResponse,
+  VerificationStatusResponse,
   MfaEnableResponse,
   UpdateProfileData,
-} from '@/lib/types';
+} from '@/types';
 import { api } from '@/lib/api';
 import { useNotificationStore } from '@/store/notificationStore';
 
@@ -21,14 +21,14 @@ interface AuthStore {
   isInitialized: boolean; // Track if we've checked session
   rehydrated: boolean; // ADD THIS
 
-  
+
   // MFA state
   mfaEnabled: boolean;
   mfaRequired: boolean;
   mfaSetupData: MfaEnableResponse | null;
 
   // Yemen verification state
-  yemenVerificationStatus: YemenVerificationStatusResponse | null;
+  yemenVerificationStatus: VerificationStatusResponse | null;
 
   // User stats
   userStats: UserStats | null;
@@ -36,7 +36,7 @@ interface AuthStore {
   initialize: () => Promise<void>; // NEW: Initialize and validate session
 
   // Auth actions
-  login: (email: string, password: string, mfaCode?: string) => Promise<boolean>;
+  login: (userEmail: string, password: string, rememberMe: boolean, mfaCode?: string) => Promise<boolean>;
   register: (data: any) => Promise<void>;
   logout: (user: User) => Promise<void>;
   fetchProfile: () => Promise<void>;
@@ -61,7 +61,8 @@ interface AuthStore {
   // User profile actions
   updateProfile: (data: UpdateProfileData) => Promise<void>;
   fetchUserStats: () => Promise<void>;
-  
+  clear: () => void;
+
 }
 
 
@@ -77,21 +78,21 @@ export const useAuthStore = create<AuthStore>()(
       mfaRequired: false,
       rehydrated: false, // Initialize as false
 
-      
+
       mfaSetupData: null,
       yemenVerificationStatus: null,
       userStats: null,
-      
+
       isInitialized: false, // Start as false
       // In store/authStore.ts, update the initialize function:
       initialize: async () => {
         if (get().isInitialized) return;
-        
+
         set({ isLoading: true });
-        
+
         // Add a small delay to ensure cookies are available
         await new Promise(resolve => setTimeout(resolve, 100));
-        
+
         try {
           const user = await api.getCurrentUser();
           set({
@@ -112,10 +113,10 @@ export const useAuthStore = create<AuthStore>()(
           });
         }
       },
-     login: async (email: string, password: string, mfaCode?: string) => {
+      login: async (userEmail: string, password: string,rememberMe:boolean,  mfaCode?: string) => {
         set({ isLoading: true, error: null });
         try {
-          const response = await api.login({ email, password, mfaCode });
+          const response = await api.login({ userEmail, password, rememberMe ,mfaCode });
           // if (response.requiresMfa) {
           //   set({
           //     mfaRequired: true,
@@ -124,8 +125,11 @@ export const useAuthStore = create<AuthStore>()(
           //   return false;
           // }
 
+          console.log("login", response)
+
           set({
             user: response.user,
+            
             isAuthenticated: true,
             isLoading: false,
             isInitialized: true,
@@ -178,38 +182,38 @@ export const useAuthStore = create<AuthStore>()(
         }
       },
 
-      
-      
-      logout: async (user: User) => {
-          set({ isLoading: true });
-          
-          try {
-              await api.logout(user);
-          } catch (error: any) {
-              console.error('Logout API call failed:', error);
-              // Continue with local logout even if API fails
-          } finally {
-              // Always clear local state
-              set({
-                  user: null,
-                  isAuthenticated: false,
-                  isLoading: false,
-                  mfaEnabled: false,
-                  mfaRequired: false,
-                  mfaSetupData: null,
-                  yemenVerificationStatus: null,
-                  userStats: null,
-                  isInitialized: true,
 
-              });
-              
-              // Clear localStorage and cookies
-              if (typeof window !== 'undefined') {
-                  localStorage.removeItem('auth-storage');
-                  document.cookie = 'session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-                  document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-              }
+
+      logout: async (user: User) => {
+        set({ isLoading: true });
+
+        try {
+          await api.logout(user);
+        } catch (error: any) {
+          console.error('Logout API call failed:', error);
+          // Continue with local logout even if API fails
+        } finally {
+          // Always clear local state
+          set({
+            user: null,
+            isAuthenticated: false,
+            isLoading: false,
+            mfaEnabled: false,
+            mfaRequired: false,
+            mfaSetupData: null,
+            yemenVerificationStatus: null,
+            userStats: null,
+            isInitialized: true,
+
+          });
+
+          // Clear localStorage and cookies
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('auth-storage');
+            document.cookie = 'session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            document.cookie = 'csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
           }
+        }
       },
       fetchProfile: async () => {
         set({ isLoading: true });
@@ -390,7 +394,20 @@ export const useAuthStore = create<AuthStore>()(
           throw error;
         }
       },
+      clear : async ()=>{
+          set({
+            user: null,
+            isAuthenticated: false,
+            isLoading: false,
+            mfaEnabled: false,
+            mfaRequired: false,
+            mfaSetupData: null,
+            yemenVerificationStatus: null,
+            userStats: null,
+            isInitialized: true,
 
+          });
+      },
       fetchUserStats: async () => {
         set({ isLoading: true });
         try {
@@ -408,6 +425,8 @@ export const useAuthStore = create<AuthStore>()(
       clearError: () => set({ error: null }),
       setUser: (user) => set({ user, isAuthenticated: !!user }),
     }),
+
+  
     {
       name: 'auth-storage',
       partialize: (state) => ({
@@ -416,9 +435,10 @@ export const useAuthStore = create<AuthStore>()(
       }),
 
       onRehydrateStorage: () => (state) => {
-         if (state) {
+        if (state) {
           state.rehydrated = true;
-          state.isAuthenticated = !!state.user; }
+          state.isAuthenticated = !!state.user;
+        }
       },
     }
   )

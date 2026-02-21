@@ -1,6 +1,18 @@
 export * from './user.entity';
-// export * from './refresh-token.entity'
-export * from './user-session.entity';
+export * from './UserSession.entity';
+export * from './SessionActivity.entity';
+export * from './RolePermission.entity';
+export * from './SystemRole.entity';
+export * from './user-permission.entity';
+export * from './UserRole.entity';
+
+export * from './Institution.entity';
+export * from './InstitutionMember.entity';
+export * from './Permission.entity';
+export * from './ProgramAccess.entity';
+export * from './bountyProgram.entity';
+export * from './PasswordResetToken';
+export * from './VulnerabilityReport.entity';
 
 // export * from './base.entity';
 // export * from './encryption-key.entity';

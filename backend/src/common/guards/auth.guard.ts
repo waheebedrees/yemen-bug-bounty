@@ -32,13 +32,16 @@ export class AuthGuard implements CanActivate {
     const sessionToken = request.cookies?.session_token;
     // console.log("AuthGuard - sessionToken:", sessionToken);
 
-  
     if (!sessionToken) {
+      // Clear invalid cookies
+      response.clearCookie('session_token');
+      response.clearCookie('csrf_token');
       throw new UnauthorizedException('Your Unauthorized');
     }
     try {
       // Validate session
-      const sessionData = await this.sessionService.validateSessionByToken(sessionToken);
+      const sessionData =
+        await this.sessionService.validateSessionByToken(sessionToken);
       if (!sessionData) {
         throw new UnauthorizedException('Invalid');
       }
@@ -57,7 +60,6 @@ export class AuthGuard implements CanActivate {
       if (error instanceof UnauthorizedException) {
         throw error;
       }
-
       throw new UnauthorizedException('Invalid session');
     }
   }

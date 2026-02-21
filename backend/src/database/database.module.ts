@@ -1,12 +1,11 @@
 import { Module, Global } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { getTypeOrmConfig } from './config/database.config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { databaseConfig, DatabaseConfig } from './config/database.config';
 import * as entities from './entities';
 import path from 'path';
-
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 @Global()
 @Module({
   imports: [
@@ -15,6 +14,7 @@ import path from 'path';
       useFactory: function (configService: ConfigService) {
         const config = databaseConfig() as DatabaseConfig;
         return {
+          namingStrategy: new SnakeNamingStrategy(),
           type: 'postgres',
           host: config.host,
           port: config.port,
@@ -30,6 +30,7 @@ import path from 'path';
           poolSize: config.maxConnections,
         };
       },
+
       inject: [ConfigService],
     }),
     ScheduleModule.forRoot(),
@@ -39,3 +40,5 @@ import path from 'path';
   exports: [TypeOrmModule],
 })
 export class DatabaseModule {}
+
+

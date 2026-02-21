@@ -82,6 +82,13 @@ export enum AccountStatus {
   UNDER_REVIEW = 'under_review',
 }
 
+export enum SecurityLevel {
+  STANDARD = 'standard',
+  ELEVATED = 'elevated',
+  HIGH = 'high',
+  CRITICAL = 'critical',
+}
+
 export enum MFAType {
   TOTP = 'totp',
   SMS = 'sms',

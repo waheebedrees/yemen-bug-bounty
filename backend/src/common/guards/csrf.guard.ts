@@ -50,7 +50,7 @@ export class CsrfGuard implements CanActivate {
       console.log('CSRF tokens do not match');
       throw new ForbiddenException('Invalid CSRF token');
     }
-      if (request.session && request.session.id) {
+    if (request.session && request.session.id) {
       try {
         const isValid = await this.sessionService.validateCSRFToken(
           request.session.id,
@@ -60,8 +60,8 @@ export class CsrfGuard implements CanActivate {
           throw new ForbiddenException('CSRF token validation failed');
         }
       } catch (error) {
-          // Log the error if needed, but don't expose details
-          throw new ForbiddenException('CSRF token validation failed');
+        // Log the error if needed, but don't expose details
+        throw new ForbiddenException('CSRF token validation failed');
       }
     }
     return true;

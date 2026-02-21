@@ -64,15 +64,15 @@ const config: Config = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
 
-			    animation: {
-      scanline: 'scanline 10s linear infinite',
-      'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
-      flicker: 'flicker 3s linear infinite',
-      'matrix-fall': 'matrixFall 20s linear infinite',
-      'hack-in': 'hackIn 0.5s ease-out forwards',
-      progress: 'progress 2s ease-in-out infinite',
-      'theme-switch': 'themeSwitch 0.3s ease-out',
-    },
+		// animation: {
+    //   scanline: 'scanline 10s linear infinite',
+    //   'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+    //   flicker: 'flicker 3s linear infinite',
+    //   'matrix-fall': 'matrixFall 20s linear infinite',
+    //   'hack-in': 'hackIn 0.5s ease-out forwards',
+    //   progress: 'progress 2s ease-in-out infinite',
+    //   'theme-switch': 'themeSwitch 0.3s ease-out',
+    // },
 
     keyframes: {
       scanline: {

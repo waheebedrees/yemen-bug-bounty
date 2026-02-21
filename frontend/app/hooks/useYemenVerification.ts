@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/useYemenVerification.ts
 import { useAuthStore } from '@/store/authStore';
-import { YemenIdVerification } from '@/lib/types';
-
+import { IdVerification } from '@/types';
 export const useYemenVerification = () => {
     const {
         yemenVerificationStatus,
@@ -14,7 +13,7 @@ export const useYemenVerification = () => {
         clearError,
     } = useAuthStore();
 
-    const handleVerifyId = async (data: YemenIdVerification) => {
+    const handleVerifyId = async (data: IdVerification) => {
         try {
             await verifyYemenId(data);
             return { success: true };

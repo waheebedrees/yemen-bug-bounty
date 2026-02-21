@@ -1,247 +1,179 @@
-// import {
-//   Entity,
-//   PrimaryGeneratedColumn,
-//   Column,
-//   CreateDateColumn,
-//   UpdateDateColumn,
-//   DeleteDateColumn,
-//   OneToMany,
-//   BeforeInsert,
-//   BeforeUpdate,
-//   Index,
-// } from 'typeorm';
-
-// import { Exclude } from 'class-transformer';
-// import { RefreshToken } from './refresh-token.entity';
-// import { UserSession } from './user-session.entity';
-// import * as bcrypt from 'bcrypt';
-// import { ApiProperty } from '@nestjs/swagger';
-
-// @Entity('users')
-// export class User {
-//   @PrimaryGeneratedColumn('uuid')
-//   id: string;
-
-//   @Column({ unique: true })
-//   @Index()
-//   email: string;
-
-//   @Column({ nullable: true })
-//   username: string;
-
-//   @Column()
-//   @Exclude()
-//   password: string;
-
-//   @Column({ nullable: true })
-//   firstName: string;
-
-//   @Column({ nullable: true })
-//   lastName: string;
-
-//   @Column({ default: true })
-//   isActive: boolean;
-
-//   @Column({ default: false })
-//   isVerified: boolean;
-
-//   @Column({ type: 'boolean', default: false })
-//   isTwoFactorEnabled: boolean;
-
-//   @Column({ nullable: true })
-//   @Exclude()
-//   twoFactorSecret: string;
-
-//   @Column({ type: 'jsonb', default: [] })
-//   roles: string[];
-
-//   @Column({ type: 'jsonb', default: [] })
-//   permissions: string[];
-
-//   @Column({ nullable: true })
-//   lastLoginAt: Date;
-
-//   @Column({ nullable: true })
-//   passwordChangedAt: Date;
-
-//   @Column({ nullable: true })
-//   lastPasswordResetAt: Date;
-
-//   @Column({ nullable: true })
-//   emailVerifiedAt: Date;
-
-//   @Column({ nullable: true })
-//   phoneNumber: string;
-
-//   @Column({ nullable: true })
-//   avatarUrl: string;
-
-//   @Column({ type: 'jsonb', nullable: true })
-//   metadata: Record<string, any>;
-
-//   @OneToMany(() => RefreshToken, (refreshToken) => refreshToken.user)
-//   refreshTokens: RefreshToken[];
-
-//   @OneToMany(() => UserSession, (session) => session.user)
-//   sessions: UserSession[];
-
-//   @CreateDateColumn()
-//   createdAt: Date;
-
-//   @UpdateDateColumn()
-//   updatedAt: Date;
-
-//   @DeleteDateColumn()
-//   deletedAt: Date;
-//   @ApiProperty({ description: 'Failed login attempts' })
-//   @Column({ default: 0 })
-//   failedLoginAttempts: number;
-
-//   @ApiProperty({ description: 'Account locked until' })
-//   @Column({ type: 'timestamp', nullable: true })
-//   lockedUntil: Date
-
-//   @BeforeInsert()
-//   @BeforeUpdate()
-//   emailToLowerCase() {
-//     this.email = this.email.toLowerCase();
-//     if (this.username) {
-//       this.username = this.username.toLowerCase();
-//     }
-//   }
-
-//   @BeforeInsert()
-//   @BeforeUpdate()
-//   setFullName() {
-//     if (this.firstName && this.lastName) {
-//       this.metadata = {
-//         ...this.metadata,
-//         fullName: `${this.firstName} ${this.lastName}`,
-//       };
-//     }
-//   }
-
-//   // Helper methods
-//   hasRole(role: string): boolean {
-//     return this.roles.includes(role);
-//   }
-
-//   hasPermission(permission: string): boolean {
-//     return this.permissions.includes(permission);
-//   }
-
-//   hasAnyRole(roles: string[]): boolean {
-//     return roles.some((role) => this.roles.includes(role));
-//   }
-
-//   hasAnyPermission(permissions: string[]): boolean {
-//     return permissions.some((permission) => this.permissions.includes(permission));
-//   }
-
-//   get fullName(): string {
-//     return `${this.firstName || ''} ${this.lastName || ''}`.trim();
-//   }
-
-//   async validatePassword(password: string): Promise<boolean> {
-//     return bcrypt.compare(password, this.password);
-//   }
-
-// ;
-
-//   resetFailedAttempts(): void {
-//     this.failedLoginAttempts = 0;
-//     // this.lockedUntil = Date;
-//   }
-
-//   isAccountLocked(): boolean {
-//     if (!this.lockedUntil) return false;
-//     return new Date() < this.lockedUntil;
-//   }
-
-//   incrementFailedAttempts(maxAttempts: number = 5): void {
-//     this.failedLoginAttempts += 1;
-//     if (this.failedLoginAttempts >= maxAttempts) {
-//       this.lockedUntil = new Date(Date.now() + 15 * 60 * 1000); // Lock for 15 minutes
-//     }
-//   }
-
-// }
-
 import {
   Entity,
   Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   OneToMany,
   BeforeInsert,
   BeforeUpdate,
+  Index,
 } from 'typeorm';
 import { Exclude, Expose } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
-import { Session } from './user-session.entity';
+import { UserSession } from './UserSession.entity';
 import { ApiProperty } from '@nestjs/swagger';
+import { AccountStatus, SecurityLevel } from '../../common/enums/enums';
+
+import { BaseEntityExtended } from './base.entity';
+import { UserRole } from './UserRole.entity';
+import { InstitutionMember } from './InstitutionMember.entity';
+import { VulnerabilityReport } from './VulnerabilityReport.entity';
+import { UserPermission } from './user-permission.entity';
+import { EncryptedColumn } from 'src/common/decorators/encrypted-column.decorator';
 
 @Entity('users')
-export class User {
-  @ApiProperty({ description: 'User ID' })
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class User extends BaseEntityExtended {
   @ApiProperty({ description: 'User email' })
   @Column({ unique: true, length: 255 })
   email: string;
 
-  @Exclude()
-  @Column({ length: 255 })
-  passwordHash: string;
-
   @ApiProperty({ description: 'First name' })
   @Column({ length: 100, nullable: true })
-  firstName: string;
+  username: string;
 
-  @ApiProperty({ description: 'Last name' })
-  @Column({ length: 100, nullable: true })
-  lastName: string;
+  //  password
+  @Column({ type: 'int', default: 1 })
+  passwordVersion: number;
 
+  @Column({ type: 'timestamptz', default: () => 'NOW()' })
+  passwordChangedAt: Date;
+
+  @Column({ type: 'timestamptz' })
+  passwordExpiresAt: Date;
+
+  @Exclude()
+  @Column({ length: 255, nullable: true })
+  passwordHash: string;
+
+  @Exclude()
+  @ApiProperty({ description: 'Last password change' })
+  @Column({ type: 'timestamp', nullable: true })
+  lastPasswordChangeAt: Date;
+
+  // MFA
+  @Column({ type: 'boolean', default: false })
+  mfaEnabled: boolean;
+
+  @Column({
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+    enum: ['totp', 'sms', 'email', 'webauthn'],
+  })
+  mfaType: string| null;
+
+  @Exclude()
+  @EncryptedColumn()
+  mfaSecret: string| null;
+
+  @Column('text', { array: true, nullable: true })
+  backupCodesHash: string[]| null;
+
+
+  @ApiProperty({ description: 'Security clearance level', default: 1 })
+  @Column({ type: 'int', default: 1 })
+  securityClearanceLevel: number;
+
+  
+  @Exclude()
+  @EncryptedColumn()
+  phoneNumber?: string;
+
+  @Column({ type: 'boolean', default: false })
+  emailVerified: boolean;
+
+  @Column({ type: 'boolean', default: false })
+  phoneVerified: boolean;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  verifiedAt: Date;
+
+  // Login Security
   @ApiProperty({ description: 'Is user active?' })
   @Column({ default: true })
   isActive: boolean;
-
-  @ApiProperty({ description: 'Is email verified?' })
-  @Column({ default: false })
-  isEmailVerified: boolean;
-
-  @Exclude() // Add this decorator
-  @ApiProperty({ description: 'Failed login attempts' })
-  @Column({ default: 0 })
-  failedLoginAttempts: number;
-
-  @Exclude() // Add this decorator
-  @ApiProperty({ description: 'Account locked until' })
-  @Column({ type: 'timestamp', nullable: true })
-  lockedUntil: Date | null;
 
   @ApiProperty({ description: 'Last login timestamp' })
   @Column({ type: 'timestamp', nullable: true })
   lastLoginAt: Date;
 
-  @Exclude() // Add this decorator
-  @ApiProperty({ description: 'Last password change' })
+  @Column({ type: 'inet', nullable: true })
+  lastLoginIp: string;
+
+  @Exclude()
+  @ApiProperty({ description: 'Failed login attempts' })
+  @Column({ default: 0 })
+  failedLoginAttempts: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  accountLockedUntil: Date;
+
+  @Exclude()
+  @ApiProperty({ description: 'Account locked until' })
   @Column({ type: 'timestamp', nullable: true })
-  lastPasswordChangeAt: Date;
+  lockedUntil: Date | null;
+
+  @Column({
+    type: 'enum',
+    enum: SecurityLevel,
+    default: SecurityLevel.STANDARD,
+  })
+  securityLevel: SecurityLevel;
+
+  @Column({ type: 'int', default: 0 })
+  riskScore: number;
+
+  // Account Status
+  @ApiProperty({
+    description: 'Account status',
+    enum: AccountStatus,
+    default: AccountStatus.PENDING_VERIFICATION,
+  })
+  @Index()
+  @Column({
+    type: 'enum',
+    enum: AccountStatus,
+    default: AccountStatus.PENDING_VERIFICATION,
+  })
+  accountStatus: AccountStatus;
+
+  // Reputation System
+  @ApiProperty({ description: 'Reputation score', default: 0 })
+  @Index()
+  @Column({ type: 'int', default: 0 })
+  reputationScore: number;
+
+  @ApiProperty({ description: 'Total bounty earned', default: 0 })
+  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  totalBountyEarned: number;
+
+  @ApiProperty({ description: 'Reports submitted', default: 0 })
+  @Column({ type: 'int', default: 0 })
+  reportsSubmitted: number;
+
+  @ApiProperty({ description: 'Reports accepted', default: 0 })
+  @Column({ type: 'int', default: 0 })
+  reportsAccepted: number;
 
   @Exclude() // Add this decorator
-  @OneToMany(() => Session, (session) => session.user, {
+  @OneToMany(() => UserSession, (session) => session.user, {
     cascade: true,
   })
-  sessions: Session[];
+  sessions: UserSession[];
 
-  @CreateDateColumn()
-  createdAt: Date;
+  // Relationships
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @OneToMany(() => UserRole, (userRole) => userRole.user)
+  roles: UserRole[];
+
+  @OneToMany(() => UserPermission, (userPermission) => userPermission.user)
+  userPermissions: UserPermission[];
+
+  @OneToMany(() => InstitutionMember, (member) => member.user)
+  institutionMemberships: InstitutionMember[];
+
+  @OneToMany(() => VulnerabilityReport, (report) => report.assignedTo)
+  assignedReports: VulnerabilityReport[];
+
+
 
   @BeforeInsert()
   @BeforeUpdate()
@@ -271,11 +203,5 @@ export class User {
   resetFailedAttempts(): void {
     this.failedLoginAttempts = 0;
     this.lockedUntil = null;
-  }
-
-  // Helper method to get full name
-  @Expose()
-  get fullName(): string {
-    return `${this.firstName || ''} ${this.lastName || ''}`.trim();
   }
 }

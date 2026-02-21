@@ -10,7 +10,6 @@ import { SessionMiddleware } from './common/middleware/session.middleware';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { CsrfGuard } from './common/guards/csrf.guard';
-
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -19,8 +18,8 @@ import { CsrfGuard } from './common/guards/csrf.guard';
       expandVariables: true,
       envFilePath: ['.env'],
     }),
-    DatabaseModule,
     AuthModule,
+    DatabaseModule,
   ],
 
   providers: [

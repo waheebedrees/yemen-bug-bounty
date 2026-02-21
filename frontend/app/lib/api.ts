@@ -1,34 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // lib/api.ts
 import axios, { AxiosInstance, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
-import {
+
+import { 
   LoginCredentials,
   User,
   RegisterCredentials,
   AuthResponse,
-  VerifyEmailRequest,
   VerifyEmailResponse,
-  ForgotPasswordRequest,
   ForgotPasswordResponse,
-  ResetPasswordRequest,
   ResetPasswordResponse,
-  RefreshTokenResponse,
   MfaEnableResponse,
-  MfaVerifyRequest,
   MfaVerifyResponse,
-  MfaDisableRequest,
-  YemenIdVerification,
-  YemenPhoneVerification,
-  YemenVerificationStatusResponse,
+  IdVerification,
+  VerificationStatusResponse,
   UpdateProfileData,
   UserStats,
   UserReport,
   UserBounty,
   PaginationParams,
   PaginatedResponse,
-  Session
-} from './types';
-
+ } from '@/types';
+import { negative } from 'zod';
 export interface ApiResponse<T = any> {
   success: boolean;
   message: string;
@@ -61,6 +54,7 @@ function clearCookiesOnFrontend(): void {
     // Also clear from localStorage/sessionStorage if you're storing anything there
     localStorage.removeItem('auth-storage');
     sessionStorage.removeItem('csrf_token');
+    sessionStorage.removeItem('session_token');
     sessionStorage.clear();
 }
 
@@ -96,8 +90,8 @@ class ApiClient {
             if (csrfToken && config.headers) {
               config.headers['x-csrf-token'] = csrfToken;
             }
-          } catch (error) {
-            console.warn('CSRF token not available');
+          } catch (error:any) {
+            console.warn('CSRF token not available', error);
           }
         }
         return config;
@@ -108,7 +102,11 @@ class ApiClient {
       (response) => response,
       async (error) => {
         // Don't log 401 errors - they're normal for logout
-        if (error.response?.status !== 401) {
+        if (error.response?.status === 401) {
+
+          clearCookiesOnFrontend()
+
+          window.location.href= '/'
           console.error('API Error:', error.response?.status, error.message);
         }
             return Promise.reject(error);
@@ -143,7 +141,7 @@ class ApiClient {
     }
   }
   async getCurrentUser(): Promise<User> {
-  console.trace('🔥 getCurrentUser called from:');
+  console.trace('getCurrentUser called from:');
 
   const response = await this.client.get<{ user: User }>('/api/auth/me');
 
@@ -191,7 +189,7 @@ class ApiClient {
   }
 
   // Yemen-Specific Authentication
-  async verifyYemenId(data: YemenIdVerification): Promise<{ success: boolean; message: string }> {
+  async verifyYemenId(data: IdVerification): Promise<{ success: boolean; message: string }> {
     const response = await this.client.post('/api/auth/yemen/verify-id', data);
     return response.data;
   }
@@ -204,8 +202,8 @@ class ApiClient {
     return response.data;
   }
 
-  async getYemenVerificationStatus(): Promise<YemenVerificationStatusResponse> {
-    const response = await this.client.get<YemenVerificationStatusResponse>('/api/auth/yemen/status');
+  async getYemenVerificationStatus(): Promise<VerificationStatusResponse> {
+    const response = await this.client.get<VerificationStatusResponse>('/api/auth/yemen/status');
     return response.data;
   }
 
@@ -241,7 +239,7 @@ class ApiClient {
     return response.data;
   }
 
-  async post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<ApiResponse> {
+  async post<ApiResponse>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<ApiResponse> {
     const response = await this.client.post<ApiResponse>(url, data, config);
     return response.data;
   }
