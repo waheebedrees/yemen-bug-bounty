@@ -2,12 +2,10 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { toDataURL } from 'qrcode';
+import { generateURI, verifySync, generateSecret } from 'otplib';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../../database/entities/user.entity';
 import { CryptoService } from '../../security/crypto/crypto.service';
-
-import * as otplib from 'otplib';
-const authenticator = (otplib as any).authenticator;
 
 @Injectable()
 export class MfaService {
@@ -18,10 +16,17 @@ export class MfaService {
     private configService: ConfigService,
   ) {}
 
-  async generateSecret(user: User): Promise<{ secret: string; otpauthUrl: string }> {
+  async generateSecret(
+    user: User,
+  ): Promise<{ secret: string; otpauthUrl: string }> {
     const appName = this.configService.get('APP_NAME', 'YemenBugBounty');
-    const secret = authenticator.generateSecret();
-    const otpauthUrl = authenticator.keyuri(user.email, appName, secret);
+    const secret = generateSecret();
+    const otpauthUrl = generateURI({
+      strategy: 'totp',
+      label: user.email,
+      secret: secret,
+      issuer: appName,
+    });
     return { secret, otpauthUrl };
   }
 
@@ -30,24 +35,30 @@ export class MfaService {
   }
 
   verifyToken(token: string, secret: string): boolean {
-    return authenticator.verify({ token, secret });
+    return verifySync({
+      token,
+      secret,
+    }).valid;
   }
 
-  async enableMfa(user: User, secret: string, token: string): Promise<string[]> {
+  async enableMfa(
+    user: User,
+    secret: string,
+    token: string,
+  ): Promise<string[]> {
     const isValid = this.verifyToken(token, secret);
     if (!isValid) {
       throw new BadRequestException('Invalid verification code');
     }
-
     const rawBackupCodes = this.generateBackupCodes(10);
     const hashedBackupCodes = await Promise.all(
-      rawBackupCodes.map(code => this.cryptoService.hashPassword(code)),
+      rawBackupCodes.map((code) => this.cryptoService.hashPassword(code)),
     );
 
     user.mfaEnabled = true;
     user.mfaSecret = secret;
     user.mfaType = 'totp';
-    user.backupCodesHash = hashedBackupCodes;
+    user.mfaBackupCodesHash = hashedBackupCodes;
 
     await this.userRepository.save(user);
     return rawBackupCodes;
@@ -57,7 +68,7 @@ export class MfaService {
     user.mfaEnabled = false;
     user.mfaSecret = null;
     user.mfaType = null;
-    user.backupCodesHash = null;
+    user.mfaBackupCodesHash = null;
     await this.userRepository.save(user);
   }
 
@@ -66,10 +77,15 @@ export class MfaService {
 
     if (this.verifyToken(token, user.mfaSecret)) return true;
 
-    if (user.backupCodesHash?.length) {
-      for (let i = 0; i < user.backupCodesHash.length; i++) {
-        if (await this.cryptoService.verifyPassword(token, user.backupCodesHash[i])) {
-          user.backupCodesHash.splice(i, 1);
+    if (user.mfaBackupCodesHash?.length) {
+      for (let i = 0; i < user.mfaBackupCodesHash.length; i++) {
+        if (
+          await this.cryptoService.verifyPassword(
+            token,
+            user.mfaBackupCodesHash[i],
+          )
+        ) {
+          user.mfaBackupCodesHash.splice(i, 1);
           await this.userRepository.save(user);
           return true;
         }
@@ -81,7 +97,9 @@ export class MfaService {
   private generateBackupCodes(count: number): string[] {
     const codes: string[] = [];
     for (let i = 0; i < count; i++) {
-      const randomPart = this.cryptoService.generateSecureToken(6).toUpperCase();
+      const randomPart = this.cryptoService
+        .generateSecureToken(6)
+        .toUpperCase();
       const formatted = randomPart.match(/.{1,4}/g)?.join('-') || randomPart;
       codes.push(formatted);
     }

@@ -1,10 +1,15 @@
 import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Get ConfigService instance from the app
+  const configService = app.get(ConfigService);
+  
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.useGlobalPipes(
@@ -26,7 +31,10 @@ async function bootstrap() {
   //     strategy: 'excludeAll', // This will exclude all properties by default
   //   }),
   // );
-  await app.listen(5000);
+
+  const port = configService.get<number>('PORT') || 5000;
+  await app.listen(port);
+  console.log(`Application is running on: http://localhost:${port}`);
 }
 
 bootstrap();

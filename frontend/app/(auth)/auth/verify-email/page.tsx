@@ -32,7 +32,7 @@ export default function VerifyEmailPage() {
 
                 // Redirect to login after 3 seconds
                 setTimeout(() => {
-                    router.push('/login?verified=true');
+                    router.push('/auth/login?verified=true');
                 }, 3000);
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } catch (error: any) {

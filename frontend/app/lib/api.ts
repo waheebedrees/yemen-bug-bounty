@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// lib/api.ts
 import axios, { AxiosInstance, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
-
-import { 
+import {
   LoginCredentials,
   User,
   RegisterCredentials,
@@ -20,64 +18,45 @@ import {
   UserBounty,
   PaginationParams,
   PaginatedResponse,
- } from '@/types';
-import { negative } from 'zod';
-export interface ApiResponse<T = any> {
-  success: boolean;
-  message: string;
-  data?: T;
-  errors?: Record<string, string[]>;
-  meta?: {
-    pagination?: {
-      page: number;
-      limit: number;
-      total: number;
-      pages: number;
-    };
-    [key: string]: any;
-  };
-}
+  MfaLoginVerifyRequest,
+  MfaLoginVerifyResponse,
+} from '@/types';
+
 function getCookie(name: string): string | null {
-    if (typeof document === 'undefined') return null;
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
-    return null;
-  }
+  if (typeof document === 'undefined') return null;
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
+  return null;
+}
 
 function clearCookiesOnFrontend(): void {
-    if (typeof window === 'undefined') return;
-    // Clear cookies by setting them to expire in the past
-    document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
-    document.cookie = 'csrf_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
-    
-    // Also clear from localStorage/sessionStorage if you're storing anything there
-    localStorage.removeItem('auth-storage');
-    sessionStorage.removeItem('csrf_token');
-    sessionStorage.removeItem('session_token');
-    sessionStorage.clear();
+  if (typeof window === 'undefined') return;
+  document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+  document.cookie = 'csrf_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+  localStorage.removeItem('auth-storage');
+  sessionStorage.removeItem('csrf_token');
+  sessionStorage.removeItem('session_token');
+  sessionStorage.clear();
 }
 
 class ApiClient {
   private client: AxiosInstance;
+
   constructor() {
     this.client = axios.create({
-      baseURL: "http://localhost:5000",
+      baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
       withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
     });
 
     this.setupInterceptors();
   }
 
-  
   private setupInterceptors() {
-    // Request interceptor to add CSRF token
+    // Request interceptor: add CSRF token to non‑safe, non‑auth requests
     this.client.interceptors.request.use(
       async (config: InternalAxiosRequestConfig) => {
-        // Skip CSRF for GET requests and auth endpoints
         const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
         const authEndpoints = ['/auth/login', '/auth/register'];
         if (
@@ -85,12 +64,11 @@ class ApiClient {
           !authEndpoints.some(endpoint => config.url?.includes(endpoint))
         ) {
           try {
-            // Get CSRF token from cookie (set by server)
             const csrfToken = getCookie('csrf_token');
             if (csrfToken && config.headers) {
               config.headers['x-csrf-token'] = csrfToken;
             }
-          } catch (error:any) {
+          } catch (error) {
             console.warn('CSRF token not available', error);
           }
         }
@@ -98,36 +76,44 @@ class ApiClient {
       },
       (error) => Promise.reject(error)
     );
+
+    // Response interceptor: handle 401 by emitting an event
     this.client.interceptors.response.use(
       (response) => response,
       async (error) => {
-        // Don't log 401 errors - they're normal for logout
         if (error.response?.status === 401) {
-
-          clearCookiesOnFrontend()
-
-          window.location.href= '/'
-          console.error('API Error:', error.response?.status, error.message);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('unauthorized'));
+          }
+          clearCookiesOnFrontend();
         }
-            return Promise.reject(error);
+        return Promise.reject(error);
       }
     );
+  }
 
-  }
-  // Auth endpoints
+  // ----- Auth Endpoints -----
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-      const response = await this.client.post<AuthResponse>('/api/auth/login', credentials);
-      return response.data;
+    const response = await this.client.post<AuthResponse>('/api/auth/login', credentials);
+    return response.data;
   }
+
+  async verifyMfaLogin(mfaToken: string, code: string): Promise<MfaLoginVerifyResponse> {
+    const response = await this.client.post<MfaLoginVerifyResponse>('/api/auth/mfa/verify-login', {
+      mfaToken,
+      code,
+    });
+    return response.data;
+  }
+
   async register(credentials: RegisterCredentials): Promise<AuthResponse> {
     const response = await this.client.post<AuthResponse>('/api/auth/register', credentials);
     return response.data;
   }
 
   async logout(user: User): Promise<void> {
-
     try {
-      await this.client.post('/api/auth/logout', { user: user });
+      await this.client.post('/api/auth/logout', { user });
     } finally {
       clearCookiesOnFrontend();
     }
@@ -140,39 +126,33 @@ class ApiClient {
       clearCookiesOnFrontend();
     }
   }
+
   async getCurrentUser(): Promise<User> {
-  console.trace('getCurrentUser called from:');
-
-  const response = await this.client.get<{ user: User }>('/api/auth/me');
-
-  return response.data.user;
-
+    const response = await this.client.get<{ user: User }>('/api/auth/me');
+    return response.data.user;
   }
 
-
-  
-  // Email Verification
+  // ----- Email Verification -----
   async verifyEmail(token: string): Promise<VerifyEmailResponse> {
-    const response = await this.client.post<VerifyEmailResponse>('/api/v1/auth/verify-email', { token });
+    const response = await this.client.post<VerifyEmailResponse>('/api/auth/verify-email', { token });
     return response.data;
   }
 
-  // Password Reset
+  // ----- Password Reset -----
   async forgotPassword(email: string): Promise<ForgotPasswordResponse> {
-    const response = await this.client.post<ForgotPasswordResponse>('/api/v1/auth/forgot-password', { email });
+    const response = await this.client.post<ForgotPasswordResponse>('/api/auth/forgot-password', { email });
     return response.data;
   }
 
   async resetPassword(token: string, newPassword: string): Promise<ResetPasswordResponse> {
-    const response = await this.client.post<ResetPasswordResponse>('/api/v1/auth/reset-password', {
+    const response = await this.client.post<ResetPasswordResponse>('/api/auth/reset-password', {
       token,
       newPassword,
     });
     return response.data;
   }
 
-
-  // MFA Methods
+  // ----- MFA -----
   async enableMfa(): Promise<MfaEnableResponse> {
     const response = await this.client.post<MfaEnableResponse>('/api/auth/mfa/enable');
     return response.data;
@@ -188,7 +168,7 @@ class ApiClient {
     return response.data;
   }
 
-  // Yemen-Specific Authentication
+  // ----- Yemen Verification -----
   async verifyYemenId(data: IdVerification): Promise<{ success: boolean; message: string }> {
     const response = await this.client.post('/api/auth/yemen/verify-id', data);
     return response.data;
@@ -207,40 +187,35 @@ class ApiClient {
     return response.data;
   }
 
-
-
+  // ----- User Profile -----
   async updateProfile(data: UpdateProfileData): Promise<User> {
     const response = await this.client.put<User>('/api/auth/me', data);
     return response.data;
   }
 
   async getUserStats(): Promise<UserStats> {
-      const response = await this.client.get<UserStats>('/api/auth/me/stats');
-      return response.data; 
+    const response = await this.client.get<UserStats>('/api/auth/me/stats');
+    return response.data;
   }
 
   async getUserReports(params?: PaginationParams): Promise<PaginatedResponse<UserReport>> {
-      const response = await this.client.get<PaginatedResponse<UserReport>>('/api/auth/me/reports', {
-        params,
-      });
-      return response.data;
+    const response = await this.client.get<PaginatedResponse<UserReport>>('/api/auth/me/reports', { params });
+    return response.data;
   }
 
   async getUserBounties(params?: PaginationParams): Promise<PaginatedResponse<UserBounty>> {
-      const response = await this.client.get<PaginatedResponse<UserBounty>>('/api/auth/me/bounties', {
-        params,
-      });
+    const response = await this.client.get<PaginatedResponse<UserBounty>>('/api/auth/me/bounties', { params });
     return response.data;
   }
 
-  // Generic methods
-  async get<ApiResponse>(url: string, config?: AxiosRequestConfig): Promise<ApiResponse> {
-    const response = await this.client.get<ApiResponse>(url, config);
+  // ----- Generic Methods -----
+  async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const response = await this.client.get<T>(url, config);
     return response.data;
   }
 
-  async post<ApiResponse>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<ApiResponse> {
-    const response = await this.client.post<ApiResponse>(url, data, config);
+  async post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    const response = await this.client.post<T>(url, data, config);
     return response.data;
   }
 

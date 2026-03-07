@@ -11,6 +11,7 @@ const geistMono = Geist_Mono({
 });
 
 import { ThemeProvider } from "./components/ThemeProvider";
+ import { AuthProvider } from './providers';
 
 export default function RootLayout({
   children,
@@ -22,9 +23,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground transition-colors duration-300`}
         >
+        <AuthProvider>
         <ThemeProvider>
           {children}
         </ThemeProvider>
+        </AuthProvider>
       </body>
     </html>
   );

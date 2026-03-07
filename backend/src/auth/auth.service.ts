@@ -13,17 +13,20 @@ import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
-
 import { MfaService } from './services/mfa.service';
 import { OtpServices } from './services/otp.service';
-import { RBACService } from './services/rbac.service';
+import { RBACService } from '../modules/user/rbac.service';
 import { CryptoService } from 'src/security/crypto/crypto.service';
 import { CookieService } from './services/cookie.service';
 import { SessionService } from './services/session.service';
 import { DeviceFingerprintService } from './services/device-fingerprint.service';
 
-
-import { User, UserRole, PasswordResetToken, SystemRole } from 'src/database/entities';
+import {
+  User,
+  UserRole,
+  PasswordResetToken,
+  SystemRole,
+} from 'src/database/entities';
 
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { DisableMfaDto, EnableMfaDto, VerifyMfaDto } from './dto/mfa.dto';
@@ -33,14 +36,17 @@ import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { AccountStatus, SecurityLevel } from 'src/common/enums/enums';
 import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
-
+import { UserService } from 'src/modules/user/user.service';
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private readonly MAX_LOGIN_ATTEMPTS = 5;
   private readonly LOCK_DURATION = 15 * 60 * 1000; // 15 minutes
-  private tempMfaSecrets = new Map<string, { secret: string; expires: number }>();
+  private tempMfaSecrets = new Map<
+    string,
+    { secret: string; expires: number }
+  >();
 
   constructor(
     @InjectRepository(User)
@@ -52,54 +58,16 @@ export class AuthService {
     private roleRepo: Repository<SystemRole>,
     @InjectRepository(UserRole)
     private userRoleRepo: Repository<UserRole>,
-
     private sessionService: SessionService,
     private cookieService: CookieService,
     private deviceFingerprintService: DeviceFingerprintService,
-    private rbacService: RBACService,
     private cryptoService: CryptoService,
     private mfaService: MfaService,
-    
+    private userService: UserService,
     private otpService: OtpServices,
     private jwtService: JwtService,
     private configService: ConfigService,
   ) {}
-
-  async validateUser(user: User, deviceInfo: any) {
-    if (user.accountStatus !== AccountStatus.ACTIVE) {
-      throw new UnauthorizedException(`Account is ${user.accountStatus}`);
-    }
-    if (user.accountLockedUntil && user.accountLockedUntil > new Date()) {
-      const minutesLeft = Math.ceil(
-        (user.accountLockedUntil.getTime() - Date.now()) / (1000 * 60),
-      );
-      throw new UnauthorizedException(
-        `Account is locked. Try again in ${minutesLeft} minutes.`,
-      );
-    }
-    if (user.passwordExpiresAt && user.passwordExpiresAt < new Date()) {
-      throw new UnauthorizedException(
-        'Password has expired. Please reset your password.',
-      );
-    }
-  }
-
-  private async handleFailedLogin(user: User): Promise<void> {
-    const maxAttempts = 5;
-    const lockDuration = 15 * 60 * 1000; // 15 minutes
-
-    const updatedAttempts = user.failedLoginAttempts + 1;
-
-    const updateData: any = {
-      failedLoginAttempts: updatedAttempts,
-    };
-
-    if (updatedAttempts >= maxAttempts) {
-      updateData.accountLockedUntil = new Date(Date.now() + lockDuration);
-    }
-
-    await this.userRepository.update(user.id, updateData);
-  }
 
   private generateVerificationToken(userId: string): string {
     const payload = { sub: userId, type: 'email_verification' };
@@ -113,50 +81,27 @@ export class AuthService {
     registerDto: RegisterDto,
     request: any,
     response: any,
-  ): Promise<{ verificationToken: string; sessionId: string; user: any }> {
+  ): Promise<{ verificationToken: string; user: any }> {
     // Check if user already exists
-    const existingUser = await this.userRepository.findOne({
-      where: { email: registerDto.email },
-    });
-
+    const existingUser = await this.userService.findByEmail(registerDto.email);
     if (existingUser) {
       throw new ForbiddenException('User with this email already exists');
     }
 
-    // Create new user
+    const savedUser = await this.userService.create({
+      email: registerDto.email,
+      password: registerDto.password,
+      phoneNumber: registerDto.phoneNumber,
+      username: registerDto.username,
+    });
 
-    const user = new User();
-    user.username = registerDto.username;
-    user.email = registerDto.email;
-    user.phoneNumber = registerDto.phoneNumber;
-    user.passwordHash = registerDto.password;
-    user.accountStatus = AccountStatus.PENDING_VERIFICATION;
-    user.securityLevel = SecurityLevel.STANDARD;
-    user.lastPasswordChangeAt = new Date();
+    const verificationToken = this.generateVerificationToken(savedUser.id);
 
-    user.emailVerified = false;
-    const expirationDays = 90;
-
-    user.passwordExpiresAt = new Date();
-    user.passwordExpiresAt.setDate(user.passwordExpiresAt.getDate() + expirationDays);
-
-
-    const savedUser = await this.userRepository.save(user);
-    const verificationToken = this.generateVerificationToken(user.id);
-
-    await this.otpService.sendVerificationEmail(user.email, verificationToken);
-    
-    await this.rbacService.assignDefaultRolesToUser(
-      savedUser.id,
-      { type: 'global' },
-    );
-    const role = await this.rbacService.getUserRoles(user.id);
-    const permissionsSet = await this.rbacService.getUserPermissions(user.id, {type:'global'});
-    const permissions = Array.from(permissionsSet);
+    // await this.otpService.sendVerificationEmail(savedUser.email, verificationToken);
     const deviceInfo = this.deviceFingerprintService.getDeviceInfo(request);
 
     const { sessionToken, csrfToken } = await this.sessionService.createSession(
-      user,
+      savedUser,
       deviceInfo,
       registerDto.rememberMe || false,
     );
@@ -170,32 +115,31 @@ export class AuthService {
 
     return {
       verificationToken: verificationToken,
-      sessionId: sessionToken,
-      user: {
-        role,
-        permissions,
-        ...this.toSafeObject(user),
-      },
+      user: await this.userService.mapToResponse(savedUser),
     };
   }
 
-  async login(loginDto: LoginDto, request: any, response: any): Promise<{ 
-    sessionId?: string; 
-    requiresMfa?: boolean; 
+  async login(
+    loginDto: LoginDto,
+    request: any,
+    response: any,
+  ): Promise<{
+    sessionId?: string;
+    requiresMfa?: boolean;
     mfaToken?: string;
-    user?: any 
+    user?: any;
   }> {
-    const user = await this.getUser(loginDto.userEmail);
+    const user = await this.userService.getUser(loginDto.userEmail);
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
     const deviceInfo = this.deviceFingerprintService.getDeviceInfo(request);
-    await this.validateUser(user, deviceInfo);
+    await this.userService.validateUser(user, deviceInfo);
 
     const isValidPassword = await user.validatePassword(loginDto.password);
     if (!isValidPassword) {
       user.failedLoginAttempts += 1;
       if (user.failedLoginAttempts >= this.MAX_LOGIN_ATTEMPTS) {
-        user.accountLockedUntil = new Date(Date.now() + this.LOCK_DURATION);
+        user.lockedUntil = new Date(Date.now() + this.LOCK_DURATION);
         await this.otpService.sendAccountLockedEmail(user.email);
       }
       await this.userRepository.save(user);
@@ -212,15 +156,13 @@ export class AuthService {
     if (user.mfaEnabled) {
       const mfaToken = this.jwtService.sign(
         { sub: user.id, type: 'mfa_required' },
-        { 
+        {
           secret: this.configService.get('JWT_MFA_SECRET'),
           expiresIn: '5m',
-        }
+        },
       );
       return { requiresMfa: true, mfaToken };
     }
-
-    // Otherwise, create full session
     const { sessionToken, csrfToken } = await this.sessionService.createSession(
       user,
       deviceInfo,
@@ -234,20 +176,13 @@ export class AuthService {
       loginDto.rememberMe || false,
     );
 
-    const role = await this.rbacService.getUserRoles(user.id);
-    const permissionsSet = await this.rbacService.getUserPermissions(user.id, { type: 'global' });
-    const permissions = Array.from(permissionsSet);
-
     return {
-      sessionId: sessionToken,
-      user: { role, permissions, ...this.toSafeObject(user) },
+      user: await this.userService.mapToResponse(user),
     };
   }
 
-
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<void> {
-  
-    const user = await this.getUser(forgotPasswordDto.email);
+    const user = await this.userService.getUser(forgotPasswordDto.email);
     if (!user) {
       // Don't reveal if user exists (security best practice)
       return;
@@ -257,15 +192,14 @@ export class AuthService {
       throw new ForbiddenException(`Account is ${user.accountStatus}`);
     }
 
-  const resetToken = this.cryptoService.generateSecureToken(32); // 32 bytes hex -> 64 chars
-  const tokenHash = await this.cryptoService.hashToken(resetToken);
-  const lookupKey = this.cryptoService.generateLookupKey(resetToken); // first 16 chars of sha256
-  const token = this.passwordRep.create({
+    const resetToken = this.cryptoService.generateSecureToken(32); // 32 bytes hex -> 64 chars
+    const tokenHash = await this.cryptoService.hashToken(resetToken);
+    const lookupKey = this.cryptoService.generateLookupKey(resetToken); // first 16 chars of sha256
+    const token = this.passwordRep.create({
       userId: user.id,
       expiresAt: new Date(Date.now() + 3600000),
       tokenHash: tokenHash,
       lookupKey: lookupKey, // add this field to your entity
-
     });
     await this.passwordRep.save(token);
     await this.otpService.sendPasswordResetEmail(user.email, resetToken);
@@ -275,22 +209,25 @@ export class AuthService {
     const userId = this.verifyPasswordResetToken(resetPasswordDto.token);
     const { token, newPassword, confirmPassword } = resetPasswordDto;
 
-      const lookupKey = this.cryptoService.generateLookupKey(token);
+    const lookupKey = this.cryptoService.generateLookupKey(token);
     const tokenRecord = await this.passwordRep.findOne({
       where: { lookupKey },
-        relations: ['user'], // load user if needed
+      relations: ['user'], // load user if needed
     });
 
-      if (!tokenRecord) {
+    if (!tokenRecord) {
       throw new UnauthorizedException('Invalid or expired reset token');
     }
 
-      if (tokenRecord.expiresAt < new Date()) {
+    if (tokenRecord.expiresAt < new Date()) {
       await this.passwordRep.remove(tokenRecord);
       throw new UnauthorizedException('Reset token has expired');
     }
 
-    const isValid = await this.cryptoService.verifyToken(token, tokenRecord.tokenHash);
+    const isValid = await this.cryptoService.verifyToken(
+      token,
+      tokenRecord.tokenHash,
+    );
     if (!isValid) {
       throw new UnauthorizedException('Invalid reset token');
     }
@@ -299,7 +236,6 @@ export class AuthService {
     passwordExpiresAt.setDate(passwordExpiresAt.getDate() + 90);
 
     // Update password
-
     await this.userRepository.update(tokenRecord.userId, {
       passwordHash: hashedPassword,
       passwordChangedAt: new Date(),
@@ -309,11 +245,9 @@ export class AuthService {
 
     // Revoke all sessions for this user
     await this.sessionService.revokeAllSessions(tokenRecord.userId);
-
     // Delete the used token
     await this.passwordRep.remove(tokenRecord);
   }
-
 
   async changePassword(
     userId: string,
@@ -333,7 +267,6 @@ export class AuthService {
     await this.userRepository.save(user);
 
     await this.sessionService.revokeAllSessions(userId, currentSessionId);
-
   }
 
   async enableMfa(userId: string, enableMfaDto: EnableMfaDto) {
@@ -344,9 +277,12 @@ export class AuthService {
     if (user.mfaEnabled) {
       throw new BadRequestException('MFA is already enabled');
     }
-    return this.mfaService.enableMfa(user, enableMfaDto.code, enableMfaDto.code);
+    return this.mfaService.enableMfa(
+      user,
+      enableMfaDto.code,
+      enableMfaDto.code,
+    );
   }
-
 
   async verifyEmail(token: string): Promise<void> {
     const userId = this.verifyVerificationToken(token);
@@ -358,8 +294,11 @@ export class AuthService {
     });
   }
 
-
-  async verifyMfa(verifyMfaDto: VerifyMfaDto, request: any, response: any): Promise<{ sessionId: string; user: any }> {
+  async verifyMfa(
+    verifyMfaDto: VerifyMfaDto,
+    request: any,
+    response: any,
+  ): Promise<{ sessionId: string; user: any }> {
     const { tempToken, code } = verifyMfaDto;
 
     // Validate the MFA token
@@ -396,43 +335,37 @@ export class AuthService {
       csrfToken,
       true,
     );
-
-    const role = await this.rbacService.getUserRoles(user.id);
-    const permissionsSet = await this.rbacService.getUserPermissions(user.id, { type: 'global' });
-    const permissions = Array.from(permissionsSet);
-
     return {
       sessionId: sessionToken,
-      user: { role, permissions, ...this.toSafeObject(user) },
+      user: await this.userService.mapToResponse(user),
     };
   }
 
-async disableMfa(userId: string, disableMfaDto: DisableMfaDto): Promise<void> {
-  const user = await this.userRepository.findOneBy({ id: userId });
-  if (!user) throw new NotFoundException('User not found');
-  if (!user.mfaEnabled) throw new BadRequestException('MFA is not enabled');
+  async disableMfa(
+    userId: string,
+    disableMfaDto: DisableMfaDto,
+  ): Promise<void> {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) throw new NotFoundException('User not found');
+    if (!user.mfaEnabled) throw new BadRequestException('MFA is not enabled');
 
-  // Verify password as an extra security measure
-  const isValid = await user.validatePassword(disableMfaDto.password);
-  if (!isValid) throw new UnauthorizedException('Invalid password');
+    // Verify password as an extra security measure
+    const isValid = await user.validatePassword(disableMfaDto.password);
+    if (!isValid) throw new UnauthorizedException('Invalid password');
 
-  await this.mfaService.disableMfa(user);
-
-  if (!user.mfaEnabled) {
-    throw new BadRequestException('MFA is already disabled');
+    await this.mfaService.disableMfa(user);
   }
-  await this.userRepository.update(userId, {
-    mfaEnabled: false,
-  });
-}
 
   /**
    * First step: generate a secret and QR code, store it temporarily.
    */
-  async generateMfaSetup(userId: string): Promise<{ qrCode: string; secret: string }> {
+  async generateMfaSetup(
+    userId: string,
+  ): Promise<{ qrCode: string; secret: string }> {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
-    if (user.mfaEnabled) throw new BadRequestException('MFA is already enabled');
+    if (user.mfaEnabled)
+      throw new BadRequestException('MFA is already enabled');
 
     const { secret, otpauthUrl } = await this.mfaService.generateSecret(user);
     const qrCode = await this.mfaService.generateQrCodeDataURL(otpauthUrl);
@@ -446,20 +379,28 @@ async disableMfa(userId: string, disableMfaDto: DisableMfaDto): Promise<void> {
     return { qrCode, secret };
   }
 
-
   /**
    * Second step: verify token and enable MFA.
    */
-  async verifyAndEnableMfa(userId: string, verifyMfaDto: VerifyMfaDto): Promise<{ backupCodes: string[] }> {
+  async verifyAndEnableMfa(
+    userId: string,
+    verifyMfaDto: VerifyMfaDto,
+  ): Promise<{ backupCodes: string[] }> {
     const temp = this.tempMfaSecrets.get(userId);
     if (!temp || temp.expires < Date.now()) {
-      throw new BadRequestException('MFA setup session expired. Please restart.');
+      throw new BadRequestException(
+        'MFA setup session expired. Please restart.',
+      );
     }
 
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('User not found');
 
-    const backupCodes = await this.mfaService.enableMfa(user, temp.secret, verifyMfaDto.tempToken);
+    const backupCodes = await this.mfaService.enableMfa(
+      user,
+      temp.secret,
+      verifyMfaDto.tempToken,
+    );
     this.tempMfaSecrets.delete(userId);
 
     return { backupCodes };
@@ -468,7 +409,6 @@ async disableMfa(userId: string, disableMfaDto: DisableMfaDto): Promise<void> {
   async resendVerificationEmail(email: string): Promise<void> {
     const user = await this.userRepository.findOneBy({ email });
     if (!user) {
-      // Don't reveal if user exists
       return;
     }
     if (user.emailVerified) {
@@ -476,31 +416,6 @@ async disableMfa(userId: string, disableMfaDto: DisableMfaDto): Promise<void> {
     }
     const verificationToken = this.generateVerificationToken(user.id);
     await this.otpService.sendVerificationEmail(email, verificationToken);
-
-    // await this.securityService.logSecurityEvent({
-    //   eventType: 'verification_email_resent',
-    //   userId: user.id,
-    //   severity: 'info',
-    //   description: 'Verification email resent',
-    // });
-  }
-
-  async logout(userId: string, sessionId?: string): Promise<void> {
-    await this.sessionService.revokeAllSessions(userId);
-  }
-
-  async generateMfaQrCode(userId: string) {}
-
-  async getProfile(userId: string): Promise<any> {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-      relations: ['sessions'],
-    });
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return this.toSafeObject(user);
   }
 
   private verifyPasswordResetToken(token: string): string {
@@ -535,43 +450,13 @@ async disableMfa(userId: string, disableMfaDto: DisableMfaDto): Promise<void> {
     }
   }
 
-  toSafeObject(user: User) {
-    return {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      isActive: user.isActive,
-      isEmailVerified: user.emailVerified,
-      lastLoginAt: user.lastLoginAt,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-
-      requiresMfa: user.mfaEnabled && user.mfaType,
-    };
+  async logout(userId: string, sessionId?: string): Promise<void> {
+    await this.sessionService.revokeAllSessions(userId, sessionId);
   }
 
-  async testRevokePermission(
-  userId: string,
-  permissionCode: string,
-  scope: RbacScope,
-  isDeny?: boolean
-) {
-  await this.rbacService.revokePermissionFromUser(userId, permissionCode, scope, isDeny);
-}
-
-  async getUser(emailOrNam: string): Promise<User> {
-    let user;
-    user = await this.userRepository.findOne({
-      where: { email: emailOrNam },
-    });
-    if (!user) {
-      user = await this.userRepository.findOne({
-        where: { username: emailOrNam },
-      });
-    }
-    return user;
+  async getProfile(userId: string): Promise<any> {
+    return await this.userService.getProfile(userId);
   }
-
 
   /**
    * Parse JWT expiry string to milliseconds

@@ -131,8 +131,10 @@ export class OtpServices {
     }
   }
 
+
   async sendVerificationEmail(to: string, token: string): Promise<boolean> {
     const verificationUrl = `${this.configService.get('FRONTEND_URL')}/verify-email?token=${token}`;
+    this.logger.debug(`Verification URL for ${to}: ${verificationUrl}`); // Add this
     return this.sendEmail({
       to,
       subject: 'Verify Your Email - Yemen Bug Bounty',
@@ -143,7 +145,6 @@ export class OtpServices {
       },
     });
   }
-
   async sendPasswordResetEmail(to: string, token: string): Promise<boolean> {
     const resetUrl = `${this.configService.get('FRONTEND_URL')}/reset-password?token=${token}`;
     return this.sendEmail({
@@ -211,6 +212,7 @@ export class OtpServices {
   }
 
   async sendYemenVerificationEmail(to: string, details: any): Promise<boolean> {
+  
     return this.sendEmail({
       to,
       subject: 'Yemen Verification Required - Yemen Bug Bounty',
@@ -226,37 +228,39 @@ export class OtpServices {
     templateName: string,
     context: Record<string, any>,
   ): Promise<{ html: string; text: string }> {
+    let html = '';
+    let text = '';
+
     try {
-      // Try to load HTML template
-      const htmlTemplatePath = path.join(
-        this.templatesDir,
-        `${templateName}.html`,
-      );
-      const textTemplatePath = path.join(
-        this.templatesDir,
-        `${templateName}.txt`,
-      );
-      let html = '';
-      let text = '';
+      const htmlTemplatePath = path.join(this.templatesDir, `${templateName}.html`);
+      const textTemplatePath = path.join(this.templatesDir, `${templateName}.txt`);
+
+      // Load HTML template or use fallback
       if (fs.existsSync(htmlTemplatePath)) {
-        const htmlSource = fs.readFileSync(htmlTemplatePath, 'utf8');
+        const htmlSource = await fs.promises.readFile(htmlTemplatePath, 'utf8');
         const htmlTemplate = handlebars.compile(htmlSource);
         html = htmlTemplate(context);
+      } else {
+        this.logger.warn(`HTML template ${templateName}.html not found, using fallback`);
+        html = this.getFallbackHtml(templateName, context);
       }
 
+      // Load text template or use fallback
       if (fs.existsSync(textTemplatePath)) {
-        const textSource = fs.readFileSync(textTemplatePath, 'utf8');
+        const textSource = await fs.promises.readFile(textTemplatePath, 'utf8');
         const textTemplate = handlebars.compile(textSource);
         text = textTemplate(context);
+      } else {
+        this.logger.warn(`Text template ${templateName}.txt not found, using fallback`);
+        text = this.getFallbackText(templateName, context);
       }
-      return { html, text };
     } catch (error) {
       this.logger.error(`Failed to compile template ${templateName}:`, error);
-      return {
-        html: this.getFallbackHtml(templateName, context),
-        text: this.getFallbackText(templateName, context),
-      };
+      html = this.getFallbackHtml(templateName, context);
+      text = this.getFallbackText(templateName, context);
     }
+
+    return { html, text };
   }
 
   private getFallbackHtml(

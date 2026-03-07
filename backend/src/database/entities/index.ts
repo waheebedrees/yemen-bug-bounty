@@ -13,6 +13,9 @@ export * from './ProgramAccess.entity';
 export * from './bountyProgram.entity';
 export * from './PasswordResetToken';
 export * from './VulnerabilityReport.entity';
+export * from './YemeniBank.entity';
+export * from './YemeniHoliday.entity';
+export * from './YemeniUniversity.entity';
 
 // export * from './base.entity';
 // export * from './encryption-key.entity';

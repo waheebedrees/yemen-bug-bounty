@@ -62,8 +62,7 @@ SELECT * FROM user_roles WHERE user_id = 'd43ad0a2-e66c-4eed-8149-fbb6af60443a':
 
       `);
 
-
-      console.log(typeResult)
+    console.log(typeResult);
     // If it's a Buffer, you'll see something like <Buffer ...> or a hex string
     // If it's a plain string, encryption is not applied.
   } catch (error) {

@@ -27,7 +27,9 @@ export class InstitutionResponseDto {
   @ApiPropertyOptional({ description: 'Description in Arabic' })
   descriptionAr?: string;
 
-  @ApiPropertyOptional({ description: 'Contact email (decrypted for authorized users)' })
+  @ApiPropertyOptional({
+    description: 'Contact email (decrypted for authorized users)',
+  })
   contactEmail?: string;
 
   @ApiPropertyOptional({ description: 'Security email' })

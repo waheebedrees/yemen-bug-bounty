@@ -210,8 +210,8 @@ export class CryptoService implements OnModuleInit {
   }
 
   generateLookupKey(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
-}
+    return crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
+  }
 
   /**
    * Verify token

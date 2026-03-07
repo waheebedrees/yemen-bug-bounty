@@ -10,7 +10,7 @@ export class PasswordResetToken {
 
   @Column()
   tokenHash: string;
-  
+
   @Column({ unique: true })
   lookupKey: string;
 

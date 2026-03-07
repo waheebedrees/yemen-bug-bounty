@@ -9,21 +9,16 @@ import { SessionService } from './services/session.service';
 import { CookieService } from './services/cookie.service';
 import { DeviceFingerprintService } from './services/device-fingerprint.service';
 import { SessionCleanupService } from './services/session-cleanup.service';
-import { RBACService } from './services/rbac.service';
 import { CryptoModule } from 'src/security/crypto/crypto.module';
 import { OtpServices } from './services/otp.service';
 import { MfaService } from './services/mfa.service';
 import { JwtModule } from '@nestjs/jwt';
-import { CacheModule } from '@nestjs/cache-manager';
 import { RolePermission, SystemRole, UserRole } from 'src/database/entities';
+import { UserModule } from 'src/modules/user/user.module';
 
 @Module({
   imports: [
-
-    CacheModule.register({
-      ttl: 300, // seconds
-      max: 100, // maximum number of items in cache
-    }),
+    UserModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -37,7 +32,13 @@ import { RolePermission, SystemRole, UserRole } from 'src/database/entities';
       }),
     }),
     CryptoModule,
-    TypeOrmModule.forFeature([User, UserSession, UserRole, SystemRole, RolePermission]),
+    TypeOrmModule.forFeature([
+      User,
+      UserSession,
+      UserRole,
+      SystemRole,
+      RolePermission,
+    ]),
   ],
   controllers: [AuthController],
   providers: [
@@ -48,9 +49,7 @@ import { RolePermission, SystemRole, UserRole } from 'src/database/entities';
     CookieService,
     DeviceFingerprintService,
     SessionCleanupService,
-    CacheModule,
-    RBACService,
   ],
-  exports: [AuthService, SessionService, CookieService, TypeOrmModule, CacheModule],
+  exports: [AuthService, SessionService, CookieService, TypeOrmModule],
 })
 export class AuthModule {}

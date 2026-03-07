@@ -65,7 +65,6 @@ export const getMasterDatabaseConfig = (): TypeOrmModuleOptions => {
   };
 };
 
-
 // database.config.ts
 import { DataSourceOptions } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';

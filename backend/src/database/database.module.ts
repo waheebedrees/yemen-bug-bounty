@@ -40,5 +40,3 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
   exports: [TypeOrmModule],
 })
 export class DatabaseModule {}
-
-

@@ -10,6 +10,8 @@ import { SessionMiddleware } from './common/middleware/session.middleware';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { CsrfGuard } from './common/guards/csrf.guard';
+import { RbacModule } from './modules/rbac';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -20,6 +22,7 @@ import { CsrfGuard } from './common/guards/csrf.guard';
     }),
     AuthModule,
     DatabaseModule,
+    RbacModule,
   ],
 
   providers: [

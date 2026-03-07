@@ -32,7 +32,6 @@ import {
 import { Public } from '../common/decorators/public.decorator';
 import { SessionService } from './services/session.service';
 import { CookieService } from './services/cookie.service';
-import { CsrfGuard } from 'src/common/guards/csrf.guard';
 import { AuthGuard } from 'src/common/guards/auth.guard';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { UserSession, User } from 'src/database/entities';
@@ -50,6 +49,7 @@ import { DisableMfaDto, EnableMfaDto, VerifyMfaDto } from './dto/mfa.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
+import { MfaService } from './services/mfa.service';
 
 @Controller('auth')
 export class AuthController {
@@ -58,29 +58,13 @@ export class AuthController {
     private sessionService: SessionService,
     private cookieService: CookieService,
     private otp: OtpServices,
+    private service: MfaService,
   ) {}
 
-// auth.controller.ts (temporary)
-@Public()
-@Post('test/revoke-permission')
-@HttpCode(200)
-async testRevokePermission(
-  @Body() body: { userId: string; permissionCode: string; scopeType: string; scopeId?: string; isDeny?: boolean }
-) {
-  const scope: RbacScope = {
-    type: body.scopeType as any,
-    id: body.scopeId,
-  };
-  await this.authService.testRevokePermission(
-    body.userId,
-    body.permissionCode,
-    scope,
-    body.isDeny,
-  );
-  return { message: 'Revoked (if existed)' };
-}
-
-
+  @Public()
+  @Post('test2')
+  @HttpCode(200)
+  async testMf() {}
 
   @Public()
   @Post('register')
@@ -93,7 +77,7 @@ async testRevokePermission(
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const { user, sessionId } = await this.authService.register(
+    const { user } = await this.authService.register(
       registerDto,
       req,
       res,
@@ -102,7 +86,6 @@ async testRevokePermission(
       success: true,
       message: 'Registration successful',
       user: user,
-      sessionId,
     });
   }
 
@@ -191,7 +174,7 @@ async testRevokePermission(
 
   // all private routes
   @Post('enable-mfa')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Enable MFA for user' })
   @ApiBearerAuth()
   async enableMfa(@Body() enableMfaDto: EnableMfaDto, @Req() req: any) {
@@ -205,16 +188,8 @@ async testRevokePermission(
     return this.authService.generateMfaSetup(req.user.id);
   }
 
-  @Get('mfa/qr-code')
-  @UseGuards(AuthGuard, CsrfGuard)
-  @ApiBearerAuth('JWT-auth')
-  @ApiOperation({ summary: 'Get MFA QR code' })
-  async getMfaQrCode(@CurrentUser() user: User) {
-    const qrCode = await this.authService.generateMfaQrCode(user.id);
-    return { qrCode };
-  }
   @Post('disable-mfa')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Disable MFA for user' })
   async disableMfa(
@@ -226,7 +201,7 @@ async testRevokePermission(
   }
 
   @Post('logout')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Logout user' })
@@ -251,7 +226,7 @@ async testRevokePermission(
   }
 
   @Post('logout/all')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Logout from all devices' })
@@ -274,7 +249,7 @@ async testRevokePermission(
   }
 
   @Delete('sessions/:id')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Revoke specific session' })
@@ -302,7 +277,7 @@ async testRevokePermission(
   }
 
   @Get('me/stats')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Get current user profile' })
   async me(@Req() req: Request, @Res() res: Response): Promise<any> {
@@ -319,7 +294,7 @@ async testRevokePermission(
   }
 
   @Get('me/reports')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Get current user profile' })
   async reports(@Req() req: Request, @Res() res: Response): Promise<any> {
@@ -337,7 +312,7 @@ async testRevokePermission(
   }
 
   @Get('me/bounties')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Get current user profile' })
   async bounties(@Req() req: Request, @Res() res: Response): Promise<any> {
@@ -355,7 +330,7 @@ async testRevokePermission(
   }
 
   @Post('yemen/verify-id')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Submit Yemen ID verification' })
   async verifyYemenId(@Body() body: any, @CurrentUser() user: User) {
@@ -371,7 +346,7 @@ async testRevokePermission(
   }
 
   @Post('yemen/verify-phone')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Submit Yemen phone verification' })
   async verifyYemenPhone(@Body() body: any, @CurrentUser() user: User) {
@@ -420,7 +395,7 @@ async testRevokePermission(
   }
 
   @Post('test')
-  @UseGuards(AuthGuard, CsrfGuard)
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Logout user' })

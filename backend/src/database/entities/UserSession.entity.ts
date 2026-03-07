@@ -1,9 +1,8 @@
+
+
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
@@ -11,33 +10,25 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 import { Exclude } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
 import { SessionActivity } from './SessionActivity.entity';
 import { BaseEntityExtended } from './base.entity';
 
 @Entity('user_sessions')
-@Index(['userId', 'isActive'])
+@Index(['userId', 'isRevoked'])
 export class UserSession extends BaseEntityExtended {
   @Column()
   userId: string;
 
-  @ManyToOne(() => User, (user) => user.sessions, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
   @Column()
   @Index()
-  sessionTokenHash: string; // Store only the hash, never the raw token
+  sessionTokenHash: string;
 
   @Column({ nullable: true })
   @Index()
   lookupKey: string;
 
-  @Column()
-  @Index()
-  refreshTokenHash: string; // For session rotation
+  @Column({ nullable: true })
+  parentSessionId: string;
 
   @Column({ default: false })
   isRememberMe: boolean;
@@ -61,14 +52,11 @@ export class UserSession extends BaseEntityExtended {
   lastActiveAt: Date;
 
   @Exclude()
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  csrfTokenHash: string; // Store as plain text for easy comparison
+  @Column({ type: 'varchar', length: 255 })
+  csrfTokenHash: string;
 
   @Column({ type: 'timestamp' })
   expiresAt: Date;
-
-  @Column({ default: true })
-  isActive: boolean;
 
   @Column({ nullable: true })
   terminatedAt: Date;
@@ -84,6 +72,8 @@ export class UserSession extends BaseEntityExtended {
 
   @Column({ type: 'jsonb' })
   deviceInfo: {
+    deviceType: string;
+    deviceId: string;
     ip: string;
     userAgent: string;
     browser: string;
@@ -99,7 +89,7 @@ export class UserSession extends BaseEntityExtended {
   }
 
   isValid(): boolean {
-    return this.isActive && !this.isExpired();
+    return !this.isRevoked && !this.isExpired();
   }
 
   updateLastActive(): void {
@@ -114,6 +104,17 @@ export class UserSession extends BaseEntityExtended {
     return Date.now() - this.lastRotatedAt.getTime() > rotationInterval;
   }
 
+
+  @ManyToOne(() => UserSession)
+  @JoinColumn({ name: 'parent_session_id' })
+  parentSession: UserSession;
+
   @OneToMany(() => SessionActivity, (activity) => activity.session)
   activities: SessionActivity[];
+
+  @ManyToOne(() => User, (user) => user.sessions, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'userId' })
+  user: User;
 }

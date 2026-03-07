@@ -288,15 +288,15 @@ export interface LoginCredentials {
 export interface RegisterCredentials {
   email: string;
   password: string;
-  firstName: string;
-  lastName: string;
+  username: string;
 }
 
 
 export interface AuthResponse {
   user: User;
-  sessionId: string;
   requiresMfa?: boolean;
+  mfaToken?: string;      // present if requiresMfa is true
+
 }
 
 export interface ApiError {
@@ -364,4 +364,13 @@ export interface MfaVerifyResponse {
 
 export interface MfaDisableRequest {
   code: string;
+}
+
+export interface MfaLoginVerifyRequest {
+  mfaToken: string;
+  code: string;
+}
+
+export interface MfaLoginVerifyResponse {
+  user: User;
 }

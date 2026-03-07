@@ -13,26 +13,33 @@ import {
   IsEmail,
   ValidateIf,
 } from 'class-validator';
-import { 
-
+import {
   YemenInstitutionType,
   YemenGovernorate,
   YemenClassificationLevel,
   YemenPaymentMethod,
- } from 'src/common/enums/enums';
+} from 'src/common/enums/enums';
 
- 
 export class CreateInstitutionDto {
-  @ApiProperty({ description: 'Institution name', example: 'Ministry of Health' })
+  @ApiProperty({
+    description: 'Institution name',
+    example: 'Ministry of Health',
+  })
   @IsString()
   name: string;
 
-  @ApiPropertyOptional({ description: 'Institution name in Arabic', example: 'وزارة الصحة' })
+  @ApiPropertyOptional({
+    description: 'Institution name in Arabic',
+    example: 'وزارة الصحة',
+  })
   @IsOptional()
   @IsString()
   nameAr?: string;
 
-  @ApiPropertyOptional({ description: 'Legal name', example: 'Ministry of Health and Population' })
+  @ApiPropertyOptional({
+    description: 'Legal name',
+    example: 'Ministry of Health and Population',
+  })
   @IsOptional()
   @IsString()
   legalName?: string;
@@ -52,7 +59,10 @@ export class CreateInstitutionDto {
   @IsEmail()
   contactEmail?: string;
 
-  @ApiPropertyOptional({ description: 'Security email', example: 'security@health.gov.ye' })
+  @ApiPropertyOptional({
+    description: 'Security email',
+    example: 'security@health.gov.ye',
+  })
   @IsOptional()
   @IsEmail()
   securityEmail?: string;
@@ -70,7 +80,11 @@ export class CreateInstitutionDto {
   @IsEnum(YemenGovernorate)
   governorate: YemenGovernorate;
 
-  @ApiPropertyOptional({ description: 'Classification level', enum: YemenClassificationLevel, default: YemenClassificationLevel.CONFIDENTIAL })
+  @ApiPropertyOptional({
+    description: 'Classification level',
+    enum: YemenClassificationLevel,
+    default: YemenClassificationLevel.CONFIDENTIAL,
+  })
   @IsOptional()
   @IsEnum(YemenClassificationLevel)
   classification?: YemenClassificationLevel;
@@ -100,25 +114,42 @@ export class CreateInstitutionDto {
   @IsBoolean()
   hasBountyProgram?: boolean;
 
-  @ApiPropertyOptional({ description: 'Minimum bounty amount', minimum: 0, default: 50 })
+  @ApiPropertyOptional({
+    description: 'Minimum bounty amount',
+    minimum: 0,
+    default: 50,
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
   minBountyAmount?: number;
 
-  @ApiPropertyOptional({ description: 'Maximum bounty amount', minimum: 0, default: 10000 })
+  @ApiPropertyOptional({
+    description: 'Maximum bounty amount',
+    minimum: 0,
+    default: 10000,
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
   maxBountyAmount?: number;
 
-  @ApiPropertyOptional({ description: 'Bounty currency', default: 'USD', example: 'USD' })
+  @ApiPropertyOptional({
+    description: 'Bounty currency',
+    default: 'USD',
+    example: 'USD',
+  })
   @IsOptional()
   @IsString()
-  @ValidateIf(o => o.bountyCurrency)
+  @ValidateIf((o) => o.bountyCurrency)
   bountyCurrency?: string;
 
-  @ApiPropertyOptional({ description: 'Payment methods', enum: YemenPaymentMethod, isArray: true, default: [YemenPaymentMethod.BANK_TRANSFER_YER] })
+  @ApiPropertyOptional({
+    description: 'Payment methods',
+    enum: YemenPaymentMethod,
+    isArray: true,
+    default: [YemenPaymentMethod.BANK_TRANSFER_YER],
+  })
   @IsOptional()
   @IsArray()
   @ArrayUnique()
@@ -130,14 +161,23 @@ export class CreateInstitutionDto {
   @IsString()
   paymentTerms?: string;
 
-  @ApiPropertyOptional({ description: 'Average payment days', minimum: 1, maximum: 365, default: 30 })
+  @ApiPropertyOptional({
+    description: 'Average payment days',
+    minimum: 1,
+    maximum: 365,
+    default: 30,
+  })
   @IsOptional()
   @IsNumber()
   @Min(1)
   @Max(365)
   averagePaymentDays?: number;
 
-  @ApiPropertyOptional({ description: 'Security maturity level', enum: ['basic', 'intermediate', 'advanced', 'expert'], default: 'basic' })
+  @ApiPropertyOptional({
+    description: 'Security maturity level',
+    enum: ['basic', 'intermediate', 'advanced', 'expert'],
+    default: 'basic',
+  })
   @IsOptional()
   @IsString()
   securityMaturityLevel?: string;

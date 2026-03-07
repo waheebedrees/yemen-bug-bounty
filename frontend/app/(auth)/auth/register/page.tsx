@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 'use client';
 
 import { Suspense, useState } from 'react';
@@ -9,8 +10,7 @@ import { Lock, Mail, ArrowRight, AlertCircle, User, Eye, EyeOff, CheckCircle } f
 function RegisterForm() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    username: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -47,8 +47,7 @@ function RegisterForm() {
 
     try {
       await register({
-        firstName: formData.firstName,
-        lastName: formData.lastName,
+        username: formData.username,
         email: formData.email,
         password: formData.password,
       });
@@ -108,20 +107,20 @@ function RegisterForm() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="firstName" className="block text-red-400 font-mono text-xs mb-1.5 ml-1">
-                First Name
+
+          <div>
+              <label htmlFor="username" className="block text-red-400 font-mono text-xs mb-1.5 ml-1">
+                user Name
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <User className="h-4 w-4 text-red-500/50" />
                 </div>
                 <input
-                  id="firstName"
-                  name="firstName"
+                  id="username"
+                  name="username"
                   type="text"
-                  value={formData.firstName}
+                  value={formData.username}
                   onChange={handleChange}
                   className="w-full bg-black/40 border border-red-900/50 rounded-lg py-2.5 pl-9 pr-4 text-sm text-red-200 placeholder-red-900/50 focus:outline-none focus:border-red-500/80 focus:ring-1 focus:ring-red-500/50 font-mono transition-all"
                   placeholder="John"
@@ -130,30 +129,6 @@ function RegisterForm() {
                 />
               </div>
             </div>
-
-            <div>
-              <label htmlFor="lastName" className="block text-red-400 font-mono text-xs mb-1.5 ml-1">
-                Last Name
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-4 w-4 text-red-500/50" />
-                </div>
-                <input
-                  id="lastName"
-                  name="lastName"
-                  type="text"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  className="w-full bg-black/40 border border-red-900/50 rounded-lg py-2.5 pl-9 pr-4 text-sm text-red-200 placeholder-red-900/50 focus:outline-none focus:border-red-500/80 focus:ring-1 focus:ring-red-500/50 font-mono transition-all"
-                  placeholder="Doe"
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-          </div>
-
           <div>
             <label htmlFor="email" className="block text-red-400 font-mono text-xs mb-1.5 ml-1">
               Email Address

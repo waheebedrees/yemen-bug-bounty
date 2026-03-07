@@ -55,11 +55,9 @@ export class Institution extends BaseEntityExtended {
   @Column({ type: 'text', nullable: true })
   descriptionAr: string;
 
-
   // Contact Information (Encrypted)
   @EncryptedColumn()
   contactEmail?: string;
-
 
   @ApiProperty({ description: 'Security email', required: false })
   @Column({ type: 'varchar', length: 255, nullable: true })
@@ -68,7 +66,6 @@ export class Institution extends BaseEntityExtended {
   @ApiProperty({ description: 'Website URL', required: false })
   @Column({ type: 'varchar', length: 500, nullable: true })
   websiteUrl: string;
-
 
   // Yemen Classification
   @ApiProperty({ description: 'Institution type', enum: YemenInstitutionType })
@@ -81,10 +78,17 @@ export class Institution extends BaseEntityExtended {
   @Column({ type: 'enum', enum: YemenGovernorate })
   governorate: YemenGovernorate;
 
-  @ApiProperty({ description: 'Classification level', enum: YemenClassificationLevel, default: YemenClassificationLevel.CONFIDENTIAL })
-  @Column({ type: 'enum', enum: YemenClassificationLevel, default: YemenClassificationLevel.CONFIDENTIAL })
+  @ApiProperty({
+    description: 'Classification level',
+    enum: YemenClassificationLevel,
+    default: YemenClassificationLevel.CONFIDENTIAL,
+  })
+  @Column({
+    type: 'enum',
+    enum: YemenClassificationLevel,
+    default: YemenClassificationLevel.CONFIDENTIAL,
+  })
   classification: YemenClassificationLevel;
-
 
   // Yemen Compliance
   @ApiProperty({ description: 'NCA registered flag', default: false })
@@ -107,19 +111,18 @@ export class Institution extends BaseEntityExtended {
   @Column({ type: 'boolean', default: false })
   hasBountyProgram: boolean;
 
-  @ApiProperty({ description: 'Minimum bounty amount', default: 50.00 })
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 50.00 })
+  @ApiProperty({ description: 'Minimum bounty amount', default: 50.0 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 50.0 })
   minBountyAmount: number;
 
-  @ApiProperty({ description: 'Maximum bounty amount', default: 10000.00 })
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 10000.00 })
+  @ApiProperty({ description: 'Maximum bounty amount', default: 10000.0 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 10000.0 })
   maxBountyAmount: number;
 
   @ApiProperty({ description: 'Bounty currency', default: 'USD' })
   @Column({ type: 'varchar', length: 3, default: 'USD' })
   bountyCurrency: string;
 
-  
   // Payment Settings
 
   @Column({
@@ -138,7 +141,6 @@ export class Institution extends BaseEntityExtended {
   @Column({ type: 'int', default: 30 })
   averagePaymentDays: number;
 
-  
   // Security Rating
   @Column({
     type: 'varchar',

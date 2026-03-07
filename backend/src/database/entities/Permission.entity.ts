@@ -9,31 +9,25 @@ import { UserPermission } from './user-permission.entity';
 
 @Entity('permissions')
 export class Permission extends BaseEntityExtended {
-  @ApiProperty({ description: 'Permission code' })
-  @Column({ type: 'varchar', length: 100, unique: true })
-  code: string;
 
-  @ApiProperty({ description: 'Permission name' })
-  @Column({ type: 'varchar', length: 200 })
-  name: string;
+  @Column({ name: 'permission_code', length: 100, unique: true })
+  permissionCode: string;
 
-  @ApiProperty({ description: 'Permission name in Arabic', required: false })
-  @Column({ type: 'varchar', length: 200, nullable: true })
-  nameAr: string;
+  @Column({ name: 'permission_name', length: 200 })
+  permissionName: string;
 
-  @ApiProperty({ description: 'Permission description', required: false })
+  @Column({ name: 'permission_name_arabic', length: 200, nullable: true })
+  permissionNameArabic: string;
+
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @ApiProperty({
-    description: 'Permission description in Arabic',
-    required: false,
-  })
-  @Column({ type: 'text', nullable: true })
-  descriptionAr: string;
+  @Column({ name: 'description_arabic', type: 'text', nullable: true })
+  descriptionArabic: string;
 
   @ApiProperty({ description: 'Permission category' })
   @Column({
+    name: 'permission_category',
     type: 'varchar',
     length: 50,
     enum: [
@@ -47,7 +41,7 @@ export class Permission extends BaseEntityExtended {
       'compliance_management',
     ],
   })
-  category: string;
+  permissionCategory: string;
 
   @ApiProperty({ description: 'Risk level', default: 'medium' })
   @Column({
@@ -58,7 +52,6 @@ export class Permission extends BaseEntityExtended {
   })
   riskLevel: string;
 
-  // Yemen Context
   @ApiProperty({ description: 'Requires Yemen clearance flag', default: false })
   @Column({ type: 'boolean', default: false })
   requiresYemenClearance: boolean;
@@ -67,20 +60,22 @@ export class Permission extends BaseEntityExtended {
   @Column({ type: 'int', default: 1 })
   minimumClearanceLevel: number;
 
-  @ApiProperty({ description: 'Deprecated timestamp', required: false })
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'requires_yemeni_approval', default: false })
+  requiresYemeniApproval: boolean;
+
+  @Column({ name: 'yemeni_regulation_reference', length: 100, nullable: true })
+  yemeniRegulationReference: string;
+
+  @Column({ name: 'is_active', default: true })
+  isActive: boolean;
+
+  @Column({ name: 'deprecated_at', type: 'timestamptz', nullable: true })
   deprecatedAt: Date;
 
   // Relationships
-  @OneToMany(
-    () => RolePermission,
-    (rolePermission) => rolePermission.permission,
-  )
+  @OneToMany(() => RolePermission, (rp) => rp.permission)
   rolePermissions: RolePermission[];
 
-  @OneToMany(
-    () => UserPermission,
-    (userPermission) => userPermission.permission,
-  )
+  @OneToMany(() => UserPermission, (up) => up.permission)
   userPermissions: UserPermission[];
 }

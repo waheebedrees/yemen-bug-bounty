@@ -16,7 +16,11 @@ export class AddMemberDto {
   @IsUUID()
   userId: string;
 
-  @ApiPropertyOptional({ description: 'Membership type', enum: ['owner', 'admin', 'security_team', 'reviewer', 'member', 'viewer'], default: 'member' })
+  @ApiPropertyOptional({
+    description: 'Membership type',
+    enum: ['owner', 'admin', 'security_team', 'reviewer', 'member', 'viewer'],
+    default: 'member',
+  })
   @IsOptional()
   @IsEnum(['owner', 'admin', 'security_team', 'reviewer', 'member', 'viewer'])
   membershipType?: string;
@@ -31,7 +35,12 @@ export class AddMemberDto {
   @IsString()
   department?: string;
 
-  @ApiPropertyOptional({ description: 'Security clearance level', minimum: 1, maximum: 5, default: 1 })
+  @ApiPropertyOptional({
+    description: 'Security clearance level',
+    minimum: 1,
+    maximum: 5,
+    default: 1,
+  })
   @IsOptional()
   @IsInt()
   @Min(1)
