@@ -34,7 +34,7 @@ export class User extends BaseEntityExtended {
   passwordHash: string;
 
   @Column('simple-array', { default: [] })
-  previousPasswordsHash: string[]
+  previousPasswordsHash: string[];
 
   @Column({ type: 'int', default: 1 })
   passwordVersion: number;
@@ -75,7 +75,6 @@ export class User extends BaseEntityExtended {
   @Column('jsonb', { default: [] })
   webauthnCredentials: any;
 
-
   @ApiProperty({ description: 'Security clearance level', default: 1 })
   @Column({ type: 'int', default: 1 })
   securityClearanceLevel: number;
@@ -96,15 +95,14 @@ export class User extends BaseEntityExtended {
   @Column({ length: 5, default: 'ar_YE' })
   preferredLanguage: string;
 
-
   @Column({ default: false })
   isYemeniStudent: boolean;
 
   @Column({ default: false })
   isYemeniAcademic: boolean;
-  
+
   @Column({ type: 'timestamptz', nullable: true })
-  yemeniTermsAcceptedAt: Date
+  yemeniTermsAcceptedAt: Date;
 
   @Column({ type: 'text', nullable: true })
   websiteUrl: string;
@@ -117,7 +115,6 @@ export class User extends BaseEntityExtended {
 
   @Column({ length: 50, nullable: true })
   twitterUsername: string;
-
 
   @Column('simple-array', { nullable: true })
   areasOfExpertise: string[];
@@ -183,7 +180,7 @@ export class User extends BaseEntityExtended {
 
   @Column({ length: 20, default: 'WEB' })
   registrationMethod: string;
-  
+
   // Reputation System
   @ApiProperty({ description: 'Reputation score', default: 0 })
   @Index()

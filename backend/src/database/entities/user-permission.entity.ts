@@ -51,7 +51,6 @@
 //   permission: Permission;
 // }
 
-
 import {
   Entity,
   Column,
@@ -86,7 +85,7 @@ export class UserPermission extends BaseEntityExtended {
   scopeType: string;
 
   @Column({ name: 'scope_id', type: 'uuid', nullable: true })
-  scopeId: string| null;
+  scopeId: string | null;
 
   @Column({ name: 'is_allow', default: true })
   isAllow: boolean;
@@ -98,7 +97,7 @@ export class UserPermission extends BaseEntityExtended {
   precedence: number;
 
   @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
-  expiresAt: Date;
+  expiresAt: Date | null;
 
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
@@ -112,7 +111,6 @@ export class UserPermission extends BaseEntityExtended {
   @Column({ name: 'approved_at', type: 'timestamptz', nullable: true })
   approvedAt: Date;
 
-
   @ManyToOne(() => User, (user) => user.userPermissions, {
     onDelete: 'CASCADE',
   })
@@ -121,4 +119,3 @@ export class UserPermission extends BaseEntityExtended {
   @JoinColumn({ name: 'permission_id' })
   permission: Permission;
 }
-

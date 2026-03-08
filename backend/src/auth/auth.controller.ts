@@ -77,11 +77,7 @@ export class AuthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const { user } = await this.authService.register(
-      registerDto,
-      req,
-      res,
-    );
+    const { user } = await this.authService.register(registerDto, req, res);
     return res.status(HttpStatus.CREATED).json({
       success: true,
       message: 'Registration successful',

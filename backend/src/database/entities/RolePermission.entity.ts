@@ -55,10 +55,17 @@
 //   isActive: boolean;
 // }
 
-import { Entity, Column, Index, JoinColumn, PrimaryColumn, Unique, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  Column,
+  Index,
+  JoinColumn,
+  PrimaryColumn,
+  Unique,
+  ManyToOne,
+} from 'typeorm';
 import { SystemRole } from './SystemRole.entity';
 import { Permission } from './Permission.entity';
-
 
 @Entity('role_permissions')
 export class RolePermission {

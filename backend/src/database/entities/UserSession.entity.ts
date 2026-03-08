@@ -1,5 +1,3 @@
-
-
 import {
   Entity,
   Column,
@@ -103,7 +101,6 @@ export class UserSession extends BaseEntityExtended {
       : 24 * 60 * 60 * 1000; // 1 day for regular sessions
     return Date.now() - this.lastRotatedAt.getTime() > rotationInterval;
   }
-
 
   @ManyToOne(() => UserSession)
   @JoinColumn({ name: 'parent_session_id' })

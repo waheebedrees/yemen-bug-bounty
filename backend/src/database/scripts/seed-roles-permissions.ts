@@ -537,7 +537,9 @@ export async function seedRolesAndPermissions(dataSource: DataSource) {
 
   // Insert permissions (skip if code already exists)
   for (const permData of permissions) {
-    const existing = await permissionRepo.findOneBy({ permissionCode: permData.code });
+    const existing = await permissionRepo.findOneBy({
+      permissionCode: permData.code,
+    });
     if (!existing) {
       const perm = permissionRepo.create(permData);
       await permissionRepo.save(perm);
@@ -551,7 +553,9 @@ export async function seedRolesAndPermissions(dataSource: DataSource) {
   const allRoles = await roleRepo.find();
   const allPermissions = await permissionRepo.find();
   const roleMap = Object.fromEntries(allRoles.map((r) => [r.roleCode, r.id]));
-  const permMap = Object.fromEntries(allPermissions.map((p) => [p.permissionCode, p.id]));
+  const permMap = Object.fromEntries(
+    allPermissions.map((p) => [p.permissionCode, p.id]),
+  );
 
   // Assign permissions to roles
   for (const [roleCode, permCodes] of Object.entries(rolePermissionsMap)) {

@@ -2535,7 +2535,9 @@ export class UserCreateDto {
   @IsString()
   @MinLength(3)
   @MaxLength(50)
-  @Matches(/^[a-zA-Z][a-zA-Z0-9_.-]{2,49}$/, { message: 'Invalid username format' })
+  @Matches(/^[a-zA-Z][a-zA-Z0-9_.-]{2,49}$/, {
+    message: 'Invalid username format',
+  })
   username: string;
 
   @IsEmail()
@@ -3037,7 +3039,9 @@ export class RegisterDto {
   @IsString()
   @MinLength(3)
   @MaxLength(50)
-  @Matches(/^[a-zA-Z][a-zA-Z0-9_.-]{2,49}$/, { message: 'Invalid username format' })
+  @Matches(/^[a-zA-Z][a-zA-Z0-9_.-]{2,49}$/, {
+    message: 'Invalid username format',
+  })
   username: string;
 
   @IsEmail()
@@ -3210,7 +3214,8 @@ export class SystemRoleCreateDto {
 
   @IsOptional()
   @IsEnum(UserVerificationLevel)
-  verificationLevelRequired?: UserVerificationLevel = UserVerificationLevel.NONE;
+  verificationLevelRequired?: UserVerificationLevel =
+    UserVerificationLevel.NONE;
 
   @IsOptional()
   @IsBoolean()
@@ -3331,7 +3336,9 @@ export class SystemRoleResponseDto {
 export class PermissionCreateDto {
   @IsString()
   @MaxLength(100)
-  @Matches(/^[a-z_]+:[a-z_]+$/, { message: 'Permission code must be in format "category:action"' })
+  @Matches(/^[a-z_]+:[a-z_]+$/, {
+    message: 'Permission code must be in format "category:action"',
+  })
   permissionCode: string;
 
   @IsString()
@@ -4110,7 +4117,9 @@ export class InstitutionCreateDto {
   @IsOptional()
   @IsArray()
   @IsEnum(PaymentMethod, { each: true })
-  acceptedPaymentMethods?: PaymentMethod[] = [PaymentMethod.BANK_TRANSFER_YEMEN];
+  acceptedPaymentMethods?: PaymentMethod[] = [
+    PaymentMethod.BANK_TRANSFER_YEMEN,
+  ];
 
   @IsOptional()
   @IsInt()
@@ -4747,7 +4756,9 @@ export class BountyProgramCreateDto {
 
   @IsString()
   @MaxLength(200)
-  @Matches(/^[a-z0-9-]+$/, { message: 'Slug must contain only lowercase letters, numbers, and hyphens' })
+  @Matches(/^[a-z0-9-]+$/, {
+    message: 'Slug must contain only lowercase letters, numbers, and hyphens',
+  })
   slug: string;
 
   @IsOptional()

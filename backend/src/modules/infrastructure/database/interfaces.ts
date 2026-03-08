@@ -12,7 +12,6 @@
  * ====================================================================
  */
 
-
 export interface IAuthorizationService {
   // --------------------------------------------------------------------
   // Permission Checks (Core)
@@ -32,7 +31,7 @@ export interface IAuthorizationService {
   checkPermission(
     userId: string,
     permission: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<boolean>;
 
   /**
@@ -46,7 +45,7 @@ export interface IAuthorizationService {
   hasAnyPermission(
     userId: string,
     permissions: string[],
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<boolean>;
 
   /**
@@ -60,7 +59,7 @@ export interface IAuthorizationService {
   hasAllPermissions(
     userId: string,
     permissions: string[],
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<boolean>;
 
   /**
@@ -72,7 +71,7 @@ export interface IAuthorizationService {
    */
   getUserPermissions(
     userId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<string[]>;
 
   // --------------------------------------------------------------------
@@ -96,7 +95,7 @@ export interface IAuthorizationService {
     userId: string,
     roleId: string,
     assignorId: string,
-    options?: RoleAssignmentOptions
+    options?: RoleAssignmentOptions,
   ): Promise<void>;
 
   /**
@@ -113,7 +112,7 @@ export interface IAuthorizationService {
     userId: string,
     roleId: string,
     revokerId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<void>;
 
   /**
@@ -125,7 +124,7 @@ export interface IAuthorizationService {
    */
   getUserRoles(
     userId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<UserRoleAssignment[]>;
 
   /**
@@ -139,7 +138,7 @@ export interface IAuthorizationService {
   hasRole(
     userId: string,
     roleCode: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<boolean>;
 
   /**
@@ -151,7 +150,7 @@ export interface IAuthorizationService {
    */
   getUsersWithRole(
     roleId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<string[]>;
 
   // --------------------------------------------------------------------
@@ -172,7 +171,7 @@ export interface IAuthorizationService {
     userId: string,
     permissionId: string,
     grantorId: string,
-    options?: PermissionGrantOptions
+    options?: PermissionGrantOptions,
   ): Promise<void>;
 
   /**
@@ -187,7 +186,7 @@ export interface IAuthorizationService {
     userId: string,
     permissionId: string,
     revokerId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<void>;
 
   // --------------------------------------------------------------------
@@ -206,7 +205,7 @@ export interface IAuthorizationService {
     roleId: string,
     permissionId: string,
     grantorId: string,
-    options?: PermissionGrantOptions
+    options?: PermissionGrantOptions,
   ): Promise<void>;
 
   /**
@@ -221,7 +220,7 @@ export interface IAuthorizationService {
     roleId: string,
     permissionId: string,
     revokerId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<void>;
 
   /**
@@ -233,7 +232,7 @@ export interface IAuthorizationService {
    */
   getRolePermissions(
     roleId: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<PermissionInterface[]>;
 
   // --------------------------------------------------------------------
@@ -268,7 +267,7 @@ export interface IAuthorizationService {
     resourceOwnerId: string,
     permissionAny: string,
     permissionOwn: string,
-    scope?: AuthorizationScope
+    scope?: AuthorizationScope,
   ): Promise<boolean>;
 
   // --------------------------------------------------------------------
@@ -299,7 +298,10 @@ export interface IAuthorizationService {
    * @throws {ForbiddenException} if creator lacks `role:create` permission
    * @throws {ConflictException} if role code already exists
    */
-  createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface>;
+  createRole(
+    data: CreateRoleRequest,
+    creatorId: string,
+  ): Promise<RoleInterface>;
 
   /**
    * Updates an existing role.
@@ -311,7 +313,7 @@ export interface IAuthorizationService {
   updateRole(
     roleId: string,
     data: UpdateRoleRequest,
-    updaterId: string
+    updaterId: string,
   ): Promise<RoleInterface>;
 
   /**
@@ -342,7 +344,7 @@ export interface IAuthorizationService {
   setRoleInheritance(
     roleId: string,
     inheritsFromRoleId: string | null,
-    updaterId: string
+    updaterId: string,
   ): Promise<void>;
 
   /**
@@ -376,7 +378,7 @@ export interface IAuthorizationService {
     roleId: string,
     programId: string,
     assignorId: string,
-    options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>
+    options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>,
   ): Promise<void>;
 
   /**
@@ -391,7 +393,7 @@ export interface IAuthorizationService {
     userId: string,
     roleId: string,
     programId: string,
-    revokerId: string
+    revokerId: string,
   ): Promise<void>;
 
   /**
@@ -410,7 +412,10 @@ export interface IAuthorizationService {
    * @param programId - The program ID
    * @returns List of role assignments
    */
-  getUserProgramRoles(userId: string, programId: string): Promise<UserRoleAssignment[]>;
+  getUserProgramRoles(
+    userId: string,
+    programId: string,
+  ): Promise<UserRoleAssignment[]>;
 
   /**
    * Checks whether a user has a specific permission within a program context.
@@ -423,7 +428,7 @@ export interface IAuthorizationService {
   checkProgramPermission(
     userId: string,
     permission: string,
-    programId: string
+    programId: string,
   ): Promise<boolean>;
 
   /**
@@ -435,7 +440,10 @@ export interface IAuthorizationService {
    * @param programId - The program ID
    * @returns Array of permission codes
    */
-  getUserProgramPermissions(userId: string, programId: string): Promise<string[]>;
+  getUserProgramPermissions(
+    userId: string,
+    programId: string,
+  ): Promise<string[]>;
 
   /**
    * Determines whether a role can be used in program scope.
@@ -538,11 +546,11 @@ export interface UserRoleAssignment {
   /** The scope type of this assignment */
   scopeType: string;
   /** The scope ID (if any) */
-  scopeId?: string|null;
+  scopeId?: string | null;
   assignedAt: Date;
   expiresAt?: Date | null;
   /** ID of the user who made the assignment */
-  assignedBy?: string|null;
+  assignedBy?: string | null;
 }
 
 /**
@@ -550,12 +558,12 @@ export interface UserRoleAssignment {
  */
 export interface PermissionInterface {
   id: string;
-  code: string;                 // e.g., "report:triage"
+  code: string; // e.g., "report:triage"
   name: string;
   nameArabic?: string;
   description?: string;
   descriptionArabic?: string;
-  category: string;             // e.g., "REPORT_MANAGEMENT"
+  category: string; // e.g., "REPORT_MANAGEMENT"
   riskLevel: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
   requiresYemeniApproval: boolean;
   isActive: boolean;
@@ -566,9 +574,9 @@ export interface PermissionInterface {
 /**
  * A role definition.
  */
-export interface RoleInterface  {
+export interface RoleInterface {
   id: string;
-  code: string;                 // e.g., "PROGRAM_MANAGER"
+  code: string; // e.g., "PROGRAM_MANAGER"
   name: string;
   nameArabic?: string;
   description?: string;
@@ -577,9 +585,14 @@ export interface RoleInterface  {
   allowedScopeTypes: Array<'GLOBAL' | 'INSTITUTION' | 'PROGRAM'>;
   isSystemRole: boolean;
   isDefaultRole: boolean;
-  precedenceLevel: number;      // lower number = higher priority
+  precedenceLevel: number; // lower number = higher priority
   requiresYemeniVerification: boolean;
-  verificationLevelRequired: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  verificationLevelRequired:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -591,7 +604,7 @@ export interface RoleInterface  {
 export interface PermissionFilters {
   category?: string;
   riskLevel?: string;
-  search?: string;               // matches code or name
+  search?: string; // matches code or name
   isActive?: boolean;
 }
 
@@ -602,7 +615,7 @@ export interface RoleFilters {
   isSystemRole?: boolean;
   isDefaultRole?: boolean;
   isActive?: boolean;
-  search?: string;               // matches code or name
+  search?: string; // matches code or name
   allowedScopeType?: 'GLOBAL' | 'INSTITUTION' | 'PROGRAM';
 }
 
@@ -616,11 +629,16 @@ export interface CreateRoleRequest {
   description?: string;
   descriptionArabic?: string;
   allowedScopeTypes?: Array<'GLOBAL' | 'INSTITUTION' | 'PROGRAM'>;
-  isSystemRole?: boolean;        // only admins can set true
+  isSystemRole?: boolean; // only admins can set true
   isDefaultRole?: boolean;
   precedenceLevel?: number;
   requiresYemeniVerification?: boolean;
-  verificationLevelRequired?: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  verificationLevelRequired?:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
 }
 
 /**
@@ -635,7 +653,12 @@ export interface UpdateRoleRequest {
   isDefaultRole?: boolean;
   precedenceLevel?: number;
   requiresYemeniVerification?: boolean;
-  verificationLevelRequired?: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  verificationLevelRequired?:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
   isActive?: boolean;
 }
 
@@ -644,14 +667,14 @@ export interface UpdateRoleRequest {
  */
 export interface RoleInheritance {
   /** The ID of the parent role, if any */
-  inheritsFromRoleId?: string|null;
+  inheritsFromRoleId?: string | null;
   /** All permission codes inherited from parent(s) */
   inheritedPermissions: string[];
-}/**
+} /**
  * ====================================================================
  * YEMEN BUG BOUNTY PLATFORM - API INTERFACES & DTOs
  * Version: 1.0
- * 
+ *
  * This file defines all service interfaces and the corresponding
  * request/response data transfer objects (DTOs) for every API endpoint.
  * It acts as the contract between frontend and backend.
@@ -688,22 +711,26 @@ export class ApiResponse<T = any> {
     return new ApiResponse<T>(true, data, undefined, meta);
   }
 
-  static error(code: string, message: string, details?: any): ApiResponse<never> {
+  static error(
+    code: string,
+    message: string,
+    details?: any,
+  ): ApiResponse<never> {
     return new ApiResponse<never>(false, undefined, { code, message, details });
   }
 }
 /** Pagination parameters for list endpoints */
 export interface PaginationParams {
-  page?: number;      // default: 1
-  limit?: number;     // default: 20, max: 100
+  page?: number; // default: 1
+  limit?: number; // default: 20, max: 100
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }
 
 /** Date range filter */
 export interface DateRange {
-  from?: string;      // ISO date
-  to?: string;        // ISO date
+  from?: string; // ISO date
+  to?: string; // ISO date
 }
 
 // --------------------------------------------------------------------
@@ -714,7 +741,7 @@ export interface DateRange {
 export interface UserProfile {
   id: string;
   username: string;
-  email?: string;                // only visible to self/admins
+  email?: string; // only visible to self/admins
   profileImageUrl?: string;
   bio?: string;
   bioArabic?: string;
@@ -722,7 +749,12 @@ export interface UserProfile {
   governorate?: string;
   city?: string;
   yemeniVerified: boolean;
-  yemeniVerificationLevel: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  yemeniVerificationLevel:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
   isYemeniStudent: boolean;
   isYemeniAcademic: boolean;
   isYemeniProfessional: boolean;
@@ -732,12 +764,12 @@ export interface UserProfile {
   reportsSubmitted: number;
   reportsAccepted: number;
   totalBountyEarned: number;
-  createdAt: string;             // ISO date
+  createdAt: string; // ISO date
 }
 
 /** Full user (for self/admin) */
 export interface UserDetail extends UserProfile {
-  phone?: string;                // masked or full depending on permissions
+  phone?: string; // masked or full depending on permissions
   email: string;
   mfaEnabled: boolean;
   accountStatus: string;
@@ -792,7 +824,7 @@ export interface InstitutionDetail extends InstitutionProfile {
   paymentTermsDays: number;
   autoPaymentEnabled: boolean;
   yemeniBankCode?: string;
-  yemeniBankAccountLast4?: string;  // last 4 digits only
+  yemeniBankAccountLast4?: string; // last 4 digits only
   status: string;
   members?: InstitutionMember[];
 }
@@ -828,7 +860,12 @@ export interface BountyProgramSummary {
   shortDescriptionArabic?: string;
   logoUrl?: string;
   programStatus: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'CLOSED';
-  visibility: 'PUBLIC' | 'PRIVATE' | 'YEMENI_ONLY' | 'ACADEMIC_ONLY' | 'INVITE_ONLY';
+  visibility:
+    | 'PUBLIC'
+    | 'PRIVATE'
+    | 'YEMENI_ONLY'
+    | 'ACADEMIC_ONLY'
+    | 'INVITE_ONLY';
   currency: string;
   minBounty: number;
   maxBounty: number;
@@ -847,7 +884,7 @@ export interface BountyProgramDetail extends BountyProgramSummary {
   descriptionArabic?: string;
   scopeDocument?: string;
   scopeDocumentArabic?: string;
-  inScopeAssets?: any;       // JSON structure
+  inScopeAssets?: any; // JSON structure
   outOfScopeAssets?: any;
   rulesOfEngagement?: string;
   rulesOfEngagementArabic?: string;
@@ -869,7 +906,7 @@ export interface BountyProgramDetail extends BountyProgramSummary {
   requireVpn: boolean;
   require2faForResearchers: boolean;
   autoTriageEnabled: boolean;
-  bountyTable?: any;        // severity -> amount mapping
+  bountyTable?: any; // severity -> amount mapping
   acceptYemeniRial: boolean;
   rialExchangeRate?: number;
   acceptedPaymentMethods: string[];
@@ -883,7 +920,7 @@ export interface BountyProgramDetail extends BountyProgramSummary {
 /** Vulnerability report summary (list view) */
 export interface ReportSummary {
   id: string;
-  reportId: string;          // e.g., YBB-2024-00123
+  reportId: string; // e.g., YBB-2024-00123
   title: string;
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL';
   status: string;
@@ -934,7 +971,7 @@ export interface ReportDetail extends ReportSummary {
   referencesUrl?: string[];
   reporterNotes?: string;
   triageNotes?: string;
-  internalNotes?: string;     // only visible to institution/team
+  internalNotes?: string; // only visible to institution/team
   assignedTo?: {
     id: string;
     username: string;
@@ -951,7 +988,7 @@ export interface ReportDetail extends ReportSummary {
   plannedDisclosureDate?: string;
   disclosureNotes?: string;
   isDuplicate: boolean;
-  duplicateOf?: string;       // reportId
+  duplicateOf?: string; // reportId
   duplicateCount: number;
   containsYemeniData: boolean;
   yemeniDataTypes?: string[];
@@ -974,7 +1011,7 @@ export interface ReportComment {
   isSystem: boolean;
   createdAt: string;
   edited: boolean;
-  reactions?: Record<string, number>;   // emoji -> count
+  reactions?: Record<string, number>; // emoji -> count
 }
 
 /** Report attachment */
@@ -983,7 +1020,7 @@ export interface ReportAttachment {
   fileName: string;
   fileSize: number;
   mimeType: string;
-  url: string;                // temporary signed URL
+  url: string; // temporary signed URL
   uploadedAt: string;
   uploadedBy: {
     id: string;
@@ -1055,7 +1092,7 @@ export interface YemeniBankingInfo {
   bankCode: string;
   bankName: string;
   accountLast4: string;
-  accountHolderName?: string;     // masked
+  accountHolderName?: string; // masked
   nationalIdLast4: string;
   complianceStatus: string;
   centralBankRegistered: boolean;
@@ -1089,7 +1126,7 @@ export interface Notification {
   titleArabic?: string;
   message: string;
   messageArabic?: string;
-  type: string;                // e.g., 'report_update', 'bounty_paid'
+  type: string; // e.g., 'report_update', 'bounty_paid'
   isRead: boolean;
   isActionable: boolean;
   actionUrl?: string;
@@ -1109,7 +1146,11 @@ export interface IAuthService {
    * POST /api/auth/register
    * Register a new user (researcher or institution representative)
    */
-  register(data: RegisterRequest,  ip?: string,userAgent?: string): Promise<ApiResponse<AuthResponse>>;
+  register(
+    data: RegisterRequest,
+    ip?: string,
+    userAgent?: string,
+  ): Promise<ApiResponse<AuthResponse>>;
 
   /**
    * POST /api/auth/login
@@ -1121,7 +1162,9 @@ export interface IAuthService {
    * POST /api/auth/refresh
    * Refresh access token using refresh token
    */
-  refreshToken(data: { refreshToken: string }): Promise<ApiResponse<{ token: string; refreshToken: string }>>;
+  refreshToken(data: {
+    refreshToken: string;
+  }): Promise<ApiResponse<{ token: string; refreshToken: string }>>;
 
   /**
    * POST /api/auth/logout
@@ -1163,7 +1206,9 @@ export interface IAuthService {
    * GET /api/auth/mfa/setup
    * Get MFA setup details (TOTP secret, QR code)
    */
-  setupMfa(data: { method: 'totp' | 'sms' | 'email' }): Promise<ApiResponse<MfaSetupResponse>>;
+  setupMfa(data: {
+    method: 'totp' | 'sms' | 'email';
+  }): Promise<ApiResponse<MfaSetupResponse>>;
 
   /**
    * POST /api/auth/mfa/verify
@@ -1181,7 +1226,9 @@ export interface IAuthService {
    * POST /api/auth/mfa/backup-codes
    * Generate new backup codes (if enabled)
    */
-  generateBackupCodes(data: { password: string }): Promise<ApiResponse<{ codes: string[] }>>;
+  generateBackupCodes(data: {
+    password: string;
+  }): Promise<ApiResponse<{ codes: string[] }>>;
 
   /**
    * GET /api/auth/sessions
@@ -1218,13 +1265,13 @@ export interface RegisterRequest {
   isYemeniProfessional?: boolean;
   acceptedTerms: boolean;
   dataLocalizationConsent: boolean;
-  invitationToken?: string;    // if invited
+  invitationToken?: string; // if invited
 }
 
 export interface LoginRequest {
-  identifier: string;           // email or username
+  identifier: string; // email or username
   password: string;
-  rememberMe?: boolean;         // longer session
+  rememberMe?: boolean; // longer session
   deviceInfo?: {
     deviceId?: string;
     deviceName?: string;
@@ -1237,9 +1284,9 @@ export interface AuthResponse {
   user: UserProfile;
   token: string;
   refreshToken: string;
-  expiresIn: number;            // seconds
-  mfaRequired?: boolean;        // if true, need to provide MFA code
-  mfaMethod?: string;           // which MFA method is required
+  expiresIn: number; // seconds
+  mfaRequired?: boolean; // if true, need to provide MFA code
+  mfaMethod?: string; // which MFA method is required
 }
 
 export interface ChangePasswordRequest {
@@ -1255,9 +1302,9 @@ export interface ResetPasswordRequest {
 }
 
 export interface MfaSetupResponse {
-  secret?: string;              // for TOTP
-  qrCode?: string;              // data URL for QR code
-  backupCodes?: string[];       // if generating
+  secret?: string; // for TOTP
+  qrCode?: string; // data URL for QR code
+  backupCodes?: string[]; // if generating
   method: string;
 }
 
@@ -1266,8 +1313,8 @@ export interface ActiveSession {
   deviceName?: string;
   deviceType?: string;
   ipAddress: string;
-  location?: string;            // city, country
-  lastActive: string;           // ISO date
+  location?: string; // city, country
+  lastActive: string; // ISO date
   createdAt: string;
   isCurrent: boolean;
 }
@@ -1311,13 +1358,23 @@ export interface IUserService {
    * GET /api/users
    * Search/list users (admin only or with filters)
    */
-  listUsers(params: ListUsersParams): Promise<ApiResponse<{ users: UserProfile[]; total: number }>>;
+  listUsers(
+    params: ListUsersParams,
+  ): Promise<ApiResponse<{ users: UserProfile[]; total: number }>>;
 
   /**
    * GET /api/users/me/notifications
    * Get notifications for current user
    */
-  getNotifications(params: PaginationParams & { unreadOnly?: boolean }): Promise<ApiResponse<{ notifications: Notification[]; total: number; unreadCount: number }>>;
+  getNotifications(
+    params: PaginationParams & { unreadOnly?: boolean },
+  ): Promise<
+    ApiResponse<{
+      notifications: Notification[];
+      total: number;
+      unreadCount: number;
+    }>
+  >;
 
   /**
    * PUT /api/users/me/notifications/:id/read
@@ -1341,7 +1398,9 @@ export interface IUserService {
    * PUT /api/users/me/notification-settings
    * Update notification preferences
    */
-  updateNotificationSettings(settings: NotificationSettings): Promise<ApiResponse<NotificationSettings>>;
+  updateNotificationSettings(
+    settings: NotificationSettings,
+  ): Promise<ApiResponse<NotificationSettings>>;
 
   /**
    * GET /api/users/me/payment-methods
@@ -1353,7 +1412,9 @@ export interface IUserService {
    * POST /api/users/me/payment-methods
    * Add a new payment method (bank account, etc.)
    */
-  addPaymentMethod(data: AddPaymentMethodRequest): Promise<ApiResponse<PaymentMethod>>;
+  addPaymentMethod(
+    data: AddPaymentMethodRequest,
+  ): Promise<ApiResponse<PaymentMethod>>;
 
   /**
    * PUT /api/users/me/payment-methods/:id/default
@@ -1377,7 +1438,9 @@ export interface IUserService {
    * GET /api/users/me/activity
    * Get recent activity log (reports, comments, etc.)
    */
-  getActivityLog(params: PaginationParams & { types?: string[] }): Promise<ApiResponse<ActivityItem[]>>;
+  getActivityLog(
+    params: PaginationParams & { types?: string[] },
+  ): Promise<ApiResponse<ActivityItem[]>>;
 
   /**
    * POST /api/users/me/verify-phone
@@ -1401,7 +1464,7 @@ export interface IUserService {
 // DTOs for User
 
 export interface UpdateProfileRequest {
-  fullName?: string;            // will be hashed
+  fullName?: string; // will be hashed
   bio?: string;
   bioArabic?: string;
   websiteUrl?: string;
@@ -1424,7 +1487,7 @@ export interface ListUsersParams extends PaginationParams {
   governorate?: string;
   yemeniVerified?: boolean;
   accountStatus?: string;
-  search?: string;              // username or email partial
+  search?: string; // username or email partial
 }
 
 export interface NotificationSettings {
@@ -1440,8 +1503,8 @@ export interface NotificationSettings {
     community: boolean;
   };
   quietHoursEnabled: boolean;
-  quietHoursStart?: string;     // "22:00"
-  quietHoursEnd?: string;       // "08:00"
+  quietHoursStart?: string; // "22:00"
+  quietHoursEnd?: string; // "08:00"
   pauseOnYemeniHolidays: boolean;
   maxDailyEmails?: number;
 }
@@ -1449,25 +1512,25 @@ export interface NotificationSettings {
 export interface PaymentMethod {
   id: string;
   type: 'bank_yemen' | 'western_union' | 'crypto' | 'mobile_wallet';
-  label: string;                // user-defined name
+  label: string; // user-defined name
   isDefault: boolean;
   details: {
     // For bank_yemen
     bankCode?: string;
     bankName?: string;
     accountLast4?: string;
-    accountHolderName?: string;  // masked
+    accountHolderName?: string; // masked
     // For western union
     fullName?: string;
     country?: string;
     city?: string;
-    phone?: string;              // masked
+    phone?: string; // masked
     // For crypto
-    walletAddress?: string;      // masked
+    walletAddress?: string; // masked
     currency?: string;
     // For mobile wallet
     provider?: string;
-    phoneNumber?: string;        // masked
+    phoneNumber?: string; // masked
   };
   verified: boolean;
   createdAt: string;
@@ -1476,7 +1539,7 @@ export interface PaymentMethod {
 export interface AddPaymentMethodRequest {
   type: PaymentMethod['type'];
   label: string;
-  details: any;                 // varies by type
+  details: any; // varies by type
   setAsDefault?: boolean;
 }
 
@@ -1519,7 +1582,12 @@ export interface UserStats {
 
 export interface ActivityItem {
   id: string;
-  type: 'report_submitted' | 'report_updated' | 'comment_added' | 'bounty_received' | 'status_changed';
+  type:
+    | 'report_submitted'
+    | 'report_updated'
+    | 'comment_added'
+    | 'bounty_received'
+    | 'status_changed';
   description: string;
   descriptionArabic?: string;
   timestamp: string;
@@ -1550,13 +1618,19 @@ export interface IInstitutionService {
    * POST /api/institutions
    * Register a new institution
    */
-  createInstitution(data: CreateInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
+  createInstitution(
+    data: CreateInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * GET /api/institutions
    * List institutions with filters
    */
-  listInstitutions(params: ListInstitutionsParams): Promise<ApiResponse<{ institutions: InstitutionProfile[]; total: number }>>;
+  listInstitutions(
+    params: ListInstitutionsParams,
+  ): Promise<
+    ApiResponse<{ institutions: InstitutionProfile[]; total: number }>
+  >;
 
   /**
    * GET /api/institutions/:id
@@ -1574,7 +1648,10 @@ export interface IInstitutionService {
    * PUT /api/institutions/:id
    * Update institution profile (owner/admin only)
    */
-  updateInstitution(id: string, data: UpdateInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
+  updateInstitution(
+    id: string,
+    data: UpdateInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * POST /api/institutions/:id/logo
@@ -1592,19 +1669,29 @@ export interface IInstitutionService {
    * GET /api/institutions/:id/members
    * List members of an institution
    */
-  getMembers(id: string, params: PaginationParams): Promise<ApiResponse<{ members: InstitutionMember[]; total: number }>>;
+  getMembers(
+    id: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ members: InstitutionMember[]; total: number }>>;
 
   /**
    * POST /api/institutions/:id/members
    * Add a member to institution (invite)
    */
-  addMember(id: string, data: AddMemberRequest): Promise<ApiResponse<InstitutionMember>>;
+  addMember(
+    id: string,
+    data: AddMemberRequest,
+  ): Promise<ApiResponse<InstitutionMember>>;
 
   /**
    * PUT /api/institutions/:id/members/:userId
    * Update member role/permissions
    */
-  updateMember(id: string, userId: string, data: UpdateMemberRequest): Promise<ApiResponse<InstitutionMember>>;
+  updateMember(
+    id: string,
+    userId: string,
+    data: UpdateMemberRequest,
+  ): Promise<ApiResponse<InstitutionMember>>;
 
   /**
    * DELETE /api/institutions/:id/members/:userId
@@ -1616,13 +1703,19 @@ export interface IInstitutionService {
    * GET /api/institutions/:id/programs
    * List all bounty programs of an institution
    */
-  getPrograms(id: string, params: ListProgramsParams): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
+  getPrograms(
+    id: string,
+    params: ListProgramsParams,
+  ): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
 
   /**
    * POST /api/institutions/:id/verify
    * Request institution verification (submit documents)
    */
-  requestVerification(id: string, data: VerificationRequest): Promise<ApiResponse<void>>;
+  requestVerification(
+    id: string,
+    data: VerificationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/institutions/:id/compliance
@@ -1634,13 +1727,19 @@ export interface IInstitutionService {
    * GET /api/institutions/:id/stats
    * Get institution dashboard statistics
    */
-  getStats(id: string, period?: 'week' | 'month' | 'year'): Promise<ApiResponse<InstitutionStats>>;
+  getStats(
+    id: string,
+    period?: 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<InstitutionStats>>;
 
   /**
    * GET /api/institutions/:id/reports
    * Get reports submitted to this institution (with filters)
    */
-  getReports(id: string, params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  getReports(
+    id: string,
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 }
 
 // DTOs for Institution
@@ -1696,7 +1795,7 @@ export interface UpdateInstitutionRequest {
   paymentTermsDays?: number;
   autoPaymentEnabled?: boolean;
   yemeniBankCode?: string;
-  yemeniBankAccount?: string;   // will be hashed
+  yemeniBankAccount?: string; // will be hashed
 }
 
 export interface AddMemberRequest {
@@ -1731,8 +1830,8 @@ export interface UpdateMemberRequest {
 
 export interface VerificationRequest {
   documents: {
-    type: string;               // e.g., 'registration_cert', 'tax_card'
-    fileId: string;             // ID after upload
+    type: string; // e.g., 'registration_cert', 'tax_card'
+    fileId: string; // ID after upload
   }[];
   notes?: string;
 }
@@ -1790,13 +1889,17 @@ export interface IProgramService {
    * POST /api/programs
    * Create a new bounty program (institution owner/admin)
    */
-  createProgram(data: CreateProgramRequest): Promise<ApiResponse<BountyProgramDetail>>;
+  createProgram(
+    data: CreateProgramRequest,
+  ): Promise<ApiResponse<BountyProgramDetail>>;
 
   /**
    * GET /api/programs
    * List all public/active programs
    */
-  listPrograms(params: ListProgramsParams): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
+  listPrograms(
+    params: ListProgramsParams,
+  ): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
 
   /**
    * GET /api/programs/:id
@@ -1808,7 +1911,10 @@ export interface IProgramService {
    * PUT /api/programs/:id
    * Update program (owner/admin only)
    */
-  updateProgram(id: string, data: UpdateProgramRequest): Promise<ApiResponse<BountyProgramDetail>>;
+  updateProgram(
+    id: string,
+    data: UpdateProgramRequest,
+  ): Promise<ApiResponse<BountyProgramDetail>>;
 
   /**
    * DELETE /api/programs/:id
@@ -1838,7 +1944,10 @@ export interface IProgramService {
    * GET /api/programs/:id/reports
    * List reports submitted to this program
    */
-  getProgramReports(id: string, params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  getProgramReports(
+    id: string,
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 
   /**
    * GET /api/programs/:id/stats
@@ -1868,7 +1977,9 @@ export interface IProgramService {
    * GET /api/programs/:id/eligibility
    * Check if current user is eligible to submit to this program
    */
-  checkEligibility(id: string): Promise<ApiResponse<{ eligible: boolean; reasons?: string[] }>>;
+  checkEligibility(
+    id: string,
+  ): Promise<ApiResponse<{ eligible: boolean; reasons?: string[] }>>;
 }
 
 // DTOs for Program
@@ -1877,7 +1988,7 @@ export interface CreateProgramRequest {
   institutionId: string;
   name: string;
   nameArabic?: string;
-  slug?: string;                // if not provided, generated from name
+  slug?: string; // if not provided, generated from name
   description?: string;
   descriptionArabic?: string;
   shortDescription?: string;
@@ -1901,7 +2012,7 @@ export interface CreateProgramRequest {
   currency: string;
   minBounty: number;
   maxBounty: number;
-  bountyTable?: any;            // e.g., { critical: 5000, high: 2000, medium: 500, low: 100 }
+  bountyTable?: any; // e.g., { critical: 5000, high: 2000, medium: 500, low: 100 }
   acceptYemeniRial: boolean;
   rialExchangeRate?: number;
   acceptedPaymentMethods: string[];
@@ -1913,11 +2024,16 @@ export interface CreateProgramRequest {
   requireVpn: boolean;
   require2faForResearchers: boolean;
   autoTriageEnabled: boolean;
-  visibility: 'PUBLIC' | 'PRIVATE' | 'YEMENI_ONLY' | 'ACADEMIC_ONLY' | 'INVITE_ONLY';
+  visibility:
+    | 'PUBLIC'
+    | 'PRIVATE'
+    | 'YEMENI_ONLY'
+    | 'ACADEMIC_ONLY'
+    | 'INVITE_ONLY';
   targetYemeniStudents?: boolean;
   targetYemeniUniversities?: string[];
   yemeniGovernorateTarget?: string[];
-  startDate?: string;           // ISO date
+  startDate?: string; // ISO date
   endDate?: string;
   excludeYemeniHolidays: boolean;
   holidayGracePeriodDays?: number;
@@ -1970,7 +2086,12 @@ export interface UpdateProgramRequest {
   requireVpn?: boolean;
   require2faForResearchers?: boolean;
   autoTriageEnabled?: boolean;
-  visibility?: 'PUBLIC' | 'PRIVATE' | 'YEMENI_ONLY' | 'ACADEMIC_ONLY' | 'INVITE_ONLY';
+  visibility?:
+    | 'PUBLIC'
+    | 'PRIVATE'
+    | 'YEMENI_ONLY'
+    | 'ACADEMIC_ONLY'
+    | 'INVITE_ONLY';
   targetYemeniStudents?: boolean;
   targetYemeniUniversities?: string[];
   yemeniGovernorateTarget?: string[];
@@ -2008,7 +2129,7 @@ export interface ProgramAccess {
 
 export interface GrantAccessRequest {
   userId: string;
-  expiresAt?: string;           // optional expiration
+  expiresAt?: string; // optional expiration
   reason?: string;
 }
 
@@ -2027,7 +2148,9 @@ export interface IReportService {
    * GET /api/reports
    * List reports (with filters, based on user permissions)
    */
-  listReports(params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  listReports(
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 
   /**
    * GET /api/reports/:id
@@ -2039,79 +2162,120 @@ export interface IReportService {
    * PUT /api/reports/:id
    * Update report (reporter can update until triaged)
    */
-  updateReport(id: string, data: UpdateReportRequest): Promise<ApiResponse<ReportDetail>>;
+  updateReport(
+    id: string,
+    data: UpdateReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/triage
    * Triage report (institution/team only)
    */
-  triageReport(id: string, data: TriageReportRequest): Promise<ApiResponse<ReportDetail>>;
+  triageReport(
+    id: string,
+    data: TriageReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/accept
    * Accept report and optionally create bounty
    */
-  acceptReport(id: string, data: AcceptReportRequest): Promise<ApiResponse<{ report: ReportDetail; bounty: BountyDetail }>>;
+  acceptReport(
+    id: string,
+    data: AcceptReportRequest,
+  ): Promise<ApiResponse<{ report: ReportDetail; bounty: BountyDetail }>>;
 
   /**
    * POST /api/reports/:id/reject
    * Reject report (with reason)
    */
-  rejectReport(id: string, data: RejectReportRequest): Promise<ApiResponse<ReportDetail>>;
+  rejectReport(
+    id: string,
+    data: RejectReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/duplicate
    * Mark as duplicate of another report
    */
-  markDuplicate(id: string, data: { originalReportId: string; reason?: string }): Promise<ApiResponse<ReportDetail>>;
+  markDuplicate(
+    id: string,
+    data: { originalReportId: string; reason?: string },
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/resolve
    * Mark as resolved (fixed)
    */
-  resolveReport(id: string, data: { resolutionNotes?: string }): Promise<ApiResponse<ReportDetail>>;
+  resolveReport(
+    id: string,
+    data: { resolutionNotes?: string },
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/close
    * Close report (no further action)
    */
-  closeReport(id: string, data: { closeReason: string; notes?: string }): Promise<ApiResponse<ReportDetail>>;
+  closeReport(
+    id: string,
+    data: { closeReason: string; notes?: string },
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/comments
    * Add a comment to a report
    */
-  addComment(id: string, data: AddCommentRequest): Promise<ApiResponse<ReportComment>>;
+  addComment(
+    id: string,
+    data: AddCommentRequest,
+  ): Promise<ApiResponse<ReportComment>>;
 
   /**
    * PUT /api/reports/:id/comments/:commentId
    * Edit own comment
    */
-  editComment(reportId: string, commentId: string, data: { content: string }): Promise<ApiResponse<ReportComment>>;
+  editComment(
+    reportId: string,
+    commentId: string,
+    data: { content: string },
+  ): Promise<ApiResponse<ReportComment>>;
 
   /**
    * DELETE /api/reports/:id/comments/:commentId
    * Delete own comment (soft delete)
    */
-  deleteComment(reportId: string, commentId: string): Promise<ApiResponse<void>>;
+  deleteComment(
+    reportId: string,
+    commentId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/reports/:id/attachments
    * Upload attachment to report
    */
-  uploadAttachment(id: string, file: File, description?: string): Promise<ApiResponse<ReportAttachment>>;
+  uploadAttachment(
+    id: string,
+    file: File,
+    description?: string,
+  ): Promise<ApiResponse<ReportAttachment>>;
 
   /**
    * DELETE /api/reports/:id/attachments/:attachmentId
    * Delete attachment (if permitted)
    */
-  deleteAttachment(reportId: string, attachmentId: string): Promise<ApiResponse<void>>;
+  deleteAttachment(
+    reportId: string,
+    attachmentId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/reports/:id/assign
    * Assign report to a team member
    */
-  assignReport(id: string, data: { userId: string }): Promise<ApiResponse<ReportDetail>>;
+  assignReport(
+    id: string,
+    data: { userId: string },
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * GET /api/reports/:id/activity
@@ -2123,13 +2287,19 @@ export interface IReportService {
    * POST /api/reports/:id/flag-yemeni
    * Flag report as containing Yemeni data (for compliance)
    */
-  flagYemeniData(id: string, data: { dataTypes: string[] }): Promise<ApiResponse<ReportDetail>>;
+  flagYemeniData(
+    id: string,
+    data: { dataTypes: string[] },
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * POST /api/reports/:id/approve-yemeni
    * Approve report from Yemeni compliance perspective (officer only)
    */
-  approveYemeniCompliance(id: string, data: { notes?: string }): Promise<ApiResponse<ReportDetail>>;
+  approveYemeniCompliance(
+    id: string,
+    data: { notes?: string },
+  ): Promise<ApiResponse<ReportDetail>>;
 }
 
 // DTOs for Report
@@ -2152,7 +2322,7 @@ export interface SubmitReportRequest {
   references?: string[];
   severity?: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL';
   isAnonymous?: boolean;
-  attachments?: string[];       // IDs of pre-uploaded files
+  attachments?: string[]; // IDs of pre-uploaded files
   containsYemeniData?: boolean;
   yemeniDataTypes?: string[];
 }
@@ -2167,7 +2337,7 @@ export interface ListReportsParams extends PaginationParams {
   toDate?: string;
   assignedTo?: string;
   containsYemeniData?: boolean;
-  search?: string;              // title or description
+  search?: string; // title or description
 }
 
 export interface UpdateReportRequest {
@@ -2181,7 +2351,7 @@ export interface UpdateReportRequest {
   pocDescription?: string;
   suggestedFix?: string;
   references?: string[];
-  attachments?: string[];       // new attachments to add
+  attachments?: string[]; // new attachments to add
 }
 
 export interface TriageReportRequest {
@@ -2189,7 +2359,7 @@ export interface TriageReportRequest {
   customSeverity?: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL';
   assignedToUserId?: string;
   internalNotes?: string;
-  triageNotes?: string;         // will be visible to reporter
+  triageNotes?: string; // will be visible to reporter
 }
 
 export interface AcceptReportRequest {
@@ -2202,19 +2372,19 @@ export interface AcceptReportRequest {
 export interface RejectReportRequest {
   reason: string;
   details?: string;
-  isInformative?: boolean;      // if true, mark as informative instead of rejected
+  isInformative?: boolean; // if true, mark as informative instead of rejected
 }
 
 export interface AddCommentRequest {
   content: string;
-  isInternal?: boolean;         // internal comments only visible to institution team
-  parentCommentId?: string;     // for replies
+  isInternal?: boolean; // internal comments only visible to institution team
+  parentCommentId?: string; // for replies
   attachments?: string[];
 }
 
 export interface ReportActivityItem {
   id: string;
-  type: string;                 // e.g., 'status_change', 'comment', 'attachment', 'assignment'
+  type: string; // e.g., 'status_change', 'comment', 'attachment', 'assignment'
   description: string;
   descriptionArabic?: string;
   userId: string;
@@ -2232,7 +2402,9 @@ export interface IBountyService {
    * GET /api/bounties
    * List bounties (with filters)
    */
-  listBounties(params: ListBountiesParams): Promise<ApiResponse<{ bounties: BountySummary[]; total: number }>>;
+  listBounties(
+    params: ListBountiesParams,
+  ): Promise<ApiResponse<{ bounties: BountySummary[]; total: number }>>;
 
   /**
    * GET /api/bounties/:id
@@ -2244,19 +2416,28 @@ export interface IBountyService {
    * POST /api/bounties/:id/approve
    * Approve a bounty (for payment)
    */
-  approveBounty(id: string, data: ApproveBountyRequest): Promise<ApiResponse<BountyDetail>>;
+  approveBounty(
+    id: string,
+    data: ApproveBountyRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
 
   /**
    * POST /api/bounties/:id/reject
    * Reject a bounty (cancel)
    */
-  rejectBounty(id: string, data: RejectBountyRequest): Promise<ApiResponse<BountyDetail>>;
+  rejectBounty(
+    id: string,
+    data: RejectBountyRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
 
   /**
    * POST /api/bounties/:id/payment
    * Initiate payment for a bounty
    */
-  initiatePayment(id: string, data: InitiatePaymentRequest): Promise<ApiResponse<PaymentTransaction>>;
+  initiatePayment(
+    id: string,
+    data: InitiatePaymentRequest,
+  ): Promise<ApiResponse<PaymentTransaction>>;
 
   /**
    * GET /api/bounties/:id/payments
@@ -2268,31 +2449,47 @@ export interface IBountyService {
    * POST /api/bounties/:id/payments/:paymentId/confirm
    * Confirm payment completion (usually webhook or manual)
    */
-  confirmPayment(bountyId: string, paymentId: string, data: ConfirmPaymentRequest): Promise<ApiResponse<BountyDetail>>;
+  confirmPayment(
+    bountyId: string,
+    paymentId: string,
+    data: ConfirmPaymentRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
 
   /**
    * POST /api/bounties/:id/payments/:paymentId/fail
    * Mark payment as failed
    */
-  failPayment(bountyId: string, paymentId: string, data: { reason: string }): Promise<ApiResponse<PaymentTransaction>>;
+  failPayment(
+    bountyId: string,
+    paymentId: string,
+    data: { reason: string },
+  ): Promise<ApiResponse<PaymentTransaction>>;
 
   /**
    * GET /api/bounties/stats
    * Get global bounty statistics (admin)
    */
-  getGlobalBountyStats(params?: { from?: string; to?: string }): Promise<ApiResponse<GlobalBountyStats>>;
+  getGlobalBountyStats(params?: {
+    from?: string;
+    to?: string;
+  }): Promise<ApiResponse<GlobalBountyStats>>;
 
   /**
    * GET /api/bounties/yemeni-compliance
    * Get Yemeni compliance status for a bounty (officer only)
    */
-  getYemeniCompliance(bountyId: string): Promise<ApiResponse<YemeniBountyCompliance>>;
+  getYemeniCompliance(
+    bountyId: string,
+  ): Promise<ApiResponse<YemeniBountyCompliance>>;
 
   /**
    * POST /api/bounties/:id/yemeni-approve
    * Approve from Yemeni compliance perspective
    */
-  approveYemeniCompliance(bountyId: string, data: { notes?: string }): Promise<ApiResponse<BountyDetail>>;
+  approveYemeniCompliance(
+    bountyId: string,
+    data: { notes?: string },
+  ): Promise<ApiResponse<BountyDetail>>;
 }
 
 // DTOs for Bounty
@@ -2311,9 +2508,9 @@ export interface ListBountiesParams extends PaginationParams {
 }
 
 export interface ApproveBountyRequest {
-  approvedAmount?: number;      // if different from suggested
+  approvedAmount?: number; // if different from suggested
   notes?: string;
-  skipCompliance?: boolean;     // if already checked
+  skipCompliance?: boolean; // if already checked
 }
 
 export interface RejectBountyRequest {
@@ -2322,9 +2519,9 @@ export interface RejectBountyRequest {
 }
 
 export interface InitiatePaymentRequest {
-  method: string;               // one of PaymentMethod['type']
-  paymentMethodId?: string;      // if user has saved methods
-  details?: any;                // if not using saved method
+  method: string; // one of PaymentMethod['type']
+  paymentMethodId?: string; // if user has saved methods
+  details?: any; // if not using saved method
 }
 
 export interface ConfirmPaymentRequest {
@@ -2340,8 +2537,18 @@ export interface GlobalBountyStats {
   currency: string;
   averageBounty: number;
   byMonth: Array<{ month: string; count: number; amount: number }>;
-  byInstitution: Array<{ institutionId: string; institutionName: string; count: number; amount: number }>;
-  byResearcher: Array<{ researcherId: string; username: string; count: number; amount: number }>;
+  byInstitution: Array<{
+    institutionId: string;
+    institutionName: string;
+    count: number;
+    amount: number;
+  }>;
+  byResearcher: Array<{
+    researcherId: string;
+    username: string;
+    count: number;
+    amount: number;
+  }>;
   bySeverity: Record<string, { count: number; amount: number }>;
 }
 
@@ -2376,79 +2583,112 @@ export interface IYemeniComplianceService {
    * GET /api/compliance/researchers
    * List researchers pending Yemeni verification
    */
-  listPendingResearchers(params: PaginationParams): Promise<ApiResponse<{ items: UserProfile[]; total: number }>>;
+  listPendingResearchers(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: UserProfile[]; total: number }>>;
 
   /**
    * GET /api/compliance/researchers/:userId
    * Get full Yemeni compliance details for a researcher
    */
-  getResearcherCompliance(userId: string): Promise<ApiResponse<YemeniComplianceDetail>>;
+  getResearcherCompliance(
+    userId: string,
+  ): Promise<ApiResponse<YemeniComplianceDetail>>;
 
   /**
    * POST /api/compliance/researchers/:userId/verify-academic
    * Verify researcher's academic status
    */
-  verifyAcademic(userId: string, data: VerifyAcademicRequest): Promise<ApiResponse<void>>;
+  verifyAcademic(
+    userId: string,
+    data: VerifyAcademicRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/compliance/researchers/:userId/verify-banking
    * Verify researcher's banking compliance
    */
-  verifyBanking(userId: string, data: VerifyBankingRequest): Promise<ApiResponse<void>>;
+  verifyBanking(
+    userId: string,
+    data: VerifyBankingRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/compliance/researchers/:userId/verify-national-id
    * Verify national ID
    */
-  verifyNationalId(userId: string, data: { nationalId: string; idImage?: string }): Promise<ApiResponse<void>>;
+  verifyNationalId(
+    userId: string,
+    data: { nationalId: string; idImage?: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/compliance/researchers/:userId/approve
    * Mark researcher as fully verified (after all checks)
    */
-  approveResearcher(userId: string, data: { level: string; notes?: string }): Promise<ApiResponse<void>>;
+  approveResearcher(
+    userId: string,
+    data: { level: string; notes?: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/compliance/bounties
    * List bounties pending Yemeni compliance approval
    */
-  listPendingBounties(params: PaginationParams): Promise<ApiResponse<{ items: BountySummary[]; total: number }>>;
+  listPendingBounties(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: BountySummary[]; total: number }>>;
 
   /**
    * POST /api/compliance/bounties/:bountyId/approve
    * Approve a bounty from Yemeni compliance perspective
    */
-  approveBountyCompliance(bountyId: string, data: { notes?: string }): Promise<ApiResponse<void>>;
+  approveBountyCompliance(
+    bountyId: string,
+    data: { notes?: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/compliance/bounties/:bountyId/reject
    * Reject a bounty for compliance reasons
    */
-  rejectBountyCompliance(bountyId: string, data: { reason: string; notes?: string }): Promise<ApiResponse<void>>;
+  rejectBountyCompliance(
+    bountyId: string,
+    data: { reason: string; notes?: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/compliance/reports
    * List reports flagged for Yemeni data
    */
-  listFlaggedReports(params: PaginationParams): Promise<ApiResponse<{ items: ReportSummary[]; total: number }>>;
+  listFlaggedReports(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: ReportSummary[]; total: number }>>;
 
   /**
    * POST /api/compliance/reports/:reportId/review
    * Review and approve a flagged report
    */
-  reviewReport(reportId: string, data: { approved: boolean; notes?: string }): Promise<ApiResponse<void>>;
+  reviewReport(
+    reportId: string,
+    data: { approved: boolean; notes?: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/compliance/generate-report
    * Generate a regulatory report for Yemeni authorities
    */
-  generateRegulatoryReport(data: GenerateRegulatoryReportRequest): Promise<ApiResponse<{ reportId: string; downloadUrl: string }>>;
+  generateRegulatoryReport(
+    data: GenerateRegulatoryReportRequest,
+  ): Promise<ApiResponse<{ reportId: string; downloadUrl: string }>>;
 
   /**
    * GET /api/compliance/regulatory-reports
    * List previously generated regulatory reports
    */
-  listRegulatoryReports(params: PaginationParams & { type?: string; year?: number }): Promise<ApiResponse<{ items: RegulatoryReportSummary[]; total: number }>>;
+  listRegulatoryReports(
+    params: PaginationParams & { type?: string; year?: number },
+  ): Promise<ApiResponse<{ items: RegulatoryReportSummary[]; total: number }>>;
 
   /**
    * GET /api/compliance/regulatory-reports/:id/download
@@ -2478,7 +2718,10 @@ export interface IYemeniComplianceService {
    * GET /api/compliance/universities
    * List Yemeni universities
    */
-  getUniversities(params?: { governorate?: string; type?: string }): Promise<ApiResponse<YemeniUniversity[]>>;
+  getUniversities(params?: {
+    governorate?: string;
+    type?: string;
+  }): Promise<ApiResponse<YemeniUniversity[]>>;
 }
 
 // DTOs for Compliance
@@ -2504,7 +2747,7 @@ export interface YemeniComplianceDetail {
 
 export interface VerifyAcademicRequest {
   universityId: string;
-  studentId: string;            // will be hashed
+  studentId: string; // will be hashed
   academicProgram?: string;
   enrollmentYear?: number;
   expectedGraduationYear?: number;
@@ -2515,17 +2758,21 @@ export interface VerifyAcademicRequest {
 
 export interface VerifyBankingRequest {
   bankCode: string;
-  accountNumber: string;        // will be hashed
-  accountHolderName: string;    // will be hashed
-  nationalId: string;           // will be hashed
+  accountNumber: string; // will be hashed
+  accountHolderName: string; // will be hashed
+  nationalId: string; // will be hashed
   documentIds?: string[];
   notes?: string;
 }
 
 export interface GenerateRegulatoryReportRequest {
-  type: 'MONTHLY_TRANSACTIONS' | 'QUARTERLY_COMPLIANCE' | 'ANNUAL_AUDIT' | 'SUSPICIOUS_ACTIVITY';
+  type:
+    | 'MONTHLY_TRANSACTIONS'
+    | 'QUARTERLY_COMPLIANCE'
+    | 'ANNUAL_AUDIT'
+    | 'SUSPICIOUS_ACTIVITY';
   period: {
-    start: string;              // YYYY-MM-DD
+    start: string; // YYYY-MM-DD
     end: string;
   };
   format?: 'PDF' | 'CSV' | 'JSON';
@@ -2548,7 +2795,7 @@ export interface YemeniHoliday {
   id: string;
   name: string;
   nameArabic: string;
-  date: string;                 // YYYY-MM-DD
+  date: string; // YYYY-MM-DD
   hijriDate?: string;
   type: string;
   subtype?: string;
@@ -2601,7 +2848,9 @@ export interface IAdminService {
    * GET /api/admin/users
    * List all users with full details
    */
-  listAllUsers(params: ListUsersParams & { includeDeleted?: boolean }): Promise<ApiResponse<{ users: UserDetail[]; total: number }>>;
+  listAllUsers(
+    params: ListUsersParams & { includeDeleted?: boolean },
+  ): Promise<ApiResponse<{ users: UserDetail[]; total: number }>>;
 
   /**
    * GET /api/admin/users/:id
@@ -2613,19 +2862,28 @@ export interface IAdminService {
    * PUT /api/admin/users/:id
    * Update user account (status, role, etc.)
    */
-  updateUser(id: string, data: AdminUpdateUserRequest): Promise<ApiResponse<UserDetail>>;
+  updateUser(
+    id: string,
+    data: AdminUpdateUserRequest,
+  ): Promise<ApiResponse<UserDetail>>;
 
   /**
    * POST /api/admin/users/:id/suspend
    * Suspend a user account
    */
-  suspendUser(id: string, data: { reason: string; durationDays?: number }): Promise<ApiResponse<void>>;
+  suspendUser(
+    id: string,
+    data: { reason: string; durationDays?: number },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/admin/users/:id/reactivate
    * Reactivate a suspended account
    */
-  reactivateUser(id: string, data: { reason?: string }): Promise<ApiResponse<void>>;
+  reactivateUser(
+    id: string,
+    data: { reason?: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * DELETE /api/admin/users/:id
@@ -2637,37 +2895,60 @@ export interface IAdminService {
    * GET /api/admin/institutions
    * List all institutions with full details
    */
-  listAllInstitutions(params: ListInstitutionsParams & { includePending?: boolean }): Promise<ApiResponse<{ institutions: InstitutionDetail[]; total: number }>>;
+  listAllInstitutions(
+    params: ListInstitutionsParams & { includePending?: boolean },
+  ): Promise<ApiResponse<{ institutions: InstitutionDetail[]; total: number }>>;
 
   /**
    * POST /api/admin/institutions/:id/verify
    * Verify an institution (change verification status)
    */
-  verifyInstitution(id: string, data: { status: string; notes?: string }): Promise<ApiResponse<InstitutionDetail>>;
+  verifyInstitution(
+    id: string,
+    data: { status: string; notes?: string },
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * GET /api/admin/reports
    * List all reports (system-wide)
    */
-  listAllReports(params: ListReportsParams): Promise<ApiResponse<{ reports: ReportDetail[]; total: number }>>;
+  listAllReports(
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportDetail[]; total: number }>>;
 
   /**
    * GET /api/admin/dashboard
    * System-wide statistics
    */
-  getSystemStats(period?: 'day' | 'week' | 'month' | 'year'): Promise<ApiResponse<SystemStats>>;
+  getSystemStats(
+    period?: 'day' | 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<SystemStats>>;
 
   /**
    * GET /api/admin/audit-logs
    * View audit logs
    */
-  getAuditLogs(params: PaginationParams & { userId?: string; action?: string; fromDate?: string; toDate?: string }): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  getAuditLogs(
+    params: PaginationParams & {
+      userId?: string;
+      action?: string;
+      fromDate?: string;
+      toDate?: string;
+    },
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
 
   /**
    * GET /api/admin/security-events
    * View security events
    */
-  getSecurityEvents(params: PaginationParams & { severity?: string[]; type?: string; fromDate?: string; toDate?: string }): Promise<ApiResponse<{ events: SecurityEvent[]; total: number }>>;
+  getSecurityEvents(
+    params: PaginationParams & {
+      severity?: string[];
+      type?: string;
+      fromDate?: string;
+      toDate?: string;
+    },
+  ): Promise<ApiResponse<{ events: SecurityEvent[]; total: number }>>;
 
   /**
    * POST /api/admin/config
@@ -2813,7 +3094,9 @@ export interface IUtilityService {
    * GET /api/cvss
    * Calculate CVSS score from vector
    */
-  calculateCvss(vector: string): Promise<ApiResponse<{ score: number; severity: string }>>;
+  calculateCvss(
+    vector: string,
+  ): Promise<ApiResponse<{ score: number; severity: string }>>;
 }
 
 export interface Country {
@@ -2842,7 +3125,7 @@ export interface CweItem {
   id: number;
   name: string;
   description?: string;
-}// ====================================================================
+} // ====================================================================
 // ADDITIONAL SERVICE INTERFACES & DTOs
 // ====================================================================
 
@@ -2861,13 +3144,20 @@ export interface IMessagingService {
    * GET /api/messages/conversations
    * List all conversations for current user
    */
-  listConversations(params: PaginationParams): Promise<ApiResponse<{ conversations: Conversation[]; total: number }>>;
+  listConversations(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ conversations: Conversation[]; total: number }>>;
 
   /**
    * GET /api/messages/conversations/:userId
    * Get conversation with a specific user
    */
-  getConversation(otherUserId: string, params: PaginationParams): Promise<ApiResponse<{ messages: Message[]; otherUser: UserProfile; total: number }>>;
+  getConversation(
+    otherUserId: string,
+    params: PaginationParams,
+  ): Promise<
+    ApiResponse<{ messages: Message[]; otherUser: UserProfile; total: number }>
+  >;
 
   /**
    * PUT /api/messages/:id/read
@@ -2891,7 +3181,9 @@ export interface IMessagingService {
    * GET /api/messages/unread-count
    * Get count of unread messages
    */
-  getUnreadCount(): Promise<ApiResponse<{ total: number; byUser: Record<string, number> }>>;
+  getUnreadCount(): Promise<
+    ApiResponse<{ total: number; byUser: Record<string, number> }>
+  >;
 }
 
 // DTOs for Messaging
@@ -2899,8 +3191,8 @@ export interface IMessagingService {
 export interface SendMessageRequest {
   recipientId: string;
   content: string;
-  attachments?: string[];       // file IDs
-  inReplyTo?: string;           // message ID
+  attachments?: string[]; // file IDs
+  inReplyTo?: string; // message ID
 }
 
 export interface Message {
@@ -2921,7 +3213,7 @@ export interface MessageAttachment {
   id: string;
   fileName: string;
   fileSize: number;
-  url: string;                  // temporary signed URL
+  url: string; // temporary signed URL
 }
 
 export interface Conversation {
@@ -2930,7 +3222,7 @@ export interface Conversation {
   otherProfileImage?: string;
   lastMessage: Message;
   unreadCount: number;
-  updatedAt: string;            // last activity
+  updatedAt: string; // last activity
 }
 
 // --------------------------------------------------------------------
@@ -2948,7 +3240,9 @@ export interface IDisputeService {
    * GET /api/disputes
    * List disputes (filtered by role)
    */
-  listDisputes(params: ListDisputesParams): Promise<ApiResponse<{ disputes: Dispute[]; total: number }>>;
+  listDisputes(
+    params: ListDisputesParams,
+  ): Promise<ApiResponse<{ disputes: Dispute[]; total: number }>>;
 
   /**
    * GET /api/disputes/:id
@@ -2960,19 +3254,28 @@ export interface IDisputeService {
    * POST /api/disputes/:id/respond
    * Respond to a dispute (by other party)
    */
-  respondToDispute(id: string, data: { message: string; attachments?: string[] }): Promise<ApiResponse<Dispute>>;
+  respondToDispute(
+    id: string,
+    data: { message: string; attachments?: string[] },
+  ): Promise<ApiResponse<Dispute>>;
 
   /**
    * POST /api/disputes/:id/escalate
    * Escalate dispute to platform admin
    */
-  escalateDispute(id: string, data: { reason: string }): Promise<ApiResponse<Dispute>>;
+  escalateDispute(
+    id: string,
+    data: { reason: string },
+  ): Promise<ApiResponse<Dispute>>;
 
   /**
    * POST /api/disputes/:id/resolve
    * Resolve a dispute (admin only)
    */
-  resolveDispute(id: string, data: ResolveDisputeRequest): Promise<ApiResponse<Dispute>>;
+  resolveDispute(
+    id: string,
+    data: ResolveDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
 
   /**
    * GET /api/disputes/:id/timeline
@@ -2984,7 +3287,11 @@ export interface IDisputeService {
    * POST /api/disputes/:id/evidence
    * Upload evidence for a dispute
    */
-  uploadEvidence(id: string, file: File, description?: string): Promise<ApiResponse<DisputeEvidence>>;
+  uploadEvidence(
+    id: string,
+    file: File,
+    description?: string,
+  ): Promise<ApiResponse<DisputeEvidence>>;
 }
 
 // DTOs for Dispute
@@ -3007,7 +3314,7 @@ export interface ListDisputesParams extends PaginationParams {
 
 export interface Dispute {
   id: string;
-  caseNumber: string;           // e.g., DSP-2024-001
+  caseNumber: string; // e.g., DSP-2024-001
   relatedEntityType: string;
   relatedEntityId: string;
   relatedEntityTitle?: string;
@@ -3061,7 +3368,7 @@ export interface DisputeEvidence {
 
 export interface DisputeEvent {
   id: string;
-  type: string;                 // e.g., 'CREATED', 'RESPONDED', 'ESCALATED', 'RESOLVED'
+  type: string; // e.g., 'CREATED', 'RESPONDED', 'ESCALATED', 'RESOLVED'
   description: string;
   userId: string;
   username: string;
@@ -3070,12 +3377,16 @@ export interface DisputeEvent {
 }
 
 export interface ResolveDisputeRequest {
-  resolution: 'IN_FAVOR_OF_REPORTER' | 'IN_FAVOR_OF_INSTITUTION' | 'COMPROMISE' | 'DISMISSED';
+  resolution:
+    | 'IN_FAVOR_OF_REPORTER'
+    | 'IN_FAVOR_OF_INSTITUTION'
+    | 'COMPROMISE'
+    | 'DISMISSED';
   notes: string;
   action?: {
-    adjustBounty?: number;       // new amount
+    adjustBounty?: number; // new amount
     adjustPayment?: boolean;
-    suspendUser?: string;        // user ID
+    suspendUser?: string; // user ID
     warning?: string;
   };
 }
@@ -3089,19 +3400,28 @@ export interface ICollaborationService {
    * POST /api/reports/:id/team
    * Invite another researcher to collaborate on a report
    */
-  inviteCollaborator(reportId: string, data: { userId: string; role: 'CO_AUTHOR' | 'REVIEWER' }): Promise<ApiResponse<void>>;
+  inviteCollaborator(
+    reportId: string,
+    data: { userId: string; role: 'CO_AUTHOR' | 'REVIEWER' },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * PUT /api/reports/:id/team/:userId/accept
    * Accept invitation to collaborate
    */
-  acceptInvitation(reportId: string, invitationId: string): Promise<ApiResponse<void>>;
+  acceptInvitation(
+    reportId: string,
+    invitationId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * PUT /api/reports/:id/team/:userId/decline
    * Decline invitation
    */
-  declineInvitation(reportId: string, invitationId: string): Promise<ApiResponse<void>>;
+  declineInvitation(
+    reportId: string,
+    invitationId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/reports/:id/team
@@ -3113,19 +3433,29 @@ export interface ICollaborationService {
    * PUT /api/reports/:id/team/:userId/role
    * Change collaborator role (owner only)
    */
-  updateCollaboratorRole(reportId: string, userId: string, data: { role: string }): Promise<ApiResponse<void>>;
+  updateCollaboratorRole(
+    reportId: string,
+    userId: string,
+    data: { role: string },
+  ): Promise<ApiResponse<void>>;
 
   /**
    * DELETE /api/reports/:id/team/:userId
    * Remove a collaborator (owner only)
    */
-  removeCollaborator(reportId: string, userId: string): Promise<ApiResponse<void>>;
+  removeCollaborator(
+    reportId: string,
+    userId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/users/:userId/collaborations
    * List reports where user is a collaborator
    */
-  listCollaborations(userId: string, params: PaginationParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  listCollaborations(
+    userId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 
   /**
    * POST /api/reports/:id/team/leave
@@ -3161,19 +3491,25 @@ export interface IGamificationService {
    * GET /api/leaderboard
    * Get global leaderboard
    */
-  getLeaderboard(params: LeaderboardParams): Promise<ApiResponse<LeaderboardEntry[]>>;
+  getLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<LeaderboardEntry[]>>;
 
   /**
    * GET /api/leaderboard/yemeni
    * Get Yemeni-specific leaderboard
    */
-  getYemeniLeaderboard(params: LeaderboardParams): Promise<ApiResponse<LeaderboardEntry[]>>;
+  getYemeniLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<LeaderboardEntry[]>>;
 
   /**
    * GET /api/leaderboard/institutions
    * Get institution leaderboard (by bounties paid, reports resolved)
    */
-  getInstitutionLeaderboard(params: LeaderboardParams): Promise<ApiResponse<InstitutionLeaderboardEntry[]>>;
+  getInstitutionLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<InstitutionLeaderboardEntry[]>>;
 
   /**
    * GET /api/users/me/badges
@@ -3209,7 +3545,9 @@ export interface IGamificationService {
    * GET /api/users/me/reputation-history
    * Get reputation score history (graph)
    */
-  getReputationHistory(period?: 'week' | 'month' | 'year'): Promise<ApiResponse<ReputationHistoryPoint[]>>;
+  getReputationHistory(
+    period?: 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<ReputationHistoryPoint[]>>;
 
   /**
    * GET /api/streaks
@@ -3234,7 +3572,7 @@ export interface LeaderboardEntry {
   profileImage?: string;
   countryCode: string;
   yemeniVerified: boolean;
-  score: number;                // based on category
+  score: number; // based on category
   reportsAccepted: number;
   totalBounty: number;
   reputation: number;
@@ -3246,7 +3584,7 @@ export interface InstitutionLeaderboardEntry {
   name: string;
   logoUrl?: string;
   countryCode: string;
-  score: number;                // e.g., total bounties paid
+  score: number; // e.g., total bounties paid
   totalBountiesPaid: number;
   reportsResolved: number;
   averageSeverity?: string;
@@ -3259,16 +3597,16 @@ export interface BadgeDefinition {
   description: string;
   descriptionArabic?: string;
   iconUrl: string;
-  category: string;             // e.g., 'submission', 'quality', 'community'
+  category: string; // e.g., 'submission', 'quality', 'community'
   tier?: 'bronze' | 'silver' | 'gold' | 'platinum';
-  criteria: string;             // how to earn
+  criteria: string; // how to earn
   points: number;
 }
 
 export interface UserBadge {
   badge: BadgeDefinition;
   earnedAt: string;
-  context?: string;             // e.g., report ID
+  context?: string; // e.g., report ID
   isFeatured: boolean;
 }
 
@@ -3276,8 +3614,8 @@ export interface AchievementProgress {
   achievementId: string;
   name: string;
   description: string;
-  progress: number;             // current value
-  target: number;               // required value
+  progress: number; // current value
+  target: number; // required value
   percentage: number;
   completed: boolean;
   completedAt?: string;
@@ -3291,20 +3629,20 @@ export interface LevelInfo {
   currentLevel: number;
   currentXP: number;
   nextLevelXP: number;
-  progress: number;             // percentage to next level
+  progress: number; // percentage to next level
   totalXP: number;
   title?: string;
   titleArabic?: string;
 }
 
 export interface ReputationHistoryPoint {
-  date: string;                 // YYYY-MM-DD
+  date: string; // YYYY-MM-DD
   score: number;
-  change: number;               // delta from previous
+  change: number; // delta from previous
 }
 
 export interface StreakInfo {
-  currentSubmissionStreak: number;  // consecutive days with submissions
+  currentSubmissionStreak: number; // consecutive days with submissions
   longestSubmissionStreak: number;
   currentCommentStreak: number;
   longestCommentStreak: number;
@@ -3327,7 +3665,9 @@ export interface IIntegrationService {
    * GET /api/integrations/webhooks
    * List registered webhooks
    */
-  listWebhooks(params: PaginationParams): Promise<ApiResponse<{ webhooks: Webhook[]; total: number }>>;
+  listWebhooks(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ webhooks: Webhook[]; total: number }>>;
 
   /**
    * GET /api/integrations/webhooks/:id
@@ -3339,7 +3679,10 @@ export interface IIntegrationService {
    * PUT /api/integrations/webhooks/:id
    * Update webhook
    */
-  updateWebhook(id: string, data: UpdateWebhookRequest): Promise<ApiResponse<Webhook>>;
+  updateWebhook(
+    id: string,
+    data: UpdateWebhookRequest,
+  ): Promise<ApiResponse<Webhook>>;
 
   /**
    * DELETE /api/integrations/webhooks/:id
@@ -3351,13 +3694,18 @@ export interface IIntegrationService {
    * POST /api/integrations/webhooks/:id/test
    * Test webhook by sending a sample event
    */
-  testWebhook(id: string): Promise<ApiResponse<{ success: boolean; response?: any }>>;
+  testWebhook(
+    id: string,
+  ): Promise<ApiResponse<{ success: boolean; response?: any }>>;
 
   /**
    * GET /api/integrations/webhooks/:id/deliveries
    * List delivery attempts for a webhook
    */
-  listWebhookDeliveries(id: string, params: PaginationParams): Promise<ApiResponse<{ deliveries: WebhookDelivery[]; total: number }>>;
+  listWebhookDeliveries(
+    id: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ deliveries: WebhookDelivery[]; total: number }>>;
 
   /**
    * POST /api/integrations/api-keys
@@ -3381,7 +3729,9 @@ export interface IIntegrationService {
    * POST /api/integrations/oauth/clients
    * Register an OAuth 2.0 client application
    */
-  registerOAuthClient(data: RegisterOAuthClientRequest): Promise<ApiResponse<OAuthClient>>;
+  registerOAuthClient(
+    data: RegisterOAuthClientRequest,
+  ): Promise<ApiResponse<OAuthClient>>;
 
   /**
    * GET /api/integrations/oauth/clients
@@ -3393,7 +3743,10 @@ export interface IIntegrationService {
    * PUT /api/integrations/oauth/clients/:id
    * Update OAuth client
    */
-  updateOAuthClient(id: string, data: UpdateOAuthClientRequest): Promise<ApiResponse<OAuthClient>>;
+  updateOAuthClient(
+    id: string,
+    data: UpdateOAuthClientRequest,
+  ): Promise<ApiResponse<OAuthClient>>;
 
   /**
    * DELETE /api/integrations/oauth/clients/:id
@@ -3413,8 +3766,8 @@ export interface IIntegrationService {
 export interface CreateWebhookRequest {
   url: string;
   description?: string;
-  events: string[];             // e.g., ['report.submitted', 'bounty.paid']
-  secret?: string;              // for HMAC signature
+  events: string[]; // e.g., ['report.submitted', 'bounty.paid']
+  secret?: string; // for HMAC signature
   isActive?: boolean;
   headers?: Record<string, string>;
 }
@@ -3434,7 +3787,7 @@ export interface Webhook {
 }
 
 export interface WebhookDetail extends Webhook {
-  secret?: string;              // only shown once
+  secret?: string; // only shown once
   headers?: Record<string, string>;
   deliveries?: WebhookDelivery[];
 }
@@ -3464,24 +3817,24 @@ export interface WebhookDelivery {
 export interface CreateApiKeyRequest {
   name: string;
   expiresAt?: string;
-  permissions?: string[];       // list of permission codes
+  permissions?: string[]; // list of permission codes
 }
 
 export interface ApiKey {
   id: string;
   name: string;
-  prefix: string;               // first few chars for identification
+  prefix: string; // first few chars for identification
   createdAt: string;
   expiresAt?: string;
   lastUsedAt?: string;
   permissions: string[];
-  key?: string;                 // full key (only returned on creation)
+  key?: string; // full key (only returned on creation)
 }
 
 export interface RegisterOAuthClientRequest {
   name: string;
   redirectUris: string[];
-  allowedGrants: string[];      // e.g., ['authorization_code', 'refresh_token']
+  allowedGrants: string[]; // e.g., ['authorization_code', 'refresh_token']
   logoUrl?: string;
   description?: string;
 }
@@ -3489,7 +3842,7 @@ export interface RegisterOAuthClientRequest {
 export interface OAuthClient {
   id: string;
   clientId: string;
-  clientSecret?: string;        // only on creation
+  clientSecret?: string; // only on creation
   name: string;
   redirectUris: string[];
   allowedGrants: string[];
@@ -3531,7 +3884,9 @@ export interface ISupportService {
    * GET /api/support/tickets
    * List user's tickets
    */
-  listTickets(params: PaginationParams & { status?: string[] }): Promise<ApiResponse<{ tickets: Ticket[]; total: number }>>;
+  listTickets(
+    params: PaginationParams & { status?: string[] },
+  ): Promise<ApiResponse<{ tickets: Ticket[]; total: number }>>;
 
   /**
    * GET /api/support/tickets/:id
@@ -3543,19 +3898,28 @@ export interface ISupportService {
    * POST /api/support/tickets/:id/reply
    * Reply to a ticket (user or agent)
    */
-  replyToTicket(id: string, data: { message: string; attachments?: string[] }): Promise<ApiResponse<TicketMessage>>;
+  replyToTicket(
+    id: string,
+    data: { message: string; attachments?: string[] },
+  ): Promise<ApiResponse<TicketMessage>>;
 
   /**
    * PUT /api/support/tickets/:id/status
    * Change ticket status (user can close, agent can update)
    */
-  updateTicketStatus(id: string, data: { status: string; reason?: string }): Promise<ApiResponse<Ticket>>;
+  updateTicketStatus(
+    id: string,
+    data: { status: string; reason?: string },
+  ): Promise<ApiResponse<Ticket>>;
 
   /**
    * POST /api/support/tickets/:id/assign
    * Assign ticket to agent (admin only)
    */
-  assignTicket(id: string, data: { agentId: string }): Promise<ApiResponse<Ticket>>;
+  assignTicket(
+    id: string,
+    data: { agentId: string },
+  ): Promise<ApiResponse<Ticket>>;
 
   /**
    * GET /api/support/faq
@@ -3567,7 +3931,11 @@ export interface ISupportService {
    * POST /api/support/feedback
    * Submit feedback about the platform
    */
-  submitFeedback(data: { type: string; message: string; rating?: number }): Promise<ApiResponse<void>>;
+  submitFeedback(data: {
+    type: string;
+    message: string;
+    rating?: number;
+  }): Promise<ApiResponse<void>>;
 }
 
 // DTOs for Support
@@ -3578,7 +3946,7 @@ export interface CreateTicketRequest {
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   message: string;
   attachments?: string[];
-  relatedEntityId?: string;     // e.g., report ID
+  relatedEntityId?: string; // e.g., report ID
 }
 
 export interface Ticket {
@@ -3607,7 +3975,7 @@ export interface Ticket {
 export interface TicketDetail extends Ticket {
   messages: TicketMessage[];
   attachments: TicketAttachment[];
-  internalNotes?: string[];     // for agents
+  internalNotes?: string[]; // for agents
 }
 
 export interface TicketMessage {
@@ -3616,7 +3984,7 @@ export interface TicketMessage {
   username: string;
   content: string;
   attachments?: string[];
-  isInternal: boolean;          // internal notes visible only to agents
+  isInternal: boolean; // internal notes visible only to agents
   createdAt: string;
 }
 
@@ -3646,25 +4014,34 @@ export interface IExportService {
    * POST /api/export/reports
    * Request export of reports (as CSV/JSON)
    */
-  requestReportsExport(data: ExportReportsRequest): Promise<ApiResponse<ExportJob>>;
+  requestReportsExport(
+    data: ExportReportsRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 
   /**
    * POST /api/export/bounties
    * Request export of bounties
    */
-  requestBountiesExport(data: ExportBountiesRequest): Promise<ApiResponse<ExportJob>>;
+  requestBountiesExport(
+    data: ExportBountiesRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 
   /**
    * POST /api/export/institution-data
    * Request full institution data export (admin only)
    */
-  requestInstitutionExport(institutionId: string, data: ExportInstitutionRequest): Promise<ApiResponse<ExportJob>>;
+  requestInstitutionExport(
+    institutionId: string,
+    data: ExportInstitutionRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 
   /**
    * GET /api/export/jobs
    * List user's export jobs
    */
-  listExportJobs(params: PaginationParams): Promise<ApiResponse<{ jobs: ExportJob[]; total: number }>>;
+  listExportJobs(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ jobs: ExportJob[]; total: number }>>;
 
   /**
    * GET /api/export/jobs/:id
@@ -3690,7 +4067,7 @@ export interface IExportService {
 export interface ExportReportsRequest {
   format: 'CSV' | 'JSON' | 'EXCEL';
   filters: ListReportsParams;
-  includeFields?: string[];     // specific columns
+  includeFields?: string[]; // specific columns
   emailWhenReady?: boolean;
 }
 
@@ -3703,17 +4080,17 @@ export interface ExportBountiesRequest {
 
 export interface ExportInstitutionRequest {
   format: 'CSV' | 'JSON' | 'EXCEL';
-  sections: string[];           // e.g., ['reports', 'bounties', 'members', 'programs']
+  sections: string[]; // e.g., ['reports', 'bounties', 'members', 'programs']
   dateRange?: DateRange;
   emailWhenReady?: boolean;
 }
 
 export interface ExportJob {
   id: string;
-  type: string;                 // e.g., 'reports', 'bounties', 'institution'
+  type: string; // e.g., 'reports', 'bounties', 'institution'
   format: string;
   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
-  progress: number;             // 0-100
+  progress: number; // 0-100
   createdAt: string;
   completedAt?: string;
   expiresAt?: string;
@@ -3723,7 +4100,7 @@ export interface ExportJob {
 }
 
 export interface ExportJobDetail extends ExportJob {
-  downloadUrl?: string;         // temporary signed URL
+  downloadUrl?: string; // temporary signed URL
   filters: any;
   includedFields?: string[];
 }
@@ -3737,37 +4114,49 @@ export interface IBulkOperationService {
    * POST /api/bulk/reports/status
    * Bulk update report status (institution/admin only)
    */
-  bulkUpdateReportStatus(data: BulkUpdateReportStatusRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkUpdateReportStatus(
+    data: BulkUpdateReportStatusRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * POST /api/bulk/reports/assign
    * Bulk assign reports to a team member
    */
-  bulkAssignReports(data: BulkAssignReportsRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkAssignReports(
+    data: BulkAssignReportsRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * POST /api/bulk/bounties/approve
    * Bulk approve bounties
    */
-  bulkApproveBounties(data: BulkApproveBountiesRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkApproveBounties(
+    data: BulkApproveBountiesRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * POST /api/bulk/bounties/pay
    * Bulk initiate payments for bounties
    */
-  bulkPayBounties(data: BulkPayBountiesRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkPayBounties(
+    data: BulkPayBountiesRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * POST /api/bulk/users/verify-yemeni
    * Bulk verify Yemeni researchers (admin only)
    */
-  bulkVerifyYemeniUsers(data: BulkVerifyYemeniRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkVerifyYemeniUsers(
+    data: BulkVerifyYemeniRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * GET /api/bulk/jobs
    * List bulk operation jobs
    */
-  listBulkJobs(params: PaginationParams): Promise<ApiResponse<{ jobs: BulkOperationJob[]; total: number }>>;
+  listBulkJobs(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ jobs: BulkOperationJob[]; total: number }>>;
 
   /**
    * GET /api/bulk/jobs/:id
@@ -3789,7 +4178,7 @@ export interface BulkUpdateReportStatusRequest {
   status: string;
   internalNotes?: string;
   notifyReporters?: boolean;
-  institutionId: string;        // for permission check
+  institutionId: string; // for permission check
 }
 
 export interface BulkAssignReportsRequest {
@@ -3839,7 +4228,7 @@ export interface BulkOperationJobDetail extends BulkOperationJob {
 }
 
 export interface BulkOperationItem {
-  id: string;                   // original entity ID
+  id: string; // original entity ID
   status: 'SUCCESS' | 'FAILED';
   result?: any;
   error?: string;
@@ -3860,7 +4249,9 @@ export interface IReportDraftService {
    * GET /api/reports/drafts
    * List user's drafts
    */
-  listDrafts(params: PaginationParams): Promise<ApiResponse<{ drafts: ReportDraft[]; total: number }>>;
+  listDrafts(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ drafts: ReportDraft[]; total: number }>>;
 
   /**
    * GET /api/reports/drafts/:id
@@ -3872,7 +4263,10 @@ export interface IReportDraftService {
    * PUT /api/reports/drafts/:id
    * Update a draft
    */
-  updateDraft(id: string, data: UpdateDraftRequest): Promise<ApiResponse<ReportDraft>>;
+  updateDraft(
+    id: string,
+    data: UpdateDraftRequest,
+  ): Promise<ApiResponse<ReportDraft>>;
 
   /**
    * DELETE /api/reports/drafts/:id
@@ -3903,7 +4297,7 @@ export interface CreateDraftRequest {
   stepsToReproduce?: string;
   impactDescription?: string;
   severity?: string;
-  attachments?: string[];       // file IDs
+  attachments?: string[]; // file IDs
   isAnonymous?: boolean;
 }
 
@@ -3917,7 +4311,7 @@ export interface ReportDraft {
   stepsToReproduce?: string;
   impactDescription?: string;
   severity?: string;
-  attachments: string[];        // file IDs
+  attachments: string[]; // file IDs
   isAnonymous: boolean;
   lastSavedAt: string;
   createdAt: string;
@@ -3945,37 +4339,49 @@ export interface IAnalyticsService {
    * GET /api/analytics/reports/trends
    * Get report submission trends over time
    */
-  getReportTrends(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getReportTrends(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
 
   /**
    * GET /api/analytics/bounties/trends
    * Get bounty payment trends
    */
-  getBountyTrends(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getBountyTrends(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
 
   /**
    * GET /api/analytics/reports/by-severity
    * Breakdown of reports by severity
    */
-  getReportsBySeverity(params: AnalyticsFilterParams): Promise<ApiResponse<CategoryCount[]>>;
+  getReportsBySeverity(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<CategoryCount[]>>;
 
   /**
    * GET /api/analytics/reports/by-type
    * Breakdown by vulnerability type
    */
-  getReportsByType(params: AnalyticsFilterParams): Promise<ApiResponse<CategoryCount[]>>;
+  getReportsByType(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<CategoryCount[]>>;
 
   /**
    * GET /api/analytics/bounties/by-institution
    * Bounties paid per institution
    */
-  getBountiesByInstitution(params: AnalyticsFilterParams): Promise<ApiResponse<InstitutionBountyStats[]>>;
+  getBountiesByInstitution(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<InstitutionBountyStats[]>>;
 
   /**
    * GET /api/analytics/users/active
    * Active users over time
    */
-  getActiveUsers(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getActiveUsers(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
 
   /**
    * GET /api/analytics/yemeni-compliance
@@ -3987,13 +4393,19 @@ export interface IAnalyticsService {
    * GET /api/analytics/institution/:id/performance
    * Performance metrics for a specific institution
    */
-  getInstitutionPerformance(institutionId: string, period?: string): Promise<ApiResponse<InstitutionPerformance>>;
+  getInstitutionPerformance(
+    institutionId: string,
+    period?: string,
+  ): Promise<ApiResponse<InstitutionPerformance>>;
 
   /**
    * GET /api/analytics/researcher/:id/performance
    * Performance metrics for a researcher
    */
-  getResearcherPerformance(userId: string, period?: string): Promise<ApiResponse<ResearcherPerformance>>;
+  getResearcherPerformance(
+    userId: string,
+    period?: string,
+  ): Promise<ApiResponse<ResearcherPerformance>>;
 
   /**
    * GET /api/analytics/custom
@@ -4024,16 +4436,16 @@ export interface AnalyticsFilterParams {
 }
 
 export interface TimeSeriesData {
-  timestamp: string;            // start of interval
+  timestamp: string; // start of interval
   value: number;
-  [key: string]: any;           // additional dimensions
+  [key: string]: any; // additional dimensions
 }
 
 export interface CategoryCount {
   category: string;
   count: number;
   percentage?: number;
-  value?: number;               // for amounts
+  value?: number; // for amounts
 }
 
 export interface InstitutionBountyStats {
@@ -4062,12 +4474,17 @@ export interface InstitutionPerformance {
   reportsReceived: number;
   reportsTriaged: number;
   reportsAccepted: number;
-  averageTimeToTriage: number;  // hours
-  averageTimeToBounty: number;   // hours
+  averageTimeToTriage: number; // hours
+  averageTimeToBounty: number; // hours
   totalBountiesPaid: number;
   averageBountyAmount: number;
   researcherSatisfaction?: number; // 1-5
-  topResearchers: Array<{ userId: string; username: string; reports: number; bounties: number }>;
+  topResearchers: Array<{
+    userId: string;
+    username: string;
+    reports: number;
+    bounties: number;
+  }>;
 }
 
 export interface ResearcherPerformance {
@@ -4079,11 +4496,16 @@ export interface ResearcherPerformance {
   totalBountiesEarned: number;
   averageBountyPerReport: number;
   averageSeverity: string;
-  topInstitutions: Array<{ institutionId: string; name: string; reports: number; bounties: number }>;
+  topInstitutions: Array<{
+    institutionId: string;
+    name: string;
+    reports: number;
+    bounties: number;
+  }>;
 }
 
 export interface CustomQueryRequest {
-  sql: string;                  // only for admin, sanitized
+  sql: string; // only for admin, sanitized
   params?: any;
 }
 
@@ -4102,19 +4524,27 @@ export interface ITrustSafetyService {
    * GET /api/moderation/queue
    * Get moderation queue (admin/moderator only)
    */
-  getModerationQueue(params: PaginationParams & { type?: string[] }): Promise<ApiResponse<{ items: ModerationItem[]; total: number }>>;
+  getModerationQueue(
+    params: PaginationParams & { type?: string[] },
+  ): Promise<ApiResponse<{ items: ModerationItem[]; total: number }>>;
 
   /**
    * POST /api/moderation/:id/review
    * Review a reported item
    */
-  reviewReportedItem(id: string, data: ReviewModerationRequest): Promise<ApiResponse<void>>;
+  reviewReportedItem(
+    id: string,
+    data: ReviewModerationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/moderation/:id/action
    * Take action on a reported item (warn, suspend, delete)
    */
-  takeModerationAction(id: string, data: ModerationActionRequest): Promise<ApiResponse<void>>;
+  takeModerationAction(
+    id: string,
+    data: ModerationActionRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/moderation/blocked-users
@@ -4155,7 +4585,7 @@ export interface ModerationItem {
   id: string;
   entityType: string;
   entityId: string;
-  entitySummary: string;        // e.g., comment preview, report title
+  entitySummary: string; // e.g., comment preview, report title
   reportedBy: {
     id: string;
     username: string;
@@ -4165,20 +4595,25 @@ export interface ModerationItem {
   description?: string;
   status: 'PENDING' | 'IN_REVIEW' | 'RESOLVED' | 'DISMISSED';
   priority: 'LOW' | 'MEDIUM' | 'HIGH';
-  flags: string[];              // e.g., 'SPAM', 'HATE_SPEECH', 'HARASSMENT'
+  flags: string[]; // e.g., 'SPAM', 'HATE_SPEECH', 'HARASSMENT'
   attachments?: string[];
 }
 
 export interface ReviewModerationRequest {
   notes: string;
-  action?: 'DISMISS' | 'WARN_USER' | 'DELETE_CONTENT' | 'SUSPEND_USER' | 'BAN_USER';
+  action?:
+    | 'DISMISS'
+    | 'WARN_USER'
+    | 'DELETE_CONTENT'
+    | 'SUSPEND_USER'
+    | 'BAN_USER';
   actionDetails?: any;
 }
 
 export interface ModerationActionRequest {
   action: string;
   reason: string;
-  duration?: number;            // for suspensions
+  duration?: number; // for suspensions
   notifyUser?: boolean;
 }
 

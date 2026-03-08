@@ -6,10 +6,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import { BaseEntityExtended } from './base.entity';
 import { UserPermission } from './user-permission.entity';
 
-
 @Entity('permissions')
 export class Permission extends BaseEntityExtended {
-
   @Column({ name: 'permission_code', length: 100, unique: true })
   permissionCode: string;
 

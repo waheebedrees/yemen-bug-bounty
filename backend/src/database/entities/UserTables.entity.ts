@@ -45,7 +45,6 @@
 //   roles: UserRole[];
 // }
 
-
 // @Entity('user_profiles')
 // export class UserProfile extends BaseEntityExtended {
 //   @Column()
@@ -80,8 +79,6 @@
 //     street?: string;
 //   };
 // }
-
-
 
 // // user-security.entity.ts
 
@@ -129,7 +126,6 @@
 //   })
 //   accountStatus: string;
 // }
-
 
 // @Entity('user_statistics')
 // export class UserStatistics extends BaseEntityExtended {

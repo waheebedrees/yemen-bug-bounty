@@ -9,7 +9,7 @@ async function bootstrap() {
 
   // Get ConfigService instance from the app
   const configService = app.get(ConfigService);
-  
+
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.useGlobalPipes(

@@ -7,7 +7,13 @@ import { AuthorizationService } from './authorization.service';
 import { RolesGuard } from './guards/roles.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { CombinedGuard } from './guards/combined.guard';
-import { Permission, RolePermission, SystemRole, UserPermission, UserRole } from 'src/database/entities';
+import {
+  Permission,
+  RolePermission,
+  SystemRole,
+  UserPermission,
+  UserRole,
+} from 'src/database/entities';
 
 @Global()
 @Module({

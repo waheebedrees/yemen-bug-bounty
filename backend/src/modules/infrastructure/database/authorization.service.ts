@@ -1,7 +1,21 @@
 // authorization.service.ts
-import { Injectable, Logger, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, MoreThan, LessThan, IsNull, Not, ILike } from 'typeorm';
+import {
+  In,
+  Repository,
+  MoreThan,
+  LessThan,
+  IsNull,
+  Not,
+  ILike,
+} from 'typeorm';
 import * as crypto from 'crypto';
 
 // Import entities (from your entity file)
@@ -13,7 +27,7 @@ import {
   UserRole,
   UserPermission,
   InstitutionMemberEntity,
-} from './entities'; // adjust path
+} from 'src/database/entities'; // adjust path
 
 // Import the interface and its supporting types
 import {
@@ -78,7 +92,7 @@ export class AuthorizationService implements IAuthorizationService {
     scope?: AuthorizationScope,
   ): Promise<boolean> {
     const userPerms = await this.getUserPermissions(userId, scope);
-    return permissions.some(p => userPerms.includes(p));
+    return permissions.some((p) => userPerms.includes(p));
   }
 
   async hasAllPermissions(
@@ -87,7 +101,7 @@ export class AuthorizationService implements IAuthorizationService {
     scope?: AuthorizationScope,
   ): Promise<boolean> {
     const userPerms = await this.getUserPermissions(userId, scope);
-    return permissions.every(p => userPerms.includes(p));
+    return permissions.every((p) => userPerms.includes(p));
   }
 
   async getUserPermissions(
@@ -100,8 +114,12 @@ export class AuthorizationService implements IAuthorizationService {
         // Global role permissions
         { scopeType: 'GLOBAL', scopeId: IsNull() },
         // Scoped role permissions matching given scope
-        ...(scope?.institutionId ? [{ scopeType: 'INSTITUTION', scopeId: scope.institutionId }] : []),
-        ...(scope?.programId ? [{ scopeType: 'PROGRAM', scopeId: scope.programId }] : []),
+        ...(scope?.institutionId
+          ? [{ scopeType: 'INSTITUTION', scopeId: scope.institutionId }]
+          : []),
+        ...(scope?.programId
+          ? [{ scopeType: 'PROGRAM', scopeId: scope.programId }]
+          : []),
       ],
       relations: ['permission'],
     });
@@ -110,26 +128,63 @@ export class AuthorizationService implements IAuthorizationService {
     const userRoles = await this.userRoleRepo.find({
       where: [
         { userId, scopeType: 'GLOBAL', isActive: true },
-        ...(scope?.institutionId ? [{ userId, scopeType: 'INSTITUTION', scopeId: scope.institutionId, isActive: true }] : []),
-        ...(scope?.programId ? [{ userId, scopeType: 'PROGRAM', scopeId: scope.programId, isActive: true }] : []),
+        ...(scope?.institutionId
+          ? [
+              {
+                userId,
+                scopeType: 'INSTITUTION',
+                scopeId: scope.institutionId,
+                isActive: true,
+              },
+            ]
+          : []),
+        ...(scope?.programId
+          ? [
+              {
+                userId,
+                scopeType: 'PROGRAM',
+                scopeId: scope.programId,
+                isActive: true,
+              },
+            ]
+          : []),
       ],
     });
 
     // Collect role IDs
-    const roleIds = userRoles.map(ur => ur.roleId);
+    const roleIds = userRoles.map((ur) => ur.roleId);
 
     // Filter rolePermissions that belong to any of these roles
-    const effectiveRolePerms = rolePermissions.filter(rp =>
-      roleIds.includes(rp.roleId) &&
-      (rp.expiresAt === null || rp.expiresAt > new Date()),
+    const effectiveRolePerms = rolePermissions.filter(
+      (rp) =>
+        roleIds.includes(rp.roleId) &&
+        (rp.expiresAt === null || rp.expiresAt > new Date()),
     );
 
     // 3. Get direct user permissions (overrides)
     const directPermissions = await this.userPermissionRepo.find({
       where: [
         { userId, scopeType: 'GLOBAL', isActive: true },
-        ...(scope?.institutionId ? [{ userId, scopeType: 'INSTITUTION', scopeId: scope.institutionId, isActive: true }] : []),
-        ...(scope?.programId ? [{ userId, scopeType: 'PROGRAM', scopeId: scope.programId, isActive: true }] : []),
+        ...(scope?.institutionId
+          ? [
+              {
+                userId,
+                scopeType: 'INSTITUTION',
+                scopeId: scope.institutionId,
+                isActive: true,
+              },
+            ]
+          : []),
+        ...(scope?.programId
+          ? [
+              {
+                userId,
+                scopeType: 'PROGRAM',
+                scopeId: scope.programId,
+                isActive: true,
+              },
+            ]
+          : []),
       ],
       relations: ['permission'],
     });
@@ -175,15 +230,20 @@ export class AuthorizationService implements IAuthorizationService {
   ): Promise<void> {
     // Check if assignor has permission to assign roles
     const canAssign = await this.checkPermission(assignorId, 'role:assign', {
-      institutionId: options?.scopeType === 'INSTITUTION' ? options.scopeId : undefined,
+      institutionId:
+        options?.scopeType === 'INSTITUTION' ? options.scopeId : undefined,
       programId: options?.scopeType === 'PROGRAM' ? options.scopeId : undefined,
     });
     if (!canAssign) {
-      throw new ForbiddenException('You do not have permission to assign roles');
+      throw new ForbiddenException(
+        'You do not have permission to assign roles',
+      );
     }
 
     // Validate role exists and is active
-    const role = await this.roleRepo.findOne({ where: { id: roleId, isActive: true } });
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId, isActive: true },
+    });
     if (!role) {
       throw new BadRequestException('Role not found or inactive');
     }
@@ -196,10 +256,16 @@ export class AuthorizationService implements IAuthorizationService {
       // If institution scope, verify user is member of that institution (optional)
       if (options.scopeType === 'INSTITUTION' && options.scopeId) {
         const isMember = await this.institutionMemberRepo.findOne({
-          where: { institutionId: options.scopeId, userId, membershipStatus: 'ACTIVE' },
+          where: {
+            institutionId: options.scopeId,
+            userId,
+            membershipStatus: 'ACTIVE',
+          },
         });
         if (!isMember) {
-          throw new BadRequestException('User is not a member of the specified institution');
+          throw new BadRequestException(
+            'User is not a member of the specified institution',
+          );
         }
       }
       // If program scope, verify user is member of owning institution (or program access)
@@ -238,7 +304,9 @@ export class AuthorizationService implements IAuthorizationService {
     });
     await this.userRoleRepo.save(userRole);
 
-    this.logger.log(`Role ${roleId} assigned to user ${userId} by ${assignorId}`);
+    this.logger.log(
+      `Role ${roleId} assigned to user ${userId} by ${assignorId}`,
+    );
   }
 
   async removeRoleFromUser(
@@ -248,13 +316,23 @@ export class AuthorizationService implements IAuthorizationService {
     scope?: AuthorizationScope,
   ): Promise<void> {
     // Check revoker permission
-    const canRevoke = await this.checkPermission(revokerId, 'role:revoke', scope);
+    const canRevoke = await this.checkPermission(
+      revokerId,
+      'role:revoke',
+      scope,
+    );
     if (!canRevoke) {
-      throw new ForbiddenException('You do not have permission to revoke roles');
+      throw new ForbiddenException(
+        'You do not have permission to revoke roles',
+      );
     }
 
     // Determine scope
-    const scopeType = scope?.institutionId ? 'INSTITUTION' : scope?.programId ? 'PROGRAM' : 'GLOBAL';
+    const scopeType = scope?.institutionId
+      ? 'INSTITUTION'
+      : scope?.programId
+        ? 'PROGRAM'
+        : 'GLOBAL';
     const scopeId = scope?.institutionId || scope?.programId || IsNull();
 
     // Find active assignment(s)
@@ -281,7 +359,9 @@ export class AuthorizationService implements IAuthorizationService {
     }
     await this.userRoleRepo.save(assignments);
 
-    this.logger.log(`Role ${roleId} revoked from user ${userId} by ${revokerId}`);
+    this.logger.log(
+      `Role ${roleId} revoked from user ${userId} by ${revokerId}`,
+    );
   }
 
   async getUserRoles(
@@ -305,7 +385,7 @@ export class AuthorizationService implements IAuthorizationService {
       relations: ['role'],
     });
 
-    return assignments.map(ur => ({
+    return assignments.map((ur) => ({
       roleId: ur.roleId,
       roleCode: ur.role.roleCode,
       roleName: ur.role.roleName,
@@ -322,7 +402,9 @@ export class AuthorizationService implements IAuthorizationService {
     roleCode: string,
     scope?: AuthorizationScope,
   ): Promise<boolean> {
-    const role = await this.roleRepo.findOne({ where: { roleCode, isActive: true } });
+    const role = await this.roleRepo.findOne({
+      where: { roleCode, isActive: true },
+    });
     if (!role) return false;
 
     const assignments = await this.userRoleRepo.find({
@@ -330,8 +412,12 @@ export class AuthorizationService implements IAuthorizationService {
         userId,
         roleId: role.id,
         isActive: true,
-        ...(scope?.institutionId ? { scopeType: 'INSTITUTION', scopeId: scope.institutionId } : {}),
-        ...(scope?.programId ? { scopeType: 'PROGRAM', scopeId: scope.programId } : {}),
+        ...(scope?.institutionId
+          ? { scopeType: 'INSTITUTION', scopeId: scope.institutionId }
+          : {}),
+        ...(scope?.programId
+          ? { scopeType: 'PROGRAM', scopeId: scope.programId }
+          : {}),
       },
     });
     return assignments.length > 0;
@@ -353,8 +439,11 @@ export class AuthorizationService implements IAuthorizationService {
       where.scopeId = null;
     }
 
-    const assignments = await this.userRoleRepo.find({ where, select: ['userId'] });
-    return assignments.map(a => a.userId);
+    const assignments = await this.userRoleRepo.find({
+      where,
+      select: ['userId'],
+    });
+    return assignments.map((a) => a.userId);
   }
 
   // --------------------------------------------------------------------
@@ -368,15 +457,20 @@ export class AuthorizationService implements IAuthorizationService {
     options?: PermissionGrantOptions,
   ): Promise<void> {
     const canGrant = await this.checkPermission(grantorId, 'permission:grant', {
-      institutionId: options?.scopeType === 'INSTITUTION' ? options.scopeId : undefined,
+      institutionId:
+        options?.scopeType === 'INSTITUTION' ? options.scopeId : undefined,
       programId: options?.scopeType === 'PROGRAM' ? options.scopeId : undefined,
     });
     if (!canGrant) {
-      throw new ForbiddenException('You do not have permission to grant permissions');
+      throw new ForbiddenException(
+        'You do not have permission to grant permissions',
+      );
     }
 
     // Check if permission exists
-    const perm = await this.permissionRepo.findOne({ where: { id: permissionId, isActive: true } });
+    const perm = await this.permissionRepo.findOne({
+      where: { id: permissionId, isActive: true },
+    });
     if (!perm) {
       throw new BadRequestException('Permission not found or inactive');
     }
@@ -407,7 +501,7 @@ export class AuthorizationService implements IAuthorizationService {
       grantedByUserId: grantorId,
       grantReason: options?.reason,
       scopeType,
-       scopeId: null,
+      scopeId: null,
       isAllow: !options?.isDeny,
       isDeny: !!options?.isDeny,
       expiresAt: options?.expiresAt,
@@ -415,7 +509,9 @@ export class AuthorizationService implements IAuthorizationService {
     });
     await this.userPermissionRepo.save(userPerm);
 
-    this.logger.log(`Permission ${permissionId} granted to user ${userId} by ${grantorId}`);
+    this.logger.log(
+      `Permission ${permissionId} granted to user ${userId} by ${grantorId}`,
+    );
   }
 
   async revokeUserPermission(
@@ -424,12 +520,22 @@ export class AuthorizationService implements IAuthorizationService {
     revokerId: string,
     scope?: AuthorizationScope,
   ): Promise<void> {
-    const canRevoke = await this.checkPermission(revokerId, 'permission:revoke', scope);
+    const canRevoke = await this.checkPermission(
+      revokerId,
+      'permission:revoke',
+      scope,
+    );
     if (!canRevoke) {
-      throw new ForbiddenException('You do not have permission to revoke permissions');
+      throw new ForbiddenException(
+        'You do not have permission to revoke permissions',
+      );
     }
 
-    const scopeType = scope?.institutionId ? 'INSTITUTION' : scope?.programId ? 'PROGRAM' : 'GLOBAL';
+    const scopeType = scope?.institutionId
+      ? 'INSTITUTION'
+      : scope?.programId
+        ? 'PROGRAM'
+        : 'GLOBAL';
     const scopeId = scope?.institutionId || scope?.programId || IsNull();
 
     const existing = await this.userPermissionRepo.findOne({
@@ -441,7 +547,9 @@ export class AuthorizationService implements IAuthorizationService {
     // Optionally set revokedByUserId, revokedAt (would need to add field)
     await this.userPermissionRepo.save(existing);
 
-    this.logger.log(`Permission ${permissionId} revoked from user ${userId} by ${revokerId}`);
+    this.logger.log(
+      `Permission ${permissionId} revoked from user ${userId} by ${revokerId}`,
+    );
   }
 
   // --------------------------------------------------------------------
@@ -454,19 +562,28 @@ export class AuthorizationService implements IAuthorizationService {
     grantorId: string,
     options?: PermissionGrantOptions,
   ): Promise<void> {
-    const canAssign = await this.checkPermission(grantorId, 'role:manage_permissions');
+    const canAssign = await this.checkPermission(
+      grantorId,
+      'role:manage_permissions',
+    );
     if (!canAssign) {
-      throw new ForbiddenException('You do not have permission to assign permissions to roles');
+      throw new ForbiddenException(
+        'You do not have permission to assign permissions to roles',
+      );
     }
 
-    const role = await this.roleRepo.findOne({ where: { id: roleId, isActive: true } });
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId, isActive: true },
+    });
     if (!role) throw new BadRequestException('Role not found');
 
-    const perm = await this.permissionRepo.findOne({ where: { id: permissionId, isActive: true } });
+    const perm = await this.permissionRepo.findOne({
+      where: { id: permissionId, isActive: true },
+    });
     if (!perm) throw new BadRequestException('Permission not found');
 
     const scopeType = options?.scopeType || 'GLOBAL';
-    const scopeId = options?.scopeId 
+    const scopeId = options?.scopeId;
 
     const existing = await this.rolePermissionRepo.findOne({
       where: { roleId, permissionId, scopeType, scopeId, isActive: true },
@@ -492,12 +609,21 @@ export class AuthorizationService implements IAuthorizationService {
     revokerId: string,
     scope?: AuthorizationScope,
   ): Promise<void> {
-    const canRemove = await this.checkPermission(revokerId, 'role:manage_permissions');
+    const canRemove = await this.checkPermission(
+      revokerId,
+      'role:manage_permissions',
+    );
     if (!canRemove) {
-      throw new ForbiddenException('You do not have permission to remove permissions from roles');
+      throw new ForbiddenException(
+        'You do not have permission to remove permissions from roles',
+      );
     }
 
-    const scopeType = scope?.institutionId ? 'INSTITUTION' : scope?.programId ? 'PROGRAM' : 'GLOBAL';
+    const scopeType = scope?.institutionId
+      ? 'INSTITUTION'
+      : scope?.programId
+        ? 'PROGRAM'
+        : 'GLOBAL';
     const scopeId = scope?.institutionId || scope?.programId || IsNull();
 
     const existing = await this.rolePermissionRepo.findOne({
@@ -513,7 +639,11 @@ export class AuthorizationService implements IAuthorizationService {
     roleId: string,
     scope?: AuthorizationScope,
   ): Promise<PermissionInterface[]> {
-    const scopeType = scope?.institutionId ? 'INSTITUTION' : scope?.programId ? 'PROGRAM' : 'GLOBAL';
+    const scopeType = scope?.institutionId
+      ? 'INSTITUTION'
+      : scope?.programId
+        ? 'PROGRAM'
+        : 'GLOBAL';
     const scopeId = scope?.institutionId || scope?.programId || IsNull();
 
     const rps = await this.rolePermissionRepo.find({
@@ -521,7 +651,7 @@ export class AuthorizationService implements IAuthorizationService {
       relations: ['permission'],
     });
 
-    return rps.map(rp => this.mapPermissionEntity(rp.permission));
+    return rps.map((rp) => this.mapPermissionEntity(rp.permission));
   }
 
   // --------------------------------------------------------------------
@@ -546,7 +676,9 @@ export class AuthorizationService implements IAuthorizationService {
   // Role & Permission Metadata
   // --------------------------------------------------------------------
 
-  async listPermissions(filters?: PermissionFilters): Promise<PermissionInterface[]> {
+  async listPermissions(
+    filters?: PermissionFilters,
+  ): Promise<PermissionInterface[]> {
     const where: any = {};
     if (filters?.category) where.permissionCategory = filters.category;
     if (filters?.riskLevel) where.riskLevel = filters.riskLevel;
@@ -557,13 +689,15 @@ export class AuthorizationService implements IAuthorizationService {
       // Or you can use query builder for OR conditions
     }
     const permissions = await this.permissionRepo.find({ where });
-    return permissions.map(p => this.mapPermissionEntity(p));
+    return permissions.map((p) => this.mapPermissionEntity(p));
   }
 
   async listRoles(filters?: RoleFilters): Promise<RoleInterface[]> {
     const where: any = {};
-    if (filters?.isSystemRole !== undefined) where.isSystemRole = filters.isSystemRole;
-    if (filters?.isDefaultRole !== undefined) where.isDefaultRole = filters.isDefaultRole;
+    if (filters?.isSystemRole !== undefined)
+      where.isSystemRole = filters.isSystemRole;
+    if (filters?.isDefaultRole !== undefined)
+      where.isDefaultRole = filters.isDefaultRole;
     if (filters?.isActive !== undefined) where.isActive = filters.isActive;
     if (filters?.allowedScopeType) {
       // allowedScopeTypes is an array, so we need to check if it contains the value
@@ -574,17 +708,24 @@ export class AuthorizationService implements IAuthorizationService {
       where.roleCode = ILike(`%${filters.search}%`);
     }
     const roles = await this.roleRepo.find({ where });
-    return roles.map(r => this.mapRoleEntity(r));
+    return roles.map((r) => this.mapRoleEntity(r));
   }
 
-  async createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface> {
+  async createRole(
+    data: CreateRoleRequest,
+    creatorId: string,
+  ): Promise<RoleInterface> {
     const canCreate = await this.checkPermission(creatorId, 'role:create');
     if (!canCreate) {
-      throw new ForbiddenException('You do not have permission to create roles');
+      throw new ForbiddenException(
+        'You do not have permission to create roles',
+      );
     }
 
     // Check for existing role code
-    const existing = await this.roleRepo.findOne({ where: { roleCode: data.code } });
+    const existing = await this.roleRepo.findOne({
+      where: { roleCode: data.code },
+    });
     if (existing) {
       throw new ConflictException(`Role with code ${data.code} already exists`);
     }
@@ -614,7 +755,9 @@ export class AuthorizationService implements IAuthorizationService {
   ): Promise<RoleInterface> {
     const canUpdate = await this.checkPermission(updaterId, 'role:update');
     if (!canUpdate) {
-      throw new ForbiddenException('You do not have permission to update roles');
+      throw new ForbiddenException(
+        'You do not have permission to update roles',
+      );
     }
 
     const role = await this.roleRepo.findOne({ where: { id: roleId } });
@@ -631,8 +774,10 @@ export class AuthorizationService implements IAuthorizationService {
       allowedScopeTypes: data.allowedScopeTypes ?? role.allowedScopeTypes,
       isDefaultRole: data.isDefaultRole ?? role.isDefaultRole,
       precedenceLevel: data.precedenceLevel ?? role.precedenceLevel,
-      requiresYemeniVerification: data.requiresYemeniVerification ?? role.requiresYemeniVerification,
-      verificationLevelRequired: data.verificationLevelRequired ?? role.verificationLevelRequired,
+      requiresYemeniVerification:
+        data.requiresYemeniVerification ?? role.requiresYemeniVerification,
+      verificationLevelRequired:
+        data.verificationLevelRequired ?? role.verificationLevelRequired,
       isActive: data.isActive ?? role.isActive,
     });
 
@@ -643,7 +788,9 @@ export class AuthorizationService implements IAuthorizationService {
   async deleteRole(roleId: string, deleterId: string): Promise<void> {
     const canDelete = await this.checkPermission(deleterId, 'role:delete');
     if (!canDelete) {
-      throw new ForbiddenException('You do not have permission to delete roles');
+      throw new ForbiddenException(
+        'You do not have permission to delete roles',
+      );
     }
 
     const role = await this.roleRepo.findOne({ where: { id: roleId } });
@@ -668,7 +815,9 @@ export class AuthorizationService implements IAuthorizationService {
   ): Promise<void> {
     const canManage = await this.checkPermission(updaterId, 'role:manage');
     if (!canManage) {
-      throw new ForbiddenException('You do not have permission to set role inheritance');
+      throw new ForbiddenException(
+        'You do not have permission to set role inheritance',
+      );
     }
 
     // This would require a `inheritsFromRoleId` field on SystemRole, which we don't have.
@@ -708,7 +857,10 @@ export class AuthorizationService implements IAuthorizationService {
     await this.removeRoleFromUser(userId, roleId, revokerId, { programId });
   }
 
-  async getUsersWithProgramRole(roleId: string, programId: string): Promise<string[]> {
+  async getUsersWithProgramRole(
+    roleId: string,
+    programId: string,
+  ): Promise<string[]> {
     return this.getUsersWithRole(roleId, { programId });
   }
 
@@ -727,12 +879,17 @@ export class AuthorizationService implements IAuthorizationService {
     return this.checkPermission(userId, permission, { programId });
   }
 
-  async getUserProgramPermissions(userId: string, programId: string): Promise<string[]> {
+  async getUserProgramPermissions(
+    userId: string,
+    programId: string,
+  ): Promise<string[]> {
     return this.getUserPermissions(userId, { programId });
   }
 
   async isProgramRole(roleId: string): Promise<boolean> {
-    const role = await this.roleRepo.findOne({ where: { id: roleId, isActive: true } });
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId, isActive: true },
+    });
     return role?.allowedScopeTypes?.includes('PROGRAM') ?? false;
   }
 
@@ -741,8 +898,8 @@ export class AuthorizationService implements IAuthorizationService {
       where: { isActive: true },
     });
     return roles
-      .filter(r => r.allowedScopeTypes?.includes('PROGRAM'))
-      .map(r => this.mapRoleEntity(r));
+      .filter((r) => r.allowedScopeTypes?.includes('PROGRAM'))
+      .map((r) => this.mapRoleEntity(r));
   }
 
   // --------------------------------------------------------------------
@@ -753,19 +910,33 @@ export class AuthorizationService implements IAuthorizationService {
     return this.checkPermission(userId, 'program:manage', { programId });
   }
 
-  async canReviewProgramReports(userId: string, programId: string): Promise<boolean> {
-    return this.checkPermission(userId, 'program:review_reports', { programId });
+  async canReviewProgramReports(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
+    return this.checkPermission(userId, 'program:review_reports', {
+      programId,
+    });
   }
 
-  async canTriageProgramReports(userId: string, programId: string): Promise<boolean> {
+  async canTriageProgramReports(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
     return this.checkPermission(userId, 'program:triage', { programId });
   }
 
-  async canViewProgramReports(userId: string, programId: string): Promise<boolean> {
+  async canViewProgramReports(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
     return this.checkPermission(userId, 'program:view_reports', { programId });
   }
 
-  async canManageProgramAccess(userId: string, programId: string): Promise<boolean> {
+  async canManageProgramAccess(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
     return this.checkPermission(userId, 'program:manage_access', { programId });
   }
 

@@ -1,8 +1,7 @@
-import { Entity, Column, OneToOne, JoinColumn , OneToMany} from 'typeorm';
+import { Entity, Column, OneToOne, JoinColumn, OneToMany } from 'typeorm';
 import { BaseEntityExtended } from './base.entity';
-@Entity({name: 'yemeni_universities' })
-export class YemeniUniversity  extends BaseEntityExtended{
-
+@Entity({ name: 'yemeni_universities' })
+export class YemeniUniversity extends BaseEntityExtended {
   @Column({ length: 200 })
   name: string;
 
@@ -41,5 +40,4 @@ export class YemeniUniversity  extends BaseEntityExtended{
 
   @Column({ default: true })
   isActive: boolean;
-
 }

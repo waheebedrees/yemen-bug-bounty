@@ -3755,8 +3755,7 @@ export class AnomalyRule {
   createdBy?: string;
 }
 
-
-export interface SecurityEvent {
+export class SecurityEvent {
   id: string;
   eventType: string;
   eventCategory: SecurityEventCategory;
@@ -3793,6 +3792,7 @@ export interface SecurityEvent {
   createdAt: string;
   updatedAt: string;
 }
+
 export class CreateAnomalyRuleRequest {
   @IsString()
   @MaxLength(200)
@@ -5091,6 +5091,18 @@ export interface AuditLogEntry {
   userAgent?: string;
 }
 
+export interface SecurityEvent {
+  id: string;
+  timestamp: string;
+  type: string;
+  severity: string;
+  description: string;
+  userId?: string;
+  ipAddress?: string;
+  sourceCountry?: string;
+  status: string;
+  resolvedAt?: string;
+}
 
 export interface SystemConfig {
   [key: string]: any;
@@ -6486,3 +6498,129 @@ export class AuthService implements IAuthService{
 
 }
 
+import {
+  User,
+  SystemRole,
+  Permission,
+  RolePermission,
+  UserRole,
+  UserPermission,
+  InstitutionMemberEntity,
+} from './entities'; // adjust path
+
+import {  Logger, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository, MoreThan, LessThan, IsNull, Not, ILike } from 'typeorm';
+import * as crypto from 'crypto';
+
+@Injectable()
+export class AuthorizationService implements IAuthorizationService {
+  private readonly logger = new Logger(AuthorizationService.name);
+
+  checkPermission(userId: string, permission: string, scope?: AuthorizationScope): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  hasAnyPermission(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  hasAllPermissions(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  getUserPermissions(userId: string, scope?: AuthorizationScope): Promise<string[]> {
+    throw new Error('Method not implemented.');
+  }
+  assignRoleToUser(userId: string, roleId: string, assignorId: string, options?: RoleAssignmentOptions): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  removeRoleFromUser(userId: string, roleId: string, revokerId: string, scope?: AuthorizationScope): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  getUserRoles(userId: string, scope?: AuthorizationScope): Promise<UserRoleAssignment[]> {
+    throw new Error('Method not implemented.');
+  }
+  hasRole(userId: string, roleCode: string, scope?: AuthorizationScope): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  getUsersWithRole(roleId: string, scope?: AuthorizationScope): Promise<string[]> {
+    throw new Error('Method not implemented.');
+  }
+  grantUserPermission(userId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  revokeUserPermission(userId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  assignPermissionToRole(roleId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  removePermissionFromRole(roleId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  getRolePermissions(roleId: string, scope?: AuthorizationScope): Promise<PermissionInterface[]> {
+    throw new Error('Method not implemented.');
+  }
+  checkResourcePermission(userId: string, resourceOwnerId: string, permissionAny: string, permissionOwn: string, scope?: AuthorizationScope): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  listPermissions(filters?: PermissionFilters): Promise<PermissionInterface[]> {
+    throw new Error('Method not implemented.');
+  }
+  listRoles(filters?: RoleFilters): Promise<RoleInterface[]> {
+    throw new Error('Method not implemented.');
+  }
+  createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface> {
+    throw new Error('Method not implemented.');
+  }
+  updateRole(roleId: string, data: UpdateRoleRequest, updaterId: string): Promise<RoleInterface> {
+    throw new Error('Method not implemented.');
+  }
+  deleteRole(roleId: string, deleterId: string): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  setRoleInheritance(roleId: string, inheritsFromRoleId: string | null, updaterId: string): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  getRoleInheritance(roleId: string): Promise<RoleInheritance> {
+    throw new Error('Method not implemented.');
+  }
+  assignProgramRole(userId: string, roleId: string, programId: string, assignorId: string, options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  removeProgramRole(userId: string, roleId: string, programId: string, revokerId: string): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+  getUsersWithProgramRole(roleId: string, programId: string): Promise<string[]> {
+    throw new Error('Method not implemented.');
+  }
+  getUserProgramRoles(userId: string, programId: string): Promise<UserRoleAssignment[]> {
+    throw new Error('Method not implemented.');
+  }
+  checkProgramPermission(userId: string, permission: string, programId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  getUserProgramPermissions(userId: string, programId: string): Promise<string[]> {
+    throw new Error('Method not implemented.');
+  }
+  isProgramRole(roleId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  getProgramRoles(): Promise<RoleInterface[]> {
+    throw new Error('Method not implemented.');
+  }
+  canManageProgram(userId: string, programId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  canReviewProgramReports(userId: string, programId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  canTriageProgramReports(userId: string, programId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  canViewProgramReports(userId: string, programId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  canManageProgramAccess(userId: string, programId: string): Promise<boolean> {
+    throw new Error('Method not implemented.');
+  }
+  
+}

@@ -79,7 +79,6 @@
 //   rolePermissions: RolePermission[];
 // }
 
-
 import {
   Entity,
   Column,
@@ -88,7 +87,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn
+  JoinColumn,
 } from 'typeorm';
 import { RolePermission } from './RolePermission.entity';
 import { UserRole } from './UserRole.entity';
@@ -119,7 +118,7 @@ export class SystemRole extends BaseEntityExtended {
   @Column({ name: 'is_default_role', default: false })
   isDefaultRole: boolean;
 
-  @Column({ name:'precedence_level', type: 'int', default: 100 })
+  @Column({ name: 'precedence_level', type: 'int', default: 100 })
   precedenceLevel: number;
 
   @Column({ name: 'requires_yemeni_verification', default: false })
@@ -138,18 +137,15 @@ export class SystemRole extends BaseEntityExtended {
   @Column({ name: 'deprecated_at', type: 'timestamptz', nullable: true })
   deprecatedAt: Date;
 
-  @Column({type:'uuid', nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   parentRoleId: string | null;
 
   @ManyToOne(() => SystemRole, { nullable: true })
   @JoinColumn({ name: 'parentRoleId' })
   parentRole: SystemRole;
 
-
-
-  @Column({ type:'uuid', nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   inheritsFromRoleId: string | null;
-
 
   @Column({
     type: 'varchar',
@@ -158,7 +154,6 @@ export class SystemRole extends BaseEntityExtended {
     enum: ['GLOBAL', 'INSTITUTION', 'PROGRAM'],
   })
   allowedScopeTypes: string[];
-
 
   // Relationships
   @OneToMany(() => RolePermission, (rp) => rp.role)

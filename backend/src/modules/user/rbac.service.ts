@@ -95,7 +95,9 @@ export class RBACService {
         const permissions = await this.permissionRepo.find({
           where: { id: In(permissionIds) },
         });
-        const permissionMap = new Map(permissions.map((p) => [p.id, p.permissionCode]));
+        const permissionMap = new Map(
+          permissions.map((p) => [p.id, p.permissionCode]),
+        );
 
         rolePermissions.forEach((rp) => {
           const code = permissionMap.get(rp.permissionId);
@@ -387,7 +389,7 @@ export class RBACService {
         permissionId: permission.id,
         scopeType: scope.type,
         scopeId: scope.type === 'GLOBAL' ? null : scope.id,
-        grantedByUserId:grantedBy,
+        grantedByUserId: grantedBy,
         grantReason,
         expiresAt,
         isDeny: false,
@@ -434,7 +436,7 @@ export class RBACService {
         permissionId: permission.id,
         scopeType: scope.type,
         scopeId: scope.type === 'GLOBAL' ? null : scope.id,
-        grantedByUserId:grantedBy,
+        grantedByUserId: grantedBy,
         grantReason,
         expiresAt,
         isDeny: true,

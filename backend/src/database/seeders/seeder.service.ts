@@ -3,7 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
-import { SystemRole, RolePermission, User, Permission,YemeniBank, YemeniUniversity , YemeniHoliday } from "src/database/entities";
+import {
+  SystemRole,
+  RolePermission,
+  User,
+  Permission,
+  YemeniBank,
+  YemeniUniversity,
+  YemeniHoliday,
+} from 'src/database/entities';
 import { AccountStatus, SecurityLevel } from '../../common/enums/enums';
 
 import {
@@ -89,12 +97,16 @@ export class SeederService implements OnApplicationBootstrap {
     for (const [roleCode, permCodes] of Object.entries(ROLE_PERMISSIONS_MAP)) {
       const role = roles.find((r) => r.roleCode === roleCode);
       if (!role) {
-        this.logger.warn(`Role ${roleCode} not found, skipping permission assignment`);
+        this.logger.warn(
+          `Role ${roleCode} not found, skipping permission assignment`,
+        );
         continue;
       }
 
       for (const permCode of permCodes) {
-        const permission = permissions.find((p) => p.permissionCode === permCode);
+        const permission = permissions.find(
+          (p) => p.permissionCode === permCode,
+        );
         if (!permission) {
           this.logger.warn(`Permission ${permCode} not found, skipping`);
           continue;
@@ -115,7 +127,9 @@ export class SeederService implements OnApplicationBootstrap {
             isActive: true,
           });
           await this.rolePermissionRepo.save(rp);
-          this.logger.log(`Assigned permission ${permCode} to role ${roleCode}`);
+          this.logger.log(
+            `Assigned permission ${permCode} to role ${roleCode}`,
+          );
         }
       }
     }
@@ -178,7 +192,7 @@ export class SeederService implements OnApplicationBootstrap {
         passwordExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
         phoneNumber: 'encrypted_phone',
         phoneVerified: true,
-       accountStatus: AccountStatus.ACTIVE,
+        accountStatus: AccountStatus.ACTIVE,
         securityLevel: SecurityLevel.CRITICAL,
         acceptedYemeniTerms: true,
         yemeniTermsVersion: 1,

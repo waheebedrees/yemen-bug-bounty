@@ -1,9 +1,15 @@
-import { Entity, Column, PrimaryColumn, OneToOne, JoinColumn , OneToMany} from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryColumn,
+  OneToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { BaseEntityExtended } from './base.entity';
 
-
-@Entity({name: 'yemeni_banks' })
-export class YemeniBank  extends BaseEntityExtended {
+@Entity({ name: 'yemeni_banks' })
+export class YemeniBank extends BaseEntityExtended {
   @PrimaryColumn({ length: 10 })
   bankCode: string;
 
@@ -48,5 +54,4 @@ export class YemeniBank  extends BaseEntityExtended {
 
   @Column({ default: true })
   isActive: boolean;
-
 }

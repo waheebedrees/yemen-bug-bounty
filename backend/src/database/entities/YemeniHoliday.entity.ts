@@ -1,4 +1,4 @@
-import { Entity, Column,  Unique} from 'typeorm';
+import { Entity, Column, Unique } from 'typeorm';
 import { BaseEntityExtended } from './base.entity';
 @Entity({ name: 'yemeni_holidays' })
 @Unique(['holidayDate', 'holidayName'])

@@ -32,7 +32,7 @@ import { User } from './user.entity';
 @Index('idx_institution_members_institution', ['institutionId'])
 @Index('idx_institution_members_status', ['membershipStatus'])
 @Index('idx_institution_members_type', ['membershipType'])
-export class InstitutionMember extends BaseEntityExtended {
+export class InstitutionMemberEntity extends BaseEntityExtended {
   @Column()
   institutionId: string;
 

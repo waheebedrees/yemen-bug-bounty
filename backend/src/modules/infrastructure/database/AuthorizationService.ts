@@ -6,16 +6,33 @@ import {
   UserRole,
   UserPermission,
   Institution,
-  // InstitutionMemberEntity,
+  InstitutionMemberEntity,
   BountyProgram,
 } from 'src/database/entities'; // adjust path
 // ============================================================================
 // IMPLEMENTATION: AUTHORIZATION SERVICE
 // ============================================================================
 
-import { Injectable, ForbiddenException, BadRequestException, ConflictException, Inject, forwardRef, NotFoundException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+  Inject,
+  forwardRef,
+  NotFoundException,
+  Logger,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, DataSource, EntityManager, ILike, MoreThan, IsNull } from 'typeorm';
+import {
+  In,
+  Repository,
+  DataSource,
+  EntityManager,
+  ILike,
+  MoreThan,
+  IsNull,
+} from 'typeorm';
 import {
   IAuthorizationService,
   AuthorizationScope,
@@ -31,11 +48,8 @@ import {
   RoleFilters,
 } from './interfaces'; // adjust path
 
-
-
 @Injectable()
 export class AuthorizationService implements IAuthorizationService {
-
   private readonly logger = new Logger(AuthorizationService.name);
 
   constructor(
@@ -68,7 +82,10 @@ export class AuthorizationService implements IAuthorizationService {
    * Normalize scope to database query conditions.
    * Returns { scopeType, scopeId }.
    */
-  private normalizeScope(scope?: AuthorizationScope): { scopeType: string; scopeId: string | null } {
+  private normalizeScope(scope?: AuthorizationScope): {
+    scopeType: string;
+    scopeId: string | null;
+  } {
     if (!scope) return { scopeType: 'GLOBAL', scopeId: null };
     if (scope.programId) {
       return { scopeType: 'PROGRAM', scopeId: scope.programId };
@@ -79,110 +96,113 @@ export class AuthorizationService implements IAuthorizationService {
     return { scopeType: 'GLOBAL', scopeId: null };
   }
 
+  /**
+   * Recursively collect all permission codes for a role, including inherited.
+   */
 
+  private async getRolePermissionsRecursive(
+    roleId: string,
+    visited = new Set<string>(),
+  ): Promise<string[]> {
+    if (visited.has(roleId)) return [];
+    visited.add(roleId);
 
-/**
- * Recursively collect all permission codes for a role, including inherited.
- */
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId },
+      relations: ['parentRole'], // we need parentRole to navigate the chain
+    });
+    if (!role) return [];
 
-  private async getRolePermissionsRecursive(roleId: string, visited = new Set<string>()): Promise<string[]> {
-  if (visited.has(roleId)) return [];
-  visited.add(roleId);
+    const rolePerms = await this.rolePermissionRepo.find({
+      where: { roleId, isActive: true },
+      relations: ['permission'],
+    });
+    const directPermissions = rolePerms.map(
+      (rp) => rp.permission.permissionCode,
+    );
 
-  const role = await this.roleRepo.findOne({
-    where: { id: roleId },
-    relations: ['parentRole'], // we need parentRole to navigate the chain
-  });
-  if (!role) return [];
-
-  const rolePerms = await this.rolePermissionRepo.find({
-    where: { roleId, isActive: true },
-    relations: ['permission'],
-  });
-  const directPermissions = rolePerms.map(rp => rp.permission.permissionCode);
-
-  let inheritedPermissions: string[] = [];
-  if (role.parentRoleId) {
-    inheritedPermissions = await this.getRolePermissionsRecursive(role.parentRoleId, visited);
-  }
-
-  return [...new Set([...directPermissions, ...inheritedPermissions])];
-}
-/**
- * Get all permissions for a user within a scope.
- * Returns { granted: Set<string>, denied: Set<string> }.
- */
-private async getUserPermissionsAggregated(
-  userId: string,
-  scope?: AuthorizationScope,
-): Promise<{ granted: Set<string>; denied: Set<string> }> {
-  const { scopeType, scopeId } = this.normalizeScope(scope);
-  const granted = new Set<string>();
-  const denied = new Set<string>();
-
-  // 1. Role‑based permissions (active roles, not expired)
-  const userRoles = await this.userRoleRepo.find({
-    where: [
-      {
-        userId,
-        scopeType,
-        scopeId: scopeId ?? undefined,
-        isActive: true,
-        expiresAt: IsNull(), // never expires
-      },
-      {
-        userId,
-        scopeType,
-        scopeId: scopeId ?? undefined,
-        isActive: true,
-        expiresAt: MoreThan(new Date()), // not expired yet
-      },
-    ],
-    relations: ['role'], // we don't need role.permissions here because we fetch via RolePermission
-  });
-
-  for (const ur of userRoles) {
-    const rolePerms = await this.getRolePermissionsRecursive(ur.roleId);
-    rolePerms.forEach(p => granted.add(p));
-  }
-
-  // 2. Direct user permissions (explicit grants/denials, active and not expired)
-  const userPerms = await this.userPermissionRepo.find({
-    where: [
-      {
-        userId,
-        scopeType,
-        scopeId: scopeId ?? undefined,
-        isActive: true,
-        expiresAt: IsNull(),
-      },
-      {
-        userId,
-        scopeType,
-        scopeId: scopeId ?? undefined,
-        isActive: true,
-        expiresAt: MoreThan(new Date()),
-      },
-    ],
-    relations: ['permission'],
-  });
-
-  for (const up of userPerms) {
-    if (up.isDeny) {
-      denied.add(up.permission.permissionCode);
-    } else {
-      granted.add(up.permission.permissionCode);
+    let inheritedPermissions: string[] = [];
+    if (role.parentRoleId) {
+      inheritedPermissions = await this.getRolePermissionsRecursive(
+        role.parentRoleId,
+        visited,
+      );
     }
+
+    return [...new Set([...directPermissions, ...inheritedPermissions])];
   }
+  /**
+   * Get all permissions for a user within a scope.
+   * Returns { granted: Set<string>, denied: Set<string> }.
+   */
+  private async getUserPermissionsAggregated(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<{ granted: Set<string>; denied: Set<string> }> {
+    const { scopeType, scopeId } = this.normalizeScope(scope);
+    const granted = new Set<string>();
+    const denied = new Set<string>();
 
-  // Denials override grants
-  denied.forEach(p => granted.delete(p));
+    // 1. Role‑based permissions (active roles, not expired)
+    const userRoles = await this.userRoleRepo.find({
+      where: [
+        {
+          userId,
+          scopeType,
+          scopeId: scopeId ?? undefined,
+          isActive: true,
+          expiresAt: IsNull(), // never expires
+        },
+        {
+          userId,
+          scopeType,
+          scopeId: scopeId ?? undefined,
+          isActive: true,
+          expiresAt: MoreThan(new Date()), // not expired yet
+        },
+      ],
+      relations: ['role'], // we don't need role.permissions here because we fetch via RolePermission
+    });
 
-  return { granted, denied };
-}
+    for (const ur of userRoles) {
+      const rolePerms = await this.getRolePermissionsRecursive(ur.roleId);
+      rolePerms.forEach((p) => granted.add(p));
+    }
 
+    // 2. Direct user permissions (explicit grants/denials, active and not expired)
+    const userPerms = await this.userPermissionRepo.find({
+      where: [
+        {
+          userId,
+          scopeType,
+          scopeId: scopeId ?? undefined,
+          isActive: true,
+          expiresAt: IsNull(),
+        },
+        {
+          userId,
+          scopeType,
+          scopeId: scopeId ?? undefined,
+          isActive: true,
+          expiresAt: MoreThan(new Date()),
+        },
+      ],
+      relations: ['permission'],
+    });
 
+    for (const up of userPerms) {
+      if (up.isDeny) {
+        denied.add(up.permission.permissionCode);
+      } else {
+        granted.add(up.permission.permissionCode);
+      }
+    }
 
+    // Denials override grants
+    denied.forEach((p) => granted.delete(p));
+
+    return { granted, denied };
+  }
 
   // --------------------------------------------------------------------
   // Permission Checks
@@ -203,7 +223,7 @@ private async getUserPermissionsAggregated(
     scope?: AuthorizationScope,
   ): Promise<boolean> {
     const { granted } = await this.getUserPermissionsAggregated(userId, scope);
-    return permissions.some(p => granted.has(p));
+    return permissions.some((p) => granted.has(p));
   }
 
   async hasAllPermissions(
@@ -212,7 +232,7 @@ private async getUserPermissionsAggregated(
     scope?: AuthorizationScope,
   ): Promise<boolean> {
     const { granted } = await this.getUserPermissionsAggregated(userId, scope);
-    return permissions.every(p => granted.has(p));
+    return permissions.every((p) => granted.has(p));
   }
 
   async getUserPermissions(
@@ -234,13 +254,18 @@ private async getUserPermissionsAggregated(
     options?: RoleAssignmentOptions,
   ): Promise<void> {
     // Check if role exists and is active
-    const role = await this.roleRepo.findOne({ where: { id: roleId, isActive: true } });
-    if (!role) throw new NotFoundException(`Role ${roleId} not found or inactive`);
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId, isActive: true },
+    });
+    if (!role)
+      throw new NotFoundException(`Role ${roleId} not found or inactive`);
 
     // Validate scope type matches role's allowedScopeTypes
     const scopeType = options?.scopeType || 'GLOBAL';
     if (!role.allowedScopeTypes.includes(scopeType)) {
-      throw new BadRequestException(`Role ${role.roleCode} cannot be assigned in scope ${scopeType}`);
+      throw new BadRequestException(
+        `Role ${role.roleCode} cannot be assigned in scope ${scopeType}`,
+      );
     }
 
     // Check if assignment already exists (non-expired)
@@ -254,7 +279,9 @@ private async getUserPermissionsAggregated(
       },
     });
     if (existing) {
-      throw new ConflictException('User already has this role in the given scope');
+      throw new ConflictException(
+        'User already has this role in the given scope',
+      );
     }
 
     const userRole = this.userRoleRepo.create({
@@ -263,13 +290,14 @@ private async getUserPermissionsAggregated(
       assignedByUserId: assignorId,
       assignedAt: new Date(),
       scopeType,
-      scopeId: options?.scopeId ,
+      scopeId: options?.scopeId,
       // expiresAt: options?.expiresAt || null,
     });
     await this.userRoleRepo.save(userRole);
-    this.logger.log(`Assigned role ${roleId} to user ${userId} in scope ${scopeType}:${options?.scopeId || 'global'} by ${assignorId}`);
+    this.logger.log(
+      `Assigned role ${roleId} to user ${userId} in scope ${scopeType}:${options?.scopeId || 'global'} by ${assignorId}`,
+    );
   }
-
 
   async removeRoleFromUser(
     userId: string,
@@ -277,8 +305,15 @@ private async getUserPermissionsAggregated(
     revokerId: string,
     scope?: AuthorizationScope,
   ): Promise<void> {
-    const canRevoke = await this.checkPermission(revokerId, 'role:revoke', scope);
-    if (!canRevoke) throw new ForbiddenException('You do not have permission to revoke roles');
+    const canRevoke = await this.checkPermission(
+      revokerId,
+      'role:revoke',
+      scope,
+    );
+    if (!canRevoke)
+      throw new ForbiddenException(
+        'You do not have permission to revoke roles',
+      );
 
     const { scopeType, scopeId } = this.normalizeScope(scope);
 
@@ -316,7 +351,7 @@ private async getUserPermissionsAggregated(
       relations: ['role'],
     });
 
-    return userRoles.map(ur => ({
+    return userRoles.map((ur) => ({
       roleId: ur.roleId,
       roleCode: ur.role.roleCode,
       roleName: ur.role.roleName,
@@ -334,7 +369,7 @@ private async getUserPermissionsAggregated(
     scope?: AuthorizationScope,
   ): Promise<boolean> {
     const roles = await this.getUserRoles(userId, scope);
-    return roles.some(r => r.roleCode === roleCode);
+    return roles.some((r) => r.roleCode === roleCode);
   }
 
   async getUsersWithRole(
@@ -351,7 +386,7 @@ private async getUserPermissionsAggregated(
         isActive: true,
       },
     });
-    return userRoles.map(ur => ur.userId);
+    return userRoles.map((ur) => ur.userId);
   }
 
   // --------------------------------------------------------------------
@@ -364,10 +399,15 @@ private async getUserPermissionsAggregated(
     grantorId: string,
     options?: PermissionGrantOptions,
   ): Promise<void> {
-    const permission = await this.permissionRepo.findOne({ where: { id: permissionId, isActive: true } });
-    if (!permission) throw new NotFoundException(`Permission ${permissionId} not found or inactive`);
+    const permission = await this.permissionRepo.findOne({
+      where: { id: permissionId, isActive: true },
+    });
+    if (!permission)
+      throw new NotFoundException(
+        `Permission ${permissionId} not found or inactive`,
+      );
 
-      const { scopeType, scopeId } = options
+    const { scopeType, scopeId } = options
       ? { scopeType: options.scopeType, scopeId: options.scopeId }
       : { scopeType: 'GLOBAL', scopeId: null };
 
@@ -381,7 +421,9 @@ private async getUserPermissionsAggregated(
       },
     });
     if (existing) {
-      throw new ConflictException('User already has this permission in the given scope');
+      throw new ConflictException(
+        'User already has this permission in the given scope',
+      );
     }
 
     const userPerm = this.userPermissionRepo.create({
@@ -399,14 +441,17 @@ private async getUserPermissionsAggregated(
     await this.userPermissionRepo.save(userPerm);
   }
 
-
   async revokeUserPermission(
     userId: string,
     permissionId: string,
     revokerId: string,
     scope?: AuthorizationScope,
   ): Promise<void> {
-    const canRevoke = await this.checkPermission(revokerId, 'permission:revoke', scope);
+    const canRevoke = await this.checkPermission(
+      revokerId,
+      'permission:revoke',
+      scope,
+    );
     if (!canRevoke) throw new ForbiddenException('Cannot revoke permissions');
 
     const { scopeType, scopeId } = this.normalizeScope(scope);
@@ -439,12 +484,17 @@ private async getUserPermissionsAggregated(
     options?: PermissionGrantOptions,
   ): Promise<void> {
     const canManage = await this.checkPermission(grantorId, 'role:manage');
-    if (!canManage) throw new ForbiddenException('Cannot manage role permissions');
+    if (!canManage)
+      throw new ForbiddenException('Cannot manage role permissions');
 
-    const role = await this.roleRepo.findOne({ where: { id: roleId, isActive: true } });
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId, isActive: true },
+    });
     if (!role) throw new BadRequestException('Role not found');
 
-    const perm = await this.permissionRepo.findOne({ where: { id: permissionId, isActive: true } });
+    const perm = await this.permissionRepo.findOne({
+      where: { id: permissionId, isActive: true },
+    });
     if (!perm) throw new BadRequestException('Permission not found');
 
     const { scopeType, scopeId } = options
@@ -452,9 +502,16 @@ private async getUserPermissionsAggregated(
       : { scopeType: 'GLOBAL', scopeId: null };
 
     const existing = await this.rolePermissionRepo.findOne({
-      where: { roleId, permissionId, scopeType, scopeId: scopeId || IsNull(), isActive: true },
+      where: {
+        roleId,
+        permissionId,
+        scopeType,
+        scopeId: scopeId || IsNull(),
+        isActive: true,
+      },
     });
-    if (existing) throw new ConflictException('Permission already assigned to role');
+    if (existing)
+      throw new ConflictException('Permission already assigned to role');
 
     const rp = this.rolePermissionRepo.create({
       roleId,
@@ -477,12 +534,19 @@ private async getUserPermissionsAggregated(
     scope?: AuthorizationScope,
   ): Promise<void> {
     const canManage = await this.checkPermission(revokerId, 'role:manage');
-    if (!canManage) throw new ForbiddenException('Cannot manage role permissions');
+    if (!canManage)
+      throw new ForbiddenException('Cannot manage role permissions');
 
     const { scopeType, scopeId } = this.normalizeScope(scope);
 
     const rp = await this.rolePermissionRepo.findOne({
-      where: { roleId, permissionId, scopeType, scopeId: scopeId || IsNull(), isActive: true },
+      where: {
+        roleId,
+        permissionId,
+        scopeType,
+        scopeId: scopeId || IsNull(),
+        isActive: true,
+      },
     });
     if (!rp) return;
 
@@ -499,11 +563,16 @@ private async getUserPermissionsAggregated(
     const { scopeType, scopeId } = this.normalizeScope(scope);
 
     const rolePerms = await this.rolePermissionRepo.find({
-      where: { roleId, scopeType, scopeId: scopeId || IsNull(), isActive: true },
+      where: {
+        roleId,
+        scopeType,
+        scopeId: scopeId || IsNull(),
+        isActive: true,
+      },
       relations: ['permission'],
     });
 
-    return rolePerms.map(rp => this.mapPermissionToInterface(rp.permission));
+    return rolePerms.map((rp) => this.mapPermissionToInterface(rp.permission));
   }
 
   // --------------------------------------------------------------------
@@ -528,27 +597,46 @@ private async getUserPermissionsAggregated(
   // Role & Permission Metadata
   // --------------------------------------------------------------------
 
-  async listPermissions(filters?: PermissionFilters): Promise<PermissionInterface[]> {
+  async listPermissions(
+    filters?: PermissionFilters,
+  ): Promise<PermissionInterface[]> {
     const qb = this.permissionRepo.createQueryBuilder('p');
-    if (filters?.category) qb.andWhere('p.permissionCategory = :category', { category: filters.category });
-    if (filters?.riskLevel) qb.andWhere('p.riskLevel = :riskLevel', { riskLevel: filters.riskLevel });
-    if (filters?.isActive !== undefined) qb.andWhere('p.isActive = :isActive', { isActive: filters.isActive });
-    if (filters?.search) {
-      qb.andWhere('(p.permissionCode ILIKE :search OR p.permissionName ILIKE :search)', {
-        search: `%${filters.search}%`,
+    if (filters?.category)
+      qb.andWhere('p.permissionCategory = :category', {
+        category: filters.category,
       });
+    if (filters?.riskLevel)
+      qb.andWhere('p.riskLevel = :riskLevel', { riskLevel: filters.riskLevel });
+    if (filters?.isActive !== undefined)
+      qb.andWhere('p.isActive = :isActive', { isActive: filters.isActive });
+    if (filters?.search) {
+      qb.andWhere(
+        '(p.permissionCode ILIKE :search OR p.permissionName ILIKE :search)',
+        {
+          search: `%${filters.search}%`,
+        },
+      );
     }
     const perms = await qb.getMany();
-    return perms.map(p => this.mapPermissionToInterface(p));
+    return perms.map((p) => this.mapPermissionToInterface(p));
   }
 
   async listRoles(filters?: RoleFilters): Promise<RoleInterface[]> {
     const qb = this.roleRepo.createQueryBuilder('r');
-    if (filters?.isSystemRole !== undefined) qb.andWhere('r.isSystemRole = :isSystemRole', { isSystemRole: filters.isSystemRole });
-    if (filters?.isDefaultRole !== undefined) qb.andWhere('r.isDefaultRole = :isDefaultRole', { isDefaultRole: filters.isDefaultRole });
-    if (filters?.isActive !== undefined) qb.andWhere('r.isActive = :isActive', { isActive: filters.isActive });
+    if (filters?.isSystemRole !== undefined)
+      qb.andWhere('r.isSystemRole = :isSystemRole', {
+        isSystemRole: filters.isSystemRole,
+      });
+    if (filters?.isDefaultRole !== undefined)
+      qb.andWhere('r.isDefaultRole = :isDefaultRole', {
+        isDefaultRole: filters.isDefaultRole,
+      });
+    if (filters?.isActive !== undefined)
+      qb.andWhere('r.isActive = :isActive', { isActive: filters.isActive });
     if (filters?.allowedScopeType) {
-      qb.andWhere(':allowedScopeType = ANY(r.allowedScopeTypes)', { allowedScopeType: filters.allowedScopeType });
+      qb.andWhere(':allowedScopeType = ANY(r.allowedScopeTypes)', {
+        allowedScopeType: filters.allowedScopeType,
+      });
     }
     if (filters?.search) {
       qb.andWhere('(r.roleCode ILIKE :search OR r.roleName ILIKE :search)', {
@@ -556,15 +644,20 @@ private async getUserPermissionsAggregated(
       });
     }
     const roles = await qb.getMany();
-    return roles.map(r => this.mapRoleToInterface(r));
+    return roles.map((r) => this.mapRoleToInterface(r));
   }
 
-  async createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface> {
+  async createRole(
+    data: CreateRoleRequest,
+    creatorId: string,
+  ): Promise<RoleInterface> {
     const canCreate = await this.checkPermission(creatorId, 'role:create');
     if (!canCreate) throw new ForbiddenException('Cannot create roles');
 
     // Check code uniqueness
-    const existing = await this.roleRepo.findOne({ where: { roleCode: data.code } });
+    const existing = await this.roleRepo.findOne({
+      where: { roleCode: data.code },
+    });
     if (existing) throw new ConflictException('Role code already exists');
 
     const role = this.roleRepo.create({
@@ -598,7 +691,10 @@ private async getUserPermissionsAggregated(
     const role = await this.roleRepo.findOne({ where: { id: roleId } });
     if (!role) throw new BadRequestException('Role not found');
 
-    if (role.isSystemRole && Object.keys(data).some(k => !['isActive'].includes(k))) {
+    if (
+      role.isSystemRole &&
+      Object.keys(data).some((k) => !['isActive'].includes(k))
+    ) {
       // Allow only isActive changes for system roles, or block entirely
       throw new ForbiddenException('System roles cannot be modified');
     }
@@ -611,8 +707,10 @@ private async getUserPermissionsAggregated(
       allowedScopeTypes: data.allowedScopeTypes ?? role.allowedScopeTypes,
       isDefaultRole: data.isDefaultRole ?? role.isDefaultRole,
       precedenceLevel: data.precedenceLevel ?? role.precedenceLevel,
-      requiresYemeniVerification: data.requiresYemeniVerification ?? role.requiresYemeniVerification,
-      verificationLevelRequired: data.verificationLevelRequired ?? role.verificationLevelRequired,
+      requiresYemeniVerification:
+        data.requiresYemeniVerification ?? role.requiresYemeniVerification,
+      verificationLevelRequired:
+        data.verificationLevelRequired ?? role.verificationLevelRequired,
       isActive: data.isActive ?? role.isActive,
     });
 
@@ -640,8 +738,14 @@ private async getUserPermissionsAggregated(
 
     // Also deactivate related assignments? Or keep for history.
     // Optionally cascade deactivate user roles and role permissions
-    await this.userRoleRepo.update({ roleId, isActive: true }, { isActive: false });
-    await this.rolePermissionRepo.update({ roleId, isActive: true }, { isActive: false });
+    await this.userRoleRepo.update(
+      { roleId, isActive: true },
+      { isActive: false },
+    );
+    await this.rolePermissionRepo.update(
+      { roleId, isActive: true },
+      { isActive: false },
+    );
 
     // Audit
   }
@@ -650,14 +754,14 @@ private async getUserPermissionsAggregated(
   // Role Inheritance
   // --------------------------------------------------------------------
 
-
   async setRoleInheritance(
     roleId: string,
     inheritsFromRoleId: string | null,
     updaterId: string,
   ): Promise<void> {
     const canManage = await this.checkPermission(updaterId, 'role:manage');
-    if (!canManage) throw new ForbiddenException('Cannot manage role inheritance');
+    if (!canManage)
+      throw new ForbiddenException('Cannot manage role inheritance');
 
     const role = await this.roleRepo.findOne({ where: { id: roleId } });
     if (!role) throw new BadRequestException('Role not found');
@@ -666,7 +770,9 @@ private async getUserPermissionsAggregated(
       role.parentRoleId = null;
     } else {
       // Check target role exists
-      const parent = await this.roleRepo.findOne({ where: { id: inheritsFromRoleId, isActive: true } });
+      const parent = await this.roleRepo.findOne({
+        where: { id: inheritsFromRoleId, isActive: true },
+      });
       if (!parent) throw new BadRequestException('Parent role not found');
 
       // Detect circular dependency
@@ -680,27 +786,29 @@ private async getUserPermissionsAggregated(
     // Audit
   }
 
-  private async wouldCreateCycle(roleId: string, parentId: string): Promise<boolean> {
+  private async wouldCreateCycle(
+    roleId: string,
+    parentId: string,
+  ): Promise<boolean> {
     if (roleId === parentId) return true;
     let current = parentId;
     const visited = new Set<string>();
     while (current) {
       if (visited.has(current)) return true; // cycle
       visited.add(current);
-      const role = await this.roleRepo.findOne({ where: { id: current }, select: ['parentRoleId'] });
-      if(role?.parentRoleId)
-      {
+      const role = await this.roleRepo.findOne({
+        where: { id: current },
+        select: ['parentRoleId'],
+      });
+      if (role?.parentRoleId) {
         current = role?.parentRoleId;
-      if (current === roleId) return true;
+        if (current === roleId) return true;
       }
-     
     }
     return false;
   }
 
-
-
-    async getRoleInheritance(roleId: string): Promise<RoleInheritance> {
+  async getRoleInheritance(roleId: string): Promise<RoleInheritance> {
     const role = await this.roleRepo.findOne({ where: { id: roleId } });
     if (!role) throw new NotFoundException(`Role ${roleId} not found`);
 
@@ -710,7 +818,6 @@ private async getUserPermissionsAggregated(
       inheritedPermissions,
     };
   }
-
 
   // --------------------------------------------------------------------
   // Program‑Specific Convenience Methods
@@ -746,7 +853,9 @@ private async getUserPermissionsAggregated(
       },
     });
     if (!member) {
-      throw new BadRequestException('User is not a member of the owning institution');
+      throw new BadRequestException(
+        'User is not a member of the owning institution',
+      );
     }
 
     await this.assignRoleToUser(userId, roleId, assignorId, {
@@ -765,11 +874,17 @@ private async getUserPermissionsAggregated(
     await this.removeRoleFromUser(userId, roleId, revokerId, { programId });
   }
 
-  async getUsersWithProgramRole(roleId: string, programId: string): Promise<string[]> {
+  async getUsersWithProgramRole(
+    roleId: string,
+    programId: string,
+  ): Promise<string[]> {
     return this.getUsersWithRole(roleId, { programId });
   }
 
-  async getUserProgramRoles(userId: string, programId: string): Promise<UserRoleAssignment[]> {
+  async getUserProgramRoles(
+    userId: string,
+    programId: string,
+  ): Promise<UserRoleAssignment[]> {
     return this.getUserRoles(userId, { programId });
   }
 
@@ -781,12 +896,17 @@ private async getUserPermissionsAggregated(
     return this.checkPermission(userId, permission, { programId });
   }
 
-  async getUserProgramPermissions(userId: string, programId: string): Promise<string[]> {
+  async getUserProgramPermissions(
+    userId: string,
+    programId: string,
+  ): Promise<string[]> {
     return this.getUserPermissions(userId, { programId });
   }
 
   async isProgramRole(roleId: string): Promise<boolean> {
-    const role = await this.roleRepo.findOne({ where: { id: roleId, isActive: true } });
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId, isActive: true },
+    });
     return role?.allowedScopeTypes.includes('PROGRAM') ?? false;
   }
 
@@ -795,8 +915,8 @@ private async getUserPermissionsAggregated(
       where: { isActive: true },
     });
     return roles
-      .filter(r => r.allowedScopeTypes.includes('PROGRAM'))
-      .map(r => this.mapRoleToInterface(r));
+      .filter((r) => r.allowedScopeTypes.includes('PROGRAM'))
+      .map((r) => this.mapRoleToInterface(r));
   }
 
   // --------------------------------------------------------------------
@@ -807,20 +927,44 @@ private async getUserPermissionsAggregated(
     return this.checkProgramPermission(userId, 'program:manage', programId);
   }
 
-  async canReviewProgramReports(userId: string, programId: string): Promise<boolean> {
-    return this.checkProgramPermission(userId, 'program:review_reports', programId);
+  async canReviewProgramReports(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
+    return this.checkProgramPermission(
+      userId,
+      'program:review_reports',
+      programId,
+    );
   }
 
-  async canTriageProgramReports(userId: string, programId: string): Promise<boolean> {
+  async canTriageProgramReports(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
     return this.checkProgramPermission(userId, 'program:triage', programId);
   }
 
-  async canViewProgramReports(userId: string, programId: string): Promise<boolean> {
-    return this.checkProgramPermission(userId, 'program:view_reports', programId);
+  async canViewProgramReports(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
+    return this.checkProgramPermission(
+      userId,
+      'program:view_reports',
+      programId,
+    );
   }
 
-  async canManageProgramAccess(userId: string, programId: string): Promise<boolean> {
-    return this.checkProgramPermission(userId, 'program:manage_access', programId);
+  async canManageProgramAccess(
+    userId: string,
+    programId: string,
+  ): Promise<boolean> {
+    return this.checkProgramPermission(
+      userId,
+      'program:manage_access',
+      programId,
+    );
   }
 
   // --------------------------------------------------------------------

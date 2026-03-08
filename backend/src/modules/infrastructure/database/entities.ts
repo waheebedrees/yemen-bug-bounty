@@ -91,7 +91,14 @@ export class EncryptionKeyReference {
   @Column({ type: 'text', nullable: true })
   keyDescription: string;
 
-  @Column('jsonb', { default: { algorithm: 'AES-256-GCM', key_size: 256, origin: 'KMS', yemeni_approved: true } })
+  @Column('jsonb', {
+    default: {
+      algorithm: 'AES-256-GCM',
+      key_size: 256,
+      origin: 'KMS',
+      yemeni_approved: true,
+    },
+  })
   keySpec: any;
 
   @Column({ length: 20, default: 'ACTIVE' })
@@ -109,7 +116,11 @@ export class EncryptionKeyReference {
   @Column({ type: 'timestamptz', nullable: true })
   lastRotatedAt: Date;
 
-  @Column({ type: 'timestamptz', generatedType: 'STORED', asExpression: `COALESCE(last_rotated_at, activated_at) + (rotation_interval_days || ' days')::INTERVAL` })
+  @Column({
+    type: 'timestamptz',
+    generatedType: 'STORED',
+    asExpression: `COALESCE(last_rotated_at, activated_at) + (rotation_interval_days || ' days')::INTERVAL`,
+  })
   nextRotationAt: Date;
 
   @Column('simple-array', { nullable: true })
@@ -627,8 +638,11 @@ export class YemeniRegulatoryReport {
 @Index(['yemeniVerified'], { where: 'yemeni_verified = true' })
 @Index(['reputationScore'])
 @Index(['createdAt'])
-@Index(['governorate'], { where: 'country_code = \'YE\'' })
-@Index(['countryCode', 'accountStatus', 'yemeniVerified', 'reputationScore'], { where: 'country_code = \'YE\' AND account_status = \'ACTIVE\' AND yemeni_verified = true' })
+@Index(['governorate'], { where: "country_code = 'YE'" })
+@Index(['countryCode', 'accountStatus', 'yemeniVerified', 'reputationScore'], {
+  where:
+    "country_code = 'YE' AND account_status = 'ACTIVE' AND yemeni_verified = true",
+})
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -648,7 +662,7 @@ export class User {
   @CreateDateColumn({ type: 'timestamptz' })
   passwordChangedAt: Date;
 
-  @Column({ type: 'timestamptz', default: () => 'NOW() + INTERVAL \'90 days\'' })
+  @Column({ type: 'timestamptz', default: () => "NOW() + INTERVAL '90 days'" })
   passwordExpiresAt: Date;
 
   @Column('simple-array', { default: [] })
@@ -902,8 +916,7 @@ export class SystemRole {
   isSystemRole: boolean;
 
   @Column({ nullable: true })
-  parentRoleId: string | null
-  ;
+  parentRoleId: string | null;
   @Column({ nullable: true })
   inheritsFromRoleId: string | null;
 
@@ -918,7 +931,6 @@ export class SystemRole {
     enum: ['GLOBAL', 'INSTITUTION', 'PROGRAM'],
   })
   allowedScopeTypes: string[];
-
 
   @Column({ default: false })
   isDefaultRole: boolean;
@@ -1719,7 +1731,14 @@ export class BountyProgram {
   @Column({ type: 'decimal', precision: 10, scale: 4, nullable: true })
   rialExchangeRate: number;
 
-  @Column('simple-array', { default: ['BANK_TRANSFER_YEMEN', 'WESTERN_UNION', 'CRYPTO', 'YEMENI_MOBILE_WALLET'] })
+  @Column('simple-array', {
+    default: [
+      'BANK_TRANSFER_YEMEN',
+      'WESTERN_UNION',
+      'CRYPTO',
+      'YEMENI_MOBILE_WALLET',
+    ],
+  })
   acceptedPaymentMethods: string[];
 
   @Column({ default: true })
@@ -2320,7 +2339,13 @@ export class Bounty {
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0.0 })
   bonusAmount: number;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2, generatedType: 'STORED', asExpression: 'base_amount + bonus_amount' })
+  @Column({
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    generatedType: 'STORED',
+    asExpression: 'base_amount + bonus_amount',
+  })
   totalAmount: number;
 
   @Column({ length: 3, default: 'USD' })
@@ -3006,7 +3031,16 @@ export class UserNotificationSettings {
   @Column({ default: false })
   webhookEnabled: boolean;
 
-  @Column('jsonb', { default: { report_updates: true, bounty_updates: true, system_alerts: true, yemeni_compliance: true, marketing: false, community: true } })
+  @Column('jsonb', {
+    default: {
+      report_updates: true,
+      bounty_updates: true,
+      system_alerts: true,
+      yemeni_compliance: true,
+      marketing: false,
+      community: true,
+    },
+  })
   categories: any;
 
   @Column({ type: 'time', default: '22:00' })

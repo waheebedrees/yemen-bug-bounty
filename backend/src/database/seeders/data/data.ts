@@ -1,6 +1,10 @@
-import { SystemRole, Permission,YemeniBank, YemeniUniversity , YemeniHoliday } from "src/database/entities";
-
-
+import {
+  SystemRole,
+  Permission,
+  YemeniBank,
+  YemeniUniversity,
+  YemeniHoliday,
+} from 'src/database/entities';
 
 export const ROLES_DATA: Partial<SystemRole>[] = [
   {
@@ -148,7 +152,6 @@ export const ROLES_DATA: Partial<SystemRole>[] = [
     isActive: true,
   },
 ];
-
 
 export const PERMISSIONS_DATA: Partial<Permission>[] = [
   // Yemeni Compliance
@@ -358,8 +361,6 @@ export const PERMISSIONS_DATA: Partial<Permission>[] = [
   },
 ];
 
-
-
 // Mapping roleCode -> array of permissionCodes
 export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
   PLATFORM_ADMIN: [
@@ -448,16 +449,8 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'report:read',
     'bounty:view',
   ],
-  YEMENI_RESEARCHER: [
-    'report:create',
-    'report:read',
-    'bounty:view',
-  ],
-  ACADEMIC_RESEARCHER: [
-    'report:create',
-    'report:read',
-    'bounty:view',
-  ],
+  YEMENI_RESEARCHER: ['report:create', 'report:read', 'bounty:view'],
+  ACADEMIC_RESEARCHER: ['report:create', 'report:read', 'bounty:view'],
   YEMENI_COMPLIANCE_MANAGER: [
     'yemeni:view_compliance',
     'yemeni:manage_compliance',
@@ -474,14 +467,13 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
   ],
 };
 
-
 export const UNIVERSITIES_DATA: Partial<YemeniUniversity>[] = [
   {
     id: 'UOS01',
-    name: 'University of Sana\'a',
+    name: "University of Sana'a",
     nameArabic: 'جامعة صنعاء',
-    governorate: 'Sana\'a',
-    city: 'Sana\'a',
+    governorate: "Sana'a",
+    city: "Sana'a",
     universityType: 'PUBLIC',
     accreditationStatus: 'ACCREDITED',
     hasSecurityDepartment: false,
@@ -606,8 +598,8 @@ export const UNIVERSITIES_DATA: Partial<YemeniUniversity>[] = [
     id: 'QU01',
     name: 'Queen Arwa University',
     nameArabic: 'جامعة الملكة أروى',
-    governorate: 'Sana\'a',
-    city: 'Sana\'a',
+    governorate: "Sana'a",
+    city: "Sana'a",
     universityType: 'PRIVATE',
     accreditationStatus: 'ACCREDITED',
     hasSecurityDepartment: false,
@@ -617,9 +609,6 @@ export const UNIVERSITIES_DATA: Partial<YemeniUniversity>[] = [
     isActive: true,
   },
 ];
-
-
-
 
 export const BANKS_DATA: Partial<YemeniBank>[] = [
   {
@@ -715,8 +704,6 @@ export const BANKS_DATA: Partial<YemeniBank>[] = [
   },
 ];
 
-
-
 export const HOLIDAYS_DATA: Partial<YemeniHoliday>[] = [
   {
     holidayName: 'Eid al-Fitr',
@@ -764,7 +751,7 @@ export const HOLIDAYS_DATA: Partial<YemeniHoliday>[] = [
     expectedDelayDays: 1,
   },
   {
-    holidayName: 'Prophet\'s Birthday',
+    holidayName: "Prophet's Birthday",
     holidayNameArabic: 'المولد النبوي',
     holidayDate: new Date('2025-09-15'),
     hijriDate: '1447-03-12',

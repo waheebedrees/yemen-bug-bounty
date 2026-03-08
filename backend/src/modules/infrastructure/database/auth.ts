@@ -1,4 +1,9 @@
-import { IAuthService, AuthResponse, ActiveSession, MfaSetupResponse } from"./interfaces";
+import {
+  IAuthService,
+  AuthResponse,
+  ActiveSession,
+  MfaSetupResponse,
+} from './interfaces';
 import {
   RegisterDto,
   LoginDto,
@@ -13,9 +18,13 @@ import {
   MfaBackupCodesDto,
 } from './dto'; // adjust path
 
-
-
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan, LessThan, IsNull } from 'typeorm';
@@ -23,10 +32,9 @@ import * as bcrypt from 'bcrypt';
 import * as QRCode from 'qrcode';
 import { randomBytes, createHash } from 'crypto';
 
-import { ApiResponse } from "./interfaces";
+import { ApiResponse } from './interfaces';
 import { User, UserSession, UserRole, SystemRole } from './entities';
-import { ConfigService } from "@nestjs/config";
-
+import { ConfigService } from '@nestjs/config';
 
 // @Injectable()
 // export class AuthService implements IAuthService {
@@ -122,7 +130,7 @@ import { ConfigService } from "@nestjs/config";
 
 //   async register(data: RegisterDto, ip?: string, userAgent?: string): Promise<ApiResponse<AuthResponse>>{
 //     // Check if user exists
-    
+
 //     const existing = await this.userRepo.findOne({
 //       where: [{ email: data.email }, { username: data.username }],
 //     });

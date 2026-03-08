@@ -8,7 +8,13 @@ import { Repository, In, IsNull } from 'typeorm';
 
 import { AssignRoleDto } from './dto/dto';
 import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
-import { Permission, RolePermission, SystemRole , UserPermission, UserRole} from 'src/database/entities';
+import {
+  Permission,
+  RolePermission,
+  SystemRole,
+  UserPermission,
+  UserRole,
+} from 'src/database/entities';
 
 @Injectable()
 export class UserRoleService {

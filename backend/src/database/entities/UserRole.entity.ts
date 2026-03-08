@@ -53,11 +53,9 @@ import { SystemRole } from './SystemRole.entity';
 //   isActive: boolean;
 // }
 
-
 @Entity('user_roles')
 @Unique(['userId', 'roleId', 'scopeType', 'scopeId'])
-export class UserRole extends BaseEntityExtended{
-
+export class UserRole extends BaseEntityExtended {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
@@ -109,7 +107,6 @@ export class UserRole extends BaseEntityExtended{
   @ManyToOne(() => User, { onDelete: 'CASCADE', cascade: ['insert'] })
   @JoinColumn({ name: 'userId' })
   user: User;
-
 
   @ManyToOne(() => SystemRole, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'role_id' })
