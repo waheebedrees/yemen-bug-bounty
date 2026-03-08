@@ -105,7 +105,6 @@ export interface SchemaVersion {
   isActive: boolean;
 }
 
-
 export interface EncryptionKeyReference {
   id: string;
   kmsKeyId: string;
@@ -130,7 +129,6 @@ export interface EncryptionKeyReference {
   certificationExpiry?: string;
 }
 
-
 export interface UserSession {
   id: string;
   userId: string;
@@ -148,19 +146,19 @@ export interface UserSession {
  * Result of verifying the audit log hash chain.
  */
 export interface AuditChainVerificationResult {
-  valid: boolean;                 // True if the entire chain (or specified range) is valid
-  firstInvalidBlock?: number;      // Block number of the first inconsistency, if any
-  blocksChecked: number;           // Number of blocks that were verified
-  error?: string;                  // Description of the error, if validation failed
+  valid: boolean; // True if the entire chain (or specified range) is valid
+  firstInvalidBlock?: number; // Block number of the first inconsistency, if any
+  blocksChecked: number; // Number of blocks that were verified
+  error?: string; // Description of the error, if validation failed
 }
 
 /**
  * Latest block information in the audit log chain.
  */
 export interface AuditChainTip {
-  blockNumber: number;             // Highest block number
-  hash: string;                    // Hash of the latest log entry
-  timestamp: string;               // Timestamp of the latest log entry
+  blockNumber: number; // Highest block number
+  hash: string; // Hash of the latest log entry
+  timestamp: string; // Timestamp of the latest log entry
 }
 
 export interface UserDetail extends UserProfile {
@@ -293,7 +291,6 @@ export interface BountyProgramSummary {
   endDate?: string;
 }
 
-
 export interface PaymentTransactionDetail {
   id: string;
   userId: string;
@@ -312,8 +309,6 @@ export interface PaymentTransactionDetail {
   failedAt?: string;
   refundedAt?: string;
 }
-
-
 
 export interface AnomalyRule {
   id: string;
@@ -369,7 +364,6 @@ export interface BackupVerificationResult {
   verificationDetails?: any;
   verifiedAt: string;
 }
-
 
 export interface SecurityEvent {
   id: string;
@@ -1459,7 +1453,6 @@ export interface InstitutionBountyStats {
   averageBounty: number;
   reportCount: number;
 }
-
 
 export interface PaymentIntentResponse {
   transactionId: string;

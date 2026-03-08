@@ -269,7 +269,6 @@ export enum BackupType {
   DIFFERENTIAL = 'DIFFERENTIAL',
 }
 
-
 export enum BackupStatus {
   IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED',

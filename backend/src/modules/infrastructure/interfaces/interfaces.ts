@@ -143,7 +143,7 @@ import {
   SchemaMigration,
   SchemaVersion,
   UserSession,
-  EncryptionKeyReference
+  EncryptionKeyReference,
 } from './responses';
 
 import {
@@ -298,8 +298,6 @@ import {
   UpdateKeyReferenceRequest,
 } from './dto';
 
-
-
 // ============================================================================
 // AUTHORIZATION SERVICE INTERFACE
 // ============================================================================
@@ -316,7 +314,11 @@ export interface IAuthorizationService {
    * @param scope - Optional scope (institutionId, programId).
    * @returns True if the user has the permission.
    */
-  checkPermission(userId: string, permission: string, scope?: AuthorizationScope): Promise<boolean>;
+  checkPermission(
+    userId: string,
+    permission: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
 
   /**
    * Check if a user has at least one of the given permissions.
@@ -325,7 +327,11 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns True if the user has any of the permissions.
    */
-  hasAnyPermission(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean>;
+  hasAnyPermission(
+    userId: string,
+    permissions: string[],
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
 
   /**
    * Check if a user has all of the given permissions.
@@ -334,7 +340,11 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns True if the user has all permissions.
    */
-  hasAllPermissions(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean>;
+  hasAllPermissions(
+    userId: string,
+    permissions: string[],
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
 
   /**
    * Retrieve all permission codes a user has in a given scope.
@@ -342,7 +352,10 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns Array of permission codes.
    */
-  getUserPermissions(userId: string, scope?: AuthorizationScope): Promise<string[]>;
+  getUserPermissions(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<string[]>;
 
   /**
    * Assign a role to a user within an optional scope.
@@ -351,7 +364,12 @@ export interface IAuthorizationService {
    * @param assignorId - UUID of the user making the assignment.
    * @param options - Additional options (expiry, reason, etc.).
    */
-  assignRoleToUser(userId: string, roleId: string, assignorId: string, options?: RoleAssignmentOptions): Promise<void>;
+  assignRoleToUser(
+    userId: string,
+    roleId: string,
+    assignorId: string,
+    options?: RoleAssignmentOptions,
+  ): Promise<void>;
 
   /**
    * Remove a role from a user within a scope.
@@ -360,7 +378,12 @@ export interface IAuthorizationService {
    * @param revokerId - UUID of the user revoking the role.
    * @param scope - Scope from which the role is removed.
    */
-  removeRoleFromUser(userId: string, roleId: string, revokerId: string, scope?: AuthorizationScope): Promise<void>;
+  removeRoleFromUser(
+    userId: string,
+    roleId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void>;
 
   /**
    * Get all roles assigned to a user in a given scope.
@@ -368,7 +391,10 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns Array of user role assignments.
    */
-  getUserRoles(userId: string, scope?: AuthorizationScope): Promise<UserRoleAssignment[]>;
+  getUserRoles(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<UserRoleAssignment[]>;
 
   /**
    * Check if a user has a specific role (by code) in a given scope.
@@ -377,7 +403,11 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns True if the user has the role.
    */
-  hasRole(userId: string, roleCode: string, scope?: AuthorizationScope): Promise<boolean>;
+  hasRole(
+    userId: string,
+    roleCode: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
 
   /**
    * Get all users that have a specific role in a given scope.
@@ -385,7 +415,10 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns Array of user UUIDs.
    */
-  getUsersWithRole(roleId: string, scope?: AuthorizationScope): Promise<string[]>;
+  getUsersWithRole(
+    roleId: string,
+    scope?: AuthorizationScope,
+  ): Promise<string[]>;
 
   /**
    * Grant a direct permission to a user (overrides role‑based permissions).
@@ -394,7 +427,12 @@ export interface IAuthorizationService {
    * @param grantorId - UUID of the user granting the permission.
    * @param options - Additional options (expiry, scope, etc.).
    */
-  grantUserPermission(userId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void>;
+  grantUserPermission(
+    userId: string,
+    permissionId: string,
+    grantorId: string,
+    options?: PermissionGrantOptions,
+  ): Promise<void>;
 
   /**
    * Revoke a directly granted permission from a user.
@@ -403,7 +441,12 @@ export interface IAuthorizationService {
    * @param revokerId - UUID of the user revoking the permission.
    * @param scope - Scope from which the permission is revoked.
    */
-  revokeUserPermission(userId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void>;
+  revokeUserPermission(
+    userId: string,
+    permissionId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void>;
 
   /**
    * Assign a permission to a role.
@@ -412,7 +455,12 @@ export interface IAuthorizationService {
    * @param grantorId - UUID of the user assigning the permission.
    * @param options - Additional options.
    */
-  assignPermissionToRole(roleId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void>;
+  assignPermissionToRole(
+    roleId: string,
+    permissionId: string,
+    grantorId: string,
+    options?: PermissionGrantOptions,
+  ): Promise<void>;
 
   /**
    * Remove a permission from a role.
@@ -421,7 +469,12 @@ export interface IAuthorizationService {
    * @param revokerId - UUID of the user removing the permission.
    * @param scope - Scope (usually global for roles).
    */
-  removePermissionFromRole(roleId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void>;
+  removePermissionFromRole(
+    roleId: string,
+    permissionId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void>;
 
   /**
    * Get all permissions assigned to a role.
@@ -429,7 +482,10 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns Array of permission interfaces.
    */
-  getRolePermissions(roleId: string, scope?: AuthorizationScope): Promise<PermissionInterface[]>;
+  getRolePermissions(
+    roleId: string,
+    scope?: AuthorizationScope,
+  ): Promise<PermissionInterface[]>;
 
   /**
    * Check resource ownership or permission.
@@ -440,7 +496,13 @@ export interface IAuthorizationService {
    * @param scope - Optional scope.
    * @returns True if the user has the appropriate permission.
    */
-  checkResourcePermission(userId: string, resourceOwnerId: string, permissionAny: string, permissionOwn: string, scope?: AuthorizationScope): Promise<boolean>;
+  checkResourcePermission(
+    userId: string,
+    resourceOwnerId: string,
+    permissionAny: string,
+    permissionOwn: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
 
   /**
    * List all permissions with optional filters.
@@ -462,7 +524,10 @@ export interface IAuthorizationService {
    * @param creatorId - UUID of the user creating the role.
    * @returns The created role.
    */
-  createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface>;
+  createRole(
+    data: CreateRoleRequest,
+    creatorId: string,
+  ): Promise<RoleInterface>;
 
   /**
    * Update an existing role.
@@ -471,7 +536,11 @@ export interface IAuthorizationService {
    * @param updaterId - UUID of the user performing the update.
    * @returns The updated role.
    */
-  updateRole(roleId: string, data: UpdateRoleRequest, updaterId: string): Promise<RoleInterface>;
+  updateRole(
+    roleId: string,
+    data: UpdateRoleRequest,
+    updaterId: string,
+  ): Promise<RoleInterface>;
 
   /**
    * Delete a role (only custom roles can be deleted).
@@ -486,7 +555,11 @@ export interface IAuthorizationService {
    * @param inheritsFromRoleId - Parent role UUID, or null to remove inheritance.
    * @param updaterId - UUID of the user making the change.
    */
-  setRoleInheritance(roleId: string, inheritsFromRoleId: string | null, updaterId: string): Promise<void>;
+  setRoleInheritance(
+    roleId: string,
+    inheritsFromRoleId: string | null,
+    updaterId: string,
+  ): Promise<void>;
 
   /**
    * Get inheritance information for a role.
@@ -503,7 +576,13 @@ export interface IAuthorizationService {
    * @param assignorId - UUID of the user making the assignment.
    * @param options - Additional options (expiry, reason).
    */
-  assignProgramRole(userId: string, roleId: string, programId: string, assignorId: string, options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>): Promise<void>;
+  assignProgramRole(
+    userId: string,
+    roleId: string,
+    programId: string,
+    assignorId: string,
+    options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>,
+  ): Promise<void>;
 
   /**
    * Remove a role from a user within a program.
@@ -512,7 +591,12 @@ export interface IAuthorizationService {
    * @param programId - The program UUID.
    * @param revokerId - UUID of the user revoking the role.
    */
-  removeProgramRole(userId: string, roleId: string, programId: string, revokerId: string): Promise<void>;
+  removeProgramRole(
+    userId: string,
+    roleId: string,
+    programId: string,
+    revokerId: string,
+  ): Promise<void>;
 
   /**
    * Get all users that have a specific role in a given program.
@@ -528,7 +612,10 @@ export interface IAuthorizationService {
    * @param programId - The program UUID.
    * @returns Array of user role assignments.
    */
-  getUserProgramRoles(userId: string, programId: string): Promise<UserRoleAssignment[]>;
+  getUserProgramRoles(
+    userId: string,
+    programId: string,
+  ): Promise<UserRoleAssignment[]>;
 
   /**
    * Check if a user has a specific permission in a program context.
@@ -537,7 +624,11 @@ export interface IAuthorizationService {
    * @param programId - The program UUID.
    * @returns True if the user has the permission.
    */
-  checkProgramPermission(userId: string, permission: string, programId: string): Promise<boolean>;
+  checkProgramPermission(
+    userId: string,
+    permission: string,
+    programId: string,
+  ): Promise<boolean>;
 
   /**
    * Get all permissions a user has within a program.
@@ -545,7 +636,10 @@ export interface IAuthorizationService {
    * @param programId - The program UUID.
    * @returns Array of permission codes.
    */
-  getUserProgramPermissions(userId: string, programId: string): Promise<string[]>;
+  getUserProgramPermissions(
+    userId: string,
+    programId: string,
+  ): Promise<string[]>;
 
   /**
    * Check if a role is designed for program‑level scoping.
@@ -618,7 +712,11 @@ export interface IAuthService {
    * @throws {BadRequestException} If username/email already exists.
    * @throws {UnprocessableEntityException} If validation fails.
    */
-  register(data: RegisterRequest, ip?: string, userAgent?: string): Promise<ApiResponse<AuthResponse>>;
+  register(
+    data: RegisterRequest,
+    ip?: string,
+    userAgent?: string,
+  ): Promise<ApiResponse<AuthResponse>>;
 
   /**
    * Authenticate a user and issue tokens.
@@ -635,7 +733,9 @@ export interface IAuthService {
    * @returns New access and refresh tokens.
    * @throws {UnauthorizedException} If refresh token is invalid or expired.
    */
-  refreshToken(data: RefreshTokenRequest): Promise<ApiResponse<{ token: string; refreshToken: string }>>;
+  refreshToken(
+    data: RefreshTokenRequest,
+  ): Promise<ApiResponse<{ token: string; refreshToken: string }>>;
 
   /**
    * Logout the current user (invalidate the session).
@@ -680,7 +780,9 @@ export interface IAuthService {
    * @param data - Email address.
    * @returns Void on success.
    */
-  resendVerification(data: ResendVerificationRequest): Promise<ApiResponse<void>>;
+  resendVerification(
+    data: ResendVerificationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Set up multi‑factor authentication for the current user.
@@ -712,7 +814,9 @@ export interface IAuthService {
    * @returns Array of new backup codes.
    * @throws {UnauthorizedException} If password is incorrect.
    */
-  generateBackupCodes(data: GenerateBackupCodesRequest): Promise<ApiResponse<{ codes: string[] }>>;
+  generateBackupCodes(
+    data: GenerateBackupCodesRequest,
+  ): Promise<ApiResponse<{ codes: string[] }>>;
 
   /**
    * Get all active sessions for the current user.
@@ -781,18 +885,24 @@ export interface IUserService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of user profiles.
    */
-  listUsers(params: ListUsersParams): Promise<ApiResponse<{ users: UserProfile[]; total: number }>>;
+  listUsers(
+    params: ListUsersParams,
+  ): Promise<ApiResponse<{ users: UserProfile[]; total: number }>>;
 
   /**
    * Get notifications for the current user.
    * @param params - Pagination and optional unreadOnly filter.
    * @returns Paginated list of user notifications and total unread count.
    */
-  getNotifications(params: PaginationParams & { unreadOnly?: boolean }): Promise<ApiResponse<{
-    notifications: UserNotification[];
-    total: number;
-    unreadCount: number;
-  }>>;
+  getNotifications(
+    params: PaginationParams & { unreadOnly?: boolean },
+  ): Promise<
+    ApiResponse<{
+      notifications: UserNotification[];
+      total: number;
+      unreadCount: number;
+    }>
+  >;
 
   /**
    * Mark a specific notification as read.
@@ -818,7 +928,9 @@ export interface IUserService {
    * @param settings - New settings.
    * @returns Updated settings.
    */
-  updateNotificationSettings(settings: UpdateNotificationSettingsRequest): Promise<ApiResponse<NotificationSettings>>;
+  updateNotificationSettings(
+    settings: UpdateNotificationSettingsRequest,
+  ): Promise<ApiResponse<NotificationSettings>>;
 
   /**
    * Get saved payment methods for the current user.
@@ -831,7 +943,9 @@ export interface IUserService {
    * @param data - Payment method details.
    * @returns The added payment method.
    */
-  addPaymentMethod(data: AddPaymentMethodRequest): Promise<ApiResponse<PaymentMethod>>;
+  addPaymentMethod(
+    data: AddPaymentMethodRequest,
+  ): Promise<ApiResponse<PaymentMethod>>;
 
   /**
    * Set a payment method as default.
@@ -858,14 +972,18 @@ export interface IUserService {
    * @param params - Pagination and optional type filters.
    * @returns List of activity items.
    */
-  getActivityLog(params: PaginationParams & { types?: string[] }): Promise<ApiResponse<ActivityItem[]>>;
+  getActivityLog(
+    params: PaginationParams & { types?: string[] },
+  ): Promise<ApiResponse<ActivityItem[]>>;
 
   /**
    * Request verification of a phone number.
    * @param data - Phone number to verify.
    * @returns Void on success (sends verification code).
    */
-  requestPhoneVerification(data: RequestPhoneVerificationRequest): Promise<ApiResponse<void>>;
+  requestPhoneVerification(
+    data: RequestPhoneVerificationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Confirm phone verification with a code.
@@ -873,7 +991,9 @@ export interface IUserService {
    * @returns Void on success.
    * @throws {UnauthorizedException} If code is invalid.
    */
-  confirmPhoneVerification(data: ConfirmPhoneVerificationRequest): Promise<ApiResponse<void>>;
+  confirmPhoneVerification(
+    data: ConfirmPhoneVerificationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Get Yemeni compliance status for the current user.
@@ -895,14 +1015,20 @@ export interface IInstitutionService {
    * @param data - Institution creation data.
    * @returns The created institution details.
    */
-  createInstitution(data: CreateInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
+  createInstitution(
+    data: CreateInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * List institutions with filters.
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of institution profiles.
    */
-  listInstitutions(params: ListInstitutionsParams): Promise<ApiResponse<{ institutions: InstitutionProfile[]; total: number }>>;
+  listInstitutions(
+    params: ListInstitutionsParams,
+  ): Promise<
+    ApiResponse<{ institutions: InstitutionProfile[]; total: number }>
+  >;
 
   /**
    * Get a public institution profile.
@@ -925,7 +1051,10 @@ export interface IInstitutionService {
    * @param data - Fields to update.
    * @returns Updated institution details.
    */
-  updateInstitution(id: string, data: UpdateInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
+  updateInstitution(
+    id: string,
+    data: UpdateInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * Upload a logo for the institution.
@@ -948,7 +1077,10 @@ export interface IInstitutionService {
    * @param params - Pagination parameters.
    * @returns Paginated list of institution members.
    */
-  getMembers(id: string, params: PaginationParams): Promise<ApiResponse<{ members: InstitutionMember[]; total: number }>>;
+  getMembers(
+    id: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ members: InstitutionMember[]; total: number }>>;
 
   /**
    * Add a member to the institution (invite or direct add).
@@ -956,7 +1088,10 @@ export interface IInstitutionService {
    * @param data - Member details and permissions.
    * @returns The added member.
    */
-  addMember(id: string, data: AddMemberRequest): Promise<ApiResponse<InstitutionMember>>;
+  addMember(
+    id: string,
+    data: AddMemberRequest,
+  ): Promise<ApiResponse<InstitutionMember>>;
 
   /**
    * Update a member's role or permissions.
@@ -965,7 +1100,11 @@ export interface IInstitutionService {
    * @param data - New membership data.
    * @returns Updated member.
    */
-  updateMember(id: string, userId: string, data: UpdateMemberRequest): Promise<ApiResponse<InstitutionMember>>;
+  updateMember(
+    id: string,
+    userId: string,
+    data: UpdateMemberRequest,
+  ): Promise<ApiResponse<InstitutionMember>>;
 
   /**
    * Remove a member from the institution.
@@ -981,7 +1120,10 @@ export interface IInstitutionService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of bounty program summaries.
    */
-  getPrograms(id: string, params: ListProgramsParams): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
+  getPrograms(
+    id: string,
+    params: ListProgramsParams,
+  ): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
 
   /**
    * Submit a verification request for the institution.
@@ -989,7 +1131,10 @@ export interface IInstitutionService {
    * @param data - Verification documents.
    * @returns Void on success.
    */
-  requestVerification(id: string, data: VerificationRequest): Promise<ApiResponse<void>>;
+  requestVerification(
+    id: string,
+    data: VerificationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Get compliance status of the institution (Yemeni regulations).
@@ -1004,7 +1149,10 @@ export interface IInstitutionService {
    * @param period - Time period (week, month, year).
    * @returns Institution statistics.
    */
-  getStats(id: string, period?: 'week' | 'month' | 'year'): Promise<ApiResponse<InstitutionStats>>;
+  getStats(
+    id: string,
+    period?: 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<InstitutionStats>>;
 
   /**
    * Get reports submitted to the institution.
@@ -1012,7 +1160,10 @@ export interface IInstitutionService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of report summaries.
    */
-  getReports(id: string, params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  getReports(
+    id: string,
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 }
 
 // ============================================================================
@@ -1028,14 +1179,18 @@ export interface IProgramService {
    * @param data - Program creation data.
    * @returns The created program details.
    */
-  createProgram(data: CreateProgramRequest): Promise<ApiResponse<BountyProgramDetail>>;
+  createProgram(
+    data: CreateProgramRequest,
+  ): Promise<ApiResponse<BountyProgramDetail>>;
 
   /**
    * List programs with filters.
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of program summaries.
    */
-  listPrograms(params: ListProgramsParams): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
+  listPrograms(
+    params: ListProgramsParams,
+  ): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
 
   /**
    * Get detailed program information.
@@ -1051,7 +1206,10 @@ export interface IProgramService {
    * @param data - Fields to update.
    * @returns Updated program details.
    */
-  updateProgram(id: string, data: UpdateProgramRequest): Promise<ApiResponse<BountyProgramDetail>>;
+  updateProgram(
+    id: string,
+    data: UpdateProgramRequest,
+  ): Promise<ApiResponse<BountyProgramDetail>>;
 
   /**
    * Delete a program (soft delete).
@@ -1087,7 +1245,10 @@ export interface IProgramService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of report summaries.
    */
-  getProgramReports(id: string, params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  getProgramReports(
+    id: string,
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 
   /**
    * Get statistics for the program.
@@ -1124,7 +1285,9 @@ export interface IProgramService {
    * @param id - Program UUID.
    * @returns Eligibility status and reasons if not eligible.
    */
-  checkEligibility(id: string): Promise<ApiResponse<{ eligible: boolean; reasons?: string[] }>>;
+  checkEligibility(
+    id: string,
+  ): Promise<ApiResponse<{ eligible: boolean; reasons?: string[] }>>;
 }
 
 // ============================================================================
@@ -1148,7 +1311,9 @@ export interface IReportService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of report summaries.
    */
-  listReports(params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  listReports(
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 
   /**
    * Get detailed report information.
@@ -1164,7 +1329,10 @@ export interface IReportService {
    * @param data - Fields to update.
    * @returns Updated report details.
    */
-  updateReport(id: string, data: UpdateReportRequest): Promise<ApiResponse<ReportDetail>>;
+  updateReport(
+    id: string,
+    data: UpdateReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Triage a report (change status, assign, add internal notes).
@@ -1172,7 +1340,10 @@ export interface IReportService {
    * @param data - Triage decision and notes.
    * @returns Updated report.
    */
-  triageReport(id: string, data: TriageReportRequest): Promise<ApiResponse<ReportDetail>>;
+  triageReport(
+    id: string,
+    data: TriageReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Accept a report and optionally set a bounty amount.
@@ -1180,7 +1351,10 @@ export interface IReportService {
    * @param data - Bounty amount and notes.
    * @returns Updated report and created bounty.
    */
-  acceptReport(id: string, data: AcceptReportRequest): Promise<ApiResponse<{ report: ReportDetail; bounty: BountyDetail }>>;
+  acceptReport(
+    id: string,
+    data: AcceptReportRequest,
+  ): Promise<ApiResponse<{ report: ReportDetail; bounty: BountyDetail }>>;
 
   /**
    * Reject a report.
@@ -1188,7 +1362,10 @@ export interface IReportService {
    * @param data - Rejection reason and details.
    * @returns Updated report.
    */
-  rejectReport(id: string, data: RejectReportRequest): Promise<ApiResponse<ReportDetail>>;
+  rejectReport(
+    id: string,
+    data: RejectReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Mark a report as duplicate of another.
@@ -1196,7 +1373,10 @@ export interface IReportService {
    * @param data - Original report ID and reason.
    * @returns Updated report.
    */
-  markDuplicate(id: string, data: MarkDuplicateRequest): Promise<ApiResponse<ReportDetail>>;
+  markDuplicate(
+    id: string,
+    data: MarkDuplicateRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Resolve a report (after fix is verified).
@@ -1204,7 +1384,10 @@ export interface IReportService {
    * @param data - Resolution notes.
    * @returns Updated report.
    */
-  resolveReport(id: string, data: ResolveReportRequest): Promise<ApiResponse<ReportDetail>>;
+  resolveReport(
+    id: string,
+    data: ResolveReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Close a report (final state).
@@ -1212,7 +1395,10 @@ export interface IReportService {
    * @param data - Close reason and notes.
    * @returns Updated report.
    */
-  closeReport(id: string, data: CloseReportRequest): Promise<ApiResponse<ReportDetail>>;
+  closeReport(
+    id: string,
+    data: CloseReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Add a comment to a report.
@@ -1220,7 +1406,10 @@ export interface IReportService {
    * @param data - Comment content and type.
    * @returns The created comment.
    */
-  addComment(id: string, data: AddCommentRequest): Promise<ApiResponse<ReportComment>>;
+  addComment(
+    id: string,
+    data: AddCommentRequest,
+  ): Promise<ApiResponse<ReportComment>>;
 
   /**
    * Edit an existing comment.
@@ -1229,7 +1418,11 @@ export interface IReportService {
    * @param data - New content.
    * @returns Updated comment.
    */
-  editComment(reportId: string, commentId: string, data: EditCommentRequest): Promise<ApiResponse<ReportComment>>;
+  editComment(
+    reportId: string,
+    commentId: string,
+    data: EditCommentRequest,
+  ): Promise<ApiResponse<ReportComment>>;
 
   /**
    * Delete a comment.
@@ -1237,7 +1430,10 @@ export interface IReportService {
    * @param commentId - Comment UUID.
    * @returns Void on success.
    */
-  deleteComment(reportId: string, commentId: string): Promise<ApiResponse<void>>;
+  deleteComment(
+    reportId: string,
+    commentId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Upload an attachment to a report.
@@ -1246,7 +1442,11 @@ export interface IReportService {
    * @param description - Optional description.
    * @returns Uploaded attachment metadata.
    */
-  uploadAttachment(id: string, file: File, description?: string): Promise<ApiResponse<ReportAttachment>>;
+  uploadAttachment(
+    id: string,
+    file: File,
+    description?: string,
+  ): Promise<ApiResponse<ReportAttachment>>;
 
   /**
    * Delete an attachment.
@@ -1254,7 +1454,10 @@ export interface IReportService {
    * @param attachmentId - Attachment UUID.
    * @returns Void on success.
    */
-  deleteAttachment(reportId: string, attachmentId: string): Promise<ApiResponse<void>>;
+  deleteAttachment(
+    reportId: string,
+    attachmentId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Assign a report to a user.
@@ -1262,7 +1465,10 @@ export interface IReportService {
    * @param data - User ID to assign.
    * @returns Updated report.
    */
-  assignReport(id: string, data: AssignReportRequest): Promise<ApiResponse<ReportDetail>>;
+  assignReport(
+    id: string,
+    data: AssignReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Get activity timeline for a report.
@@ -1277,7 +1483,10 @@ export interface IReportService {
    * @param data - Types of Yemeni data present.
    * @returns Updated report.
    */
-  flagYemeniData(id: string, data: FlagYemeniDataRequest): Promise<ApiResponse<ReportDetail>>;
+  flagYemeniData(
+    id: string,
+    data: FlagYemeniDataRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 
   /**
    * Approve the Yemeni compliance of a report (for compliance officers).
@@ -1285,7 +1494,10 @@ export interface IReportService {
    * @param data - Optional notes.
    * @returns Updated report.
    */
-  approveYemeniCompliance(id: string, data: ApproveYemeniComplianceRequest): Promise<ApiResponse<ReportDetail>>;
+  approveYemeniCompliance(
+    id: string,
+    data: ApproveYemeniComplianceRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 }
 
 // ============================================================================
@@ -1301,7 +1513,9 @@ export interface IBountyService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of bounty summaries.
    */
-  listBounties(params: ListBountiesParams): Promise<ApiResponse<{ bounties: BountySummary[]; total: number }>>;
+  listBounties(
+    params: ListBountiesParams,
+  ): Promise<ApiResponse<{ bounties: BountySummary[]; total: number }>>;
 
   /**
    * Get detailed bounty information.
@@ -1316,7 +1530,10 @@ export interface IBountyService {
    * @param data - Approved amount and notes.
    * @returns Updated bounty.
    */
-  approveBounty(id: string, data: ApproveBountyRequest): Promise<ApiResponse<BountyDetail>>;
+  approveBounty(
+    id: string,
+    data: ApproveBountyRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
 
   /**
    * Reject a bounty.
@@ -1324,7 +1541,10 @@ export interface IBountyService {
    * @param data - Rejection reason.
    * @returns Updated bounty.
    */
-  rejectBounty(id: string, data: RejectBountyRequest): Promise<ApiResponse<BountyDetail>>;
+  rejectBounty(
+    id: string,
+    data: RejectBountyRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
 
   /**
    * Initiate a payment for a bounty.
@@ -1332,7 +1552,10 @@ export interface IBountyService {
    * @param data - Payment method and details.
    * @returns Created payment transaction.
    */
-  initiatePayment(id: string, data: InitiatePaymentRequest): Promise<ApiResponse<PaymentTransaction>>;
+  initiatePayment(
+    id: string,
+    data: InitiatePaymentRequest,
+  ): Promise<ApiResponse<PaymentTransaction>>;
 
   /**
    * Get payment history for a bounty.
@@ -1348,7 +1571,11 @@ export interface IBountyService {
    * @param data - Confirmation reference.
    * @returns Updated bounty.
    */
-  confirmPayment(bountyId: string, paymentId: string, data: ConfirmPaymentRequest): Promise<ApiResponse<BountyDetail>>;
+  confirmPayment(
+    bountyId: string,
+    paymentId: string,
+    data: ConfirmPaymentRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
 
   /**
    * Mark a payment as failed.
@@ -1357,21 +1584,30 @@ export interface IBountyService {
    * @param data - Failure reason.
    * @returns Updated payment transaction.
    */
-  failPayment(bountyId: string, paymentId: string, data: { reason: string }): Promise<ApiResponse<PaymentTransaction>>;
+  failPayment(
+    bountyId: string,
+    paymentId: string,
+    data: { reason: string },
+  ): Promise<ApiResponse<PaymentTransaction>>;
 
   /**
    * Get global bounty statistics.
    * @param params - Optional date range.
    * @returns Global stats.
    */
-  getGlobalBountyStats(params?: { from?: string; to?: string }): Promise<ApiResponse<GlobalBountyStats>>;
+  getGlobalBountyStats(params?: {
+    from?: string;
+    to?: string;
+  }): Promise<ApiResponse<GlobalBountyStats>>;
 
   /**
    * Get Yemeni compliance status for a bounty.
    * @param bountyId - Bounty UUID.
    * @returns Compliance details.
    */
-  getYemeniCompliance(bountyId: string): Promise<ApiResponse<YemeniBountyCompliance>>;
+  getYemeniCompliance(
+    bountyId: string,
+  ): Promise<ApiResponse<YemeniBountyCompliance>>;
 
   /**
    * Approve Yemeni compliance for a bounty (by compliance officer).
@@ -1379,7 +1615,10 @@ export interface IBountyService {
    * @param data - Optional notes.
    * @returns Updated bounty.
    */
-  approveYemeniCompliance(bountyId: string, data: { notes?: string }): Promise<ApiResponse<BountyDetail>>;
+  approveYemeniCompliance(
+    bountyId: string,
+    data: { notes?: string },
+  ): Promise<ApiResponse<BountyDetail>>;
 }
 
 // ============================================================================
@@ -1396,14 +1635,18 @@ export interface IYemeniComplianceService {
    * @param params - Pagination parameters.
    * @returns Paginated list of users pending verification.
    */
-  listPendingResearchers(params: PaginationParams): Promise<ApiResponse<{ items: UserProfile[]; total: number }>>;
+  listPendingResearchers(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: UserProfile[]; total: number }>>;
 
   /**
    * Get detailed compliance information for a researcher.
    * @param userId - User UUID.
    * @returns Compliance details (academic, banking, ID).
    */
-  getResearcherCompliance(userId: string): Promise<ApiResponse<YemeniComplianceDetail>>;
+  getResearcherCompliance(
+    userId: string,
+  ): Promise<ApiResponse<YemeniComplianceDetail>>;
 
   /**
    * Verify a user's academic affiliation.
@@ -1411,7 +1654,10 @@ export interface IYemeniComplianceService {
    * @param data - Academic verification data.
    * @returns Void on success.
    */
-  verifyAcademic(userId: string, data: VerifyAcademicRequest): Promise<ApiResponse<void>>;
+  verifyAcademic(
+    userId: string,
+    data: VerifyAcademicRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Verify a user's banking details (Yemeni bank account).
@@ -1419,7 +1665,10 @@ export interface IYemeniComplianceService {
    * @param data - Banking verification data.
    * @returns Void on success.
    */
-  verifyBanking(userId: string, data: VerifyBankingRequest): Promise<ApiResponse<void>>;
+  verifyBanking(
+    userId: string,
+    data: VerifyBankingRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Verify a user's national ID.
@@ -1427,7 +1676,10 @@ export interface IYemeniComplianceService {
    * @param data - National ID verification data.
    * @returns Void on success.
    */
-  verifyNationalId(userId: string, data: VerifyNationalIdRequest): Promise<ApiResponse<void>>;
+  verifyNationalId(
+    userId: string,
+    data: VerifyNationalIdRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Approve a researcher after all verifications are complete.
@@ -1435,14 +1687,19 @@ export interface IYemeniComplianceService {
    * @param data - Approval level and notes.
    * @returns Void on success.
    */
-  approveResearcher(userId: string, data: ApproveResearcherRequest): Promise<ApiResponse<void>>;
+  approveResearcher(
+    userId: string,
+    data: ApproveResearcherRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * List bounties pending Yemeni compliance approval.
    * @param params - Pagination parameters.
    * @returns Paginated list of bounty summaries.
    */
-  listPendingBounties(params: PaginationParams): Promise<ApiResponse<{ items: BountySummary[]; total: number }>>;
+  listPendingBounties(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: BountySummary[]; total: number }>>;
 
   /**
    * Approve a bounty's compliance with Yemeni regulations.
@@ -1450,7 +1707,10 @@ export interface IYemeniComplianceService {
    * @param data - Optional notes.
    * @returns Void on success.
    */
-  approveBountyCompliance(bountyId: string, data: ApproveBountyComplianceRequest): Promise<ApiResponse<void>>;
+  approveBountyCompliance(
+    bountyId: string,
+    data: ApproveBountyComplianceRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Reject a bounty's compliance.
@@ -1458,14 +1718,19 @@ export interface IYemeniComplianceService {
    * @param data - Rejection reason and notes.
    * @returns Void on success.
    */
-  rejectBountyCompliance(bountyId: string, data: RejectBountyComplianceRequest): Promise<ApiResponse<void>>;
+  rejectBountyCompliance(
+    bountyId: string,
+    data: RejectBountyComplianceRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * List reports flagged as containing Yemeni data.
    * @param params - Pagination parameters.
    * @returns Paginated list of report summaries.
    */
-  listFlaggedReports(params: PaginationParams): Promise<ApiResponse<{ items: ReportSummary[]; total: number }>>;
+  listFlaggedReports(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: ReportSummary[]; total: number }>>;
 
   /**
    * Review a flagged report and decide on compliance action.
@@ -1473,21 +1738,28 @@ export interface IYemeniComplianceService {
    * @param data - Review decision.
    * @returns Void on success.
    */
-  reviewReport(reportId: string, data: ReviewReportRequest): Promise<ApiResponse<void>>;
+  reviewReport(
+    reportId: string,
+    data: ReviewReportRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Generate a regulatory report for Yemeni authorities.
    * @param data - Report type, period, and format.
    * @returns Job information and download URL.
    */
-  generateRegulatoryReport(data: GenerateRegulatoryReportRequest): Promise<ApiResponse<{ reportId: string; downloadUrl: string }>>;
+  generateRegulatoryReport(
+    data: GenerateRegulatoryReportRequest,
+  ): Promise<ApiResponse<{ reportId: string; downloadUrl: string }>>;
 
   /**
    * List previously generated regulatory reports.
    * @param params - Pagination and optional filters.
    * @returns Paginated list of report summaries.
    */
-  listRegulatoryReports(params: PaginationParams & { type?: string; year?: number }): Promise<ApiResponse<{ items: RegulatoryReportSummary[]; total: number }>>;
+  listRegulatoryReports(
+    params: PaginationParams & { type?: string; year?: number },
+  ): Promise<ApiResponse<{ items: RegulatoryReportSummary[]; total: number }>>;
 
   /**
    * Download a regulatory report.
@@ -1521,7 +1793,10 @@ export interface IYemeniComplianceService {
    * @param params - Optional filters (governorate, type).
    * @returns List of universities.
    */
-  getUniversities(params?: { governorate?: string; type?: string }): Promise<ApiResponse<YemeniUniversity[]>>;
+  getUniversities(params?: {
+    governorate?: string;
+    type?: string;
+  }): Promise<ApiResponse<YemeniUniversity[]>>;
 }
 
 // ============================================================================
@@ -1537,7 +1812,9 @@ export interface IAdminService {
    * @param params - Extended pagination and filter parameters.
    * @returns Paginated list of detailed user records.
    */
-  listAllUsers(params: ListUsersParams & { includeDeleted?: boolean }): Promise<ApiResponse<{ users: UserDetail[]; total: number }>>;
+  listAllUsers(
+    params: ListUsersParams & { includeDeleted?: boolean },
+  ): Promise<ApiResponse<{ users: UserDetail[]; total: number }>>;
 
   /**
    * Get detailed user information (admin view).
@@ -1552,7 +1829,10 @@ export interface IAdminService {
    * @param data - Update data.
    * @returns Updated user details.
    */
-  updateUser(id: string, data: AdminUpdateUserRequest): Promise<ApiResponse<UserDetail>>;
+  updateUser(
+    id: string,
+    data: AdminUpdateUserRequest,
+  ): Promise<ApiResponse<UserDetail>>;
 
   /**
    * Suspend a user account.
@@ -1568,7 +1848,10 @@ export interface IAdminService {
    * @param data - Optional reason.
    * @returns Void on success.
    */
-  reactivateUser(id: string, data: ReactivateUserRequest): Promise<ApiResponse<void>>;
+  reactivateUser(
+    id: string,
+    data: ReactivateUserRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Soft‑delete a user account.
@@ -1583,7 +1866,9 @@ export interface IAdminService {
    * @param params - Extended pagination and filter parameters.
    * @returns Paginated list of detailed institution records.
    */
-  listAllInstitutions(params: ListInstitutionsParams & { includePending?: boolean }): Promise<ApiResponse<{ institutions: InstitutionDetail[]; total: number }>>;
+  listAllInstitutions(
+    params: ListInstitutionsParams & { includePending?: boolean },
+  ): Promise<ApiResponse<{ institutions: InstitutionDetail[]; total: number }>>;
 
   /**
    * Verify or reject an institution.
@@ -1591,28 +1876,37 @@ export interface IAdminService {
    * @param data - Verification status and notes.
    * @returns Updated institution details.
    */
-  verifyInstitution(id: string, data: VerifyInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
+  verifyInstitution(
+    id: string,
+    data: VerifyInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * List all reports (admin view).
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of detailed report records.
    */
-  listAllReports(params: ListReportsParams): Promise<ApiResponse<{ reports: ReportDetail[]; total: number }>>;
+  listAllReports(
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportDetail[]; total: number }>>;
 
   /**
    * Get system‑wide statistics.
    * @param period - Time period for aggregation.
    * @returns System stats.
    */
-  getSystemStats(period?: 'day' | 'week' | 'month' | 'year'): Promise<ApiResponse<SystemStats>>;
+  getSystemStats(
+    period?: 'day' | 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<SystemStats>>;
 
   /**
    * Get audit logs with filters.
    * @param params - Filter and pagination parameters.
    * @returns Paginated list of audit log entries.
    */
-  getAuditLogs(params: ListAuditLogsParams): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  getAuditLogs(
+    params: ListAuditLogsParams,
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
 
   /**
    * Update a system configuration value.
@@ -1628,16 +1922,24 @@ export interface IAdminService {
   getConfig(): Promise<ApiResponse<SystemConfig>>;
 
   getConfigByGroup(group: string): Promise<ApiResponse<Record<string, any>>>;
-  getConfigHistory(configKey: string): Promise<ApiResponse<SecurityConfiguration[]>>;
+  getConfigHistory(
+    configKey: string,
+  ): Promise<ApiResponse<SecurityConfiguration[]>>;
 
   // Schema migrations
-  listMigrations(params?: PaginationParams & { status?: string }): Promise<ApiResponse<{ migrations: SchemaMigration[]; total: number }>>;
+  listMigrations(
+    params?: PaginationParams & { status?: string },
+  ): Promise<ApiResponse<{ migrations: SchemaMigration[]; total: number }>>;
   getCurrentSchemaVersion(): Promise<ApiResponse<SchemaVersion>>;
   runMigration(migrationName: string): Promise<ApiResponse<{ jobId: string }>>;
-  rollbackMigration(migrationName: string): Promise<ApiResponse<{ jobId: string }>>;
+  rollbackMigration(
+    migrationName: string,
+  ): Promise<ApiResponse<{ jobId: string }>>;
 
   // Session management
-  listAllSessions(params: PaginationParams & { userId?: string }): Promise<ApiResponse<{ sessions: UserSession[]; total: number }>>;
+  listAllSessions(
+    params: PaginationParams & { userId?: string },
+  ): Promise<ApiResponse<{ sessions: UserSession[]; total: number }>>;
   terminateUserSession(sessionId: string): Promise<ApiResponse<void>>;
   terminateAllUserSessions(userId: string): Promise<ApiResponse<void>>;
 }
@@ -1662,7 +1964,9 @@ export interface IMessagingService {
    * @param params - Pagination parameters.
    * @returns Paginated list of conversations.
    */
-  listConversations(params: PaginationParams): Promise<ApiResponse<{ conversations: Conversation[]; total: number }>>;
+  listConversations(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ conversations: Conversation[]; total: number }>>;
 
   /**
    * Get the message history with a specific user.
@@ -1670,7 +1974,12 @@ export interface IMessagingService {
    * @param params - Pagination parameters.
    * @returns Paginated list of messages and the other user's profile.
    */
-  getConversation(otherUserId: string, params: PaginationParams): Promise<ApiResponse<{ messages: Message[]; otherUser: UserProfile; total: number }>>;
+  getConversation(
+    otherUserId: string,
+    params: PaginationParams,
+  ): Promise<
+    ApiResponse<{ messages: Message[]; otherUser: UserProfile; total: number }>
+  >;
 
   /**
    * Mark a specific message as read.
@@ -1697,7 +2006,9 @@ export interface IMessagingService {
    * Get unread message count.
    * @returns Total unread count and per‑user counts.
    */
-  getUnreadCount(): Promise<ApiResponse<{ total: number; byUser: Record<string, number> }>>;
+  getUnreadCount(): Promise<
+    ApiResponse<{ total: number; byUser: Record<string, number> }>
+  >;
 }
 
 // ============================================================================
@@ -1720,7 +2031,9 @@ export interface IDisputeService {
    * @param params - Pagination and filter parameters.
    * @returns Paginated list of disputes.
    */
-  listDisputes(params: ListDisputesParams): Promise<ApiResponse<{ disputes: Dispute[]; total: number }>>;
+  listDisputes(
+    params: ListDisputesParams,
+  ): Promise<ApiResponse<{ disputes: Dispute[]; total: number }>>;
 
   /**
    * Get detailed dispute information.
@@ -1735,7 +2048,10 @@ export interface IDisputeService {
    * @param data - Message content.
    * @returns Updated dispute.
    */
-  respondToDispute(id: string, data: RespondToDisputeRequest): Promise<ApiResponse<Dispute>>;
+  respondToDispute(
+    id: string,
+    data: RespondToDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
 
   /**
    * Escalate a dispute to higher authority.
@@ -1743,7 +2059,10 @@ export interface IDisputeService {
    * @param data - Reason for escalation.
    * @returns Updated dispute.
    */
-  escalateDispute(id: string, data: EscalateDisputeRequest): Promise<ApiResponse<Dispute>>;
+  escalateDispute(
+    id: string,
+    data: EscalateDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
 
   /**
    * Resolve a dispute (admin only).
@@ -1751,7 +2070,10 @@ export interface IDisputeService {
    * @param data - Resolution outcome and notes.
    * @returns Updated dispute.
    */
-  resolveDispute(id: string, data: ResolveDisputeRequest): Promise<ApiResponse<Dispute>>;
+  resolveDispute(
+    id: string,
+    data: ResolveDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
 
   /**
    * Get timeline events for a dispute.
@@ -1767,7 +2089,11 @@ export interface IDisputeService {
    * @param description - Optional description.
    * @returns Uploaded evidence metadata.
    */
-  uploadEvidence(id: string, file: File, description?: string): Promise<ApiResponse<DisputeEvidence>>;
+  uploadEvidence(
+    id: string,
+    file: File,
+    description?: string,
+  ): Promise<ApiResponse<DisputeEvidence>>;
 }
 
 // ============================================================================
@@ -1784,7 +2110,10 @@ export interface ICollaborationService {
    * @param data - User ID and role.
    * @returns Void on success.
    */
-  inviteCollaborator(reportId: string, data: InviteCollaboratorRequest): Promise<ApiResponse<void>>;
+  inviteCollaborator(
+    reportId: string,
+    data: InviteCollaboratorRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Accept a collaboration invitation.
@@ -1792,7 +2121,10 @@ export interface ICollaborationService {
    * @param invitationId - Invitation UUID.
    * @returns Void on success.
    */
-  acceptInvitation(reportId: string, invitationId: string): Promise<ApiResponse<void>>;
+  acceptInvitation(
+    reportId: string,
+    invitationId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Decline a collaboration invitation.
@@ -1800,7 +2132,10 @@ export interface ICollaborationService {
    * @param invitationId - Invitation UUID.
    * @returns Void on success.
    */
-  declineInvitation(reportId: string, invitationId: string): Promise<ApiResponse<void>>;
+  declineInvitation(
+    reportId: string,
+    invitationId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * List collaborators on a report.
@@ -1816,7 +2151,11 @@ export interface ICollaborationService {
    * @param data - New role.
    * @returns Void on success.
    */
-  updateCollaboratorRole(reportId: string, userId: string, data: UpdateCollaboratorRoleRequest): Promise<ApiResponse<void>>;
+  updateCollaboratorRole(
+    reportId: string,
+    userId: string,
+    data: UpdateCollaboratorRoleRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Remove a collaborator from a report.
@@ -1824,7 +2163,10 @@ export interface ICollaborationService {
    * @param userId - UUID of the collaborator.
    * @returns Void on success.
    */
-  removeCollaborator(reportId: string, userId: string): Promise<ApiResponse<void>>;
+  removeCollaborator(
+    reportId: string,
+    userId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * List all reports a user is collaborating on.
@@ -1832,7 +2174,10 @@ export interface ICollaborationService {
    * @param params - Pagination parameters.
    * @returns Paginated list of report summaries.
    */
-  listCollaborations(userId: string, params: PaginationParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  listCollaborations(
+    userId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 
   /**
    * Leave a collaborative report (remove self).
@@ -1855,21 +2200,27 @@ export interface IGamificationService {
    * @param params - Period, category, pagination.
    * @returns List of leaderboard entries.
    */
-  getLeaderboard(params: LeaderboardParams): Promise<ApiResponse<LeaderboardEntry[]>>;
+  getLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<LeaderboardEntry[]>>;
 
   /**
    * Get the Yemeni‑only researcher leaderboard.
    * @param params - Period, category, pagination.
    * @returns List of Yemeni researcher leaderboard entries.
    */
-  getYemeniLeaderboard(params: LeaderboardParams): Promise<ApiResponse<LeaderboardEntry[]>>;
+  getYemeniLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<LeaderboardEntry[]>>;
 
   /**
    * Get the institution leaderboard.
    * @param params - Period, pagination.
    * @returns List of institution leaderboard entries.
    */
-  getInstitutionLeaderboard(params: LeaderboardParams): Promise<ApiResponse<InstitutionLeaderboardEntry[]>>;
+  getInstitutionLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<InstitutionLeaderboardEntry[]>>;
 
   /**
    * Get badges earned by the current user.
@@ -1907,7 +2258,9 @@ export interface IGamificationService {
    * @param period - Aggregation period (week, month, year).
    * @returns List of historical points.
    */
-  getReputationHistory(period?: 'week' | 'month' | 'year'): Promise<ApiResponse<ReputationHistoryPoint[]>>;
+  getReputationHistory(
+    period?: 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<ReputationHistoryPoint[]>>;
 
   /**
    * Get streak information for the current user.
@@ -1936,7 +2289,9 @@ export interface IIntegrationService {
    * @param params - Pagination parameters.
    * @returns Paginated list of webhooks.
    */
-  listWebhooks(params: PaginationParams): Promise<ApiResponse<{ webhooks: Webhook[]; total: number }>>;
+  listWebhooks(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ webhooks: Webhook[]; total: number }>>;
 
   /**
    * Get detailed webhook information.
@@ -1951,7 +2306,10 @@ export interface IIntegrationService {
    * @param data - Updated fields.
    * @returns Updated webhook.
    */
-  updateWebhook(id: string, data: UpdateWebhookRequest): Promise<ApiResponse<Webhook>>;
+  updateWebhook(
+    id: string,
+    data: UpdateWebhookRequest,
+  ): Promise<ApiResponse<Webhook>>;
 
   /**
    * Delete a webhook.
@@ -1965,7 +2323,9 @@ export interface IIntegrationService {
    * @param id - Webhook UUID.
    * @returns Test result.
    */
-  testWebhook(id: string): Promise<ApiResponse<{ success: boolean; response?: any }>>;
+  testWebhook(
+    id: string,
+  ): Promise<ApiResponse<{ success: boolean; response?: any }>>;
 
   /**
    * List delivery attempts for a webhook.
@@ -1973,7 +2333,10 @@ export interface IIntegrationService {
    * @param params - Pagination parameters.
    * @returns Paginated list of deliveries.
    */
-  listWebhookDeliveries(id: string, params: PaginationParams): Promise<ApiResponse<{ deliveries: WebhookDelivery[]; total: number }>>;
+  listWebhookDeliveries(
+    id: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ deliveries: WebhookDelivery[]; total: number }>>;
 
   /**
    * Create a new API key.
@@ -2000,7 +2363,9 @@ export interface IIntegrationService {
    * @param data - Client details.
    * @returns The created client (including client secret).
    */
-  registerOAuthClient(data: RegisterOAuthClientRequest): Promise<ApiResponse<OAuthClient>>;
+  registerOAuthClient(
+    data: RegisterOAuthClientRequest,
+  ): Promise<ApiResponse<OAuthClient>>;
 
   /**
    * List OAuth clients.
@@ -2014,7 +2379,10 @@ export interface IIntegrationService {
    * @param data - Updated fields.
    * @returns Updated client.
    */
-  updateOAuthClient(id: string, data: UpdateOAuthClientRequest): Promise<ApiResponse<OAuthClient>>;
+  updateOAuthClient(
+    id: string,
+    data: UpdateOAuthClientRequest,
+  ): Promise<ApiResponse<OAuthClient>>;
 
   /**
    * Delete an OAuth client.
@@ -2050,7 +2418,9 @@ export interface ISupportService {
    * @param params - Pagination and optional status filters.
    * @returns Paginated list of tickets.
    */
-  listTickets(params: PaginationParams & { status?: string[] }): Promise<ApiResponse<{ tickets: Ticket[]; total: number }>>;
+  listTickets(
+    params: PaginationParams & { status?: string[] },
+  ): Promise<ApiResponse<{ tickets: Ticket[]; total: number }>>;
 
   /**
    * Get detailed ticket information.
@@ -2065,7 +2435,10 @@ export interface ISupportService {
    * @param data - Reply content.
    * @returns The created message.
    */
-  replyToTicket(id: string, data: ReplyToTicketRequest): Promise<ApiResponse<TicketMessage>>;
+  replyToTicket(
+    id: string,
+    data: ReplyToTicketRequest,
+  ): Promise<ApiResponse<TicketMessage>>;
 
   /**
    * Update the status of a ticket.
@@ -2073,7 +2446,10 @@ export interface ISupportService {
    * @param data - New status and optional reason.
    * @returns Updated ticket.
    */
-  updateTicketStatus(id: string, data: UpdateTicketStatusRequest): Promise<ApiResponse<Ticket>>;
+  updateTicketStatus(
+    id: string,
+    data: UpdateTicketStatusRequest,
+  ): Promise<ApiResponse<Ticket>>;
 
   /**
    * Assign a ticket to a support agent.
@@ -2081,7 +2457,10 @@ export interface ISupportService {
    * @param data - Agent user ID.
    * @returns Updated ticket.
    */
-  assignTicket(id: string, data: AssignTicketRequest): Promise<ApiResponse<Ticket>>;
+  assignTicket(
+    id: string,
+    data: AssignTicketRequest,
+  ): Promise<ApiResponse<Ticket>>;
 
   /**
    * Get FAQ items.
@@ -2111,14 +2490,18 @@ export interface IExportService {
    * @param data - Export configuration.
    * @returns The created export job.
    */
-  requestReportsExport(data: ExportReportsRequest): Promise<ApiResponse<ExportJob>>;
+  requestReportsExport(
+    data: ExportReportsRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 
   /**
    * Request an export of bounties based on filters.
    * @param data - Export configuration.
    * @returns The created export job.
    */
-  requestBountiesExport(data: ExportBountiesRequest): Promise<ApiResponse<ExportJob>>;
+  requestBountiesExport(
+    data: ExportBountiesRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 
   /**
    * Request an export of an institution's data.
@@ -2126,14 +2509,19 @@ export interface IExportService {
    * @param data - Export configuration.
    * @returns The created export job.
    */
-  requestInstitutionExport(institutionId: string, data: ExportInstitutionRequest): Promise<ApiResponse<ExportJob>>;
+  requestInstitutionExport(
+    institutionId: string,
+    data: ExportInstitutionRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 
   /**
    * List export jobs for the current user.
    * @param params - Pagination parameters.
    * @returns Paginated list of export jobs.
    */
-  listExportJobs(params: PaginationParams): Promise<ApiResponse<{ jobs: ExportJob[]; total: number }>>;
+  listExportJobs(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ jobs: ExportJob[]; total: number }>>;
 
   /**
    * Get detailed information about an export job.
@@ -2170,42 +2558,54 @@ export interface IBulkOperationService {
    * @param data - Report IDs and new status.
    * @returns The created bulk operation job.
    */
-  bulkUpdateReportStatus(data: BulkUpdateReportStatusRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkUpdateReportStatus(
+    data: BulkUpdateReportStatusRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * Bulk assign reports to a user.
    * @param data - Report IDs and assignee.
    * @returns The created bulk operation job.
    */
-  bulkAssignReports(data: BulkAssignReportsRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkAssignReports(
+    data: BulkAssignReportsRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * Bulk approve bounties.
    * @param data - Bounty IDs and optional custom amounts.
    * @returns The created bulk operation job.
    */
-  bulkApproveBounties(data: BulkApproveBountiesRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkApproveBounties(
+    data: BulkApproveBountiesRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * Bulk initiate payments for bounties.
    * @param data - Bounty IDs and payment method.
    * @returns The created bulk operation job.
    */
-  bulkPayBounties(data: BulkPayBountiesRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkPayBounties(
+    data: BulkPayBountiesRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * Bulk verify Yemeni users (set verification level).
    * @param data - User IDs and verification level.
    * @returns The created bulk operation job.
    */
-  bulkVerifyYemeniUsers(data: BulkVerifyYemeniRequest): Promise<ApiResponse<BulkOperationJob>>;
+  bulkVerifyYemeniUsers(
+    data: BulkVerifyYemeniRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
 
   /**
    * List bulk operation jobs.
    * @param params - Pagination parameters.
    * @returns Paginated list of jobs.
    */
-  listBulkJobs(params: PaginationParams): Promise<ApiResponse<{ jobs: BulkOperationJob[]; total: number }>>;
+  listBulkJobs(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ jobs: BulkOperationJob[]; total: number }>>;
 
   /**
    * Get detailed information about a bulk operation job.
@@ -2242,7 +2642,9 @@ export interface IReportDraftService {
    * @param params - Pagination parameters.
    * @returns Paginated list of drafts.
    */
-  listDrafts(params: PaginationParams): Promise<ApiResponse<{ drafts: ReportDraft[]; total: number }>>;
+  listDrafts(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ drafts: ReportDraft[]; total: number }>>;
 
   /**
    * Get a specific draft.
@@ -2257,7 +2659,10 @@ export interface IReportDraftService {
    * @param data - Fields to update.
    * @returns Updated draft.
    */
-  updateDraft(id: string, data: UpdateDraftRequest): Promise<ApiResponse<ReportDraft>>;
+  updateDraft(
+    id: string,
+    data: UpdateDraftRequest,
+  ): Promise<ApiResponse<ReportDraft>>;
 
   /**
    * Delete a draft.
@@ -2294,42 +2699,54 @@ export interface IAnalyticsService {
    * @param params - Time range and interval.
    * @returns Time‑series data.
    */
-  getReportTrends(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getReportTrends(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
 
   /**
    * Get trend data for bounties over time.
    * @param params - Time range and interval.
    * @returns Time‑series data.
    */
-  getBountyTrends(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getBountyTrends(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
 
   /**
    * Get report counts by severity.
    * @param params - Filters (institution, program, date range).
    * @returns List of category counts.
    */
-  getReportsBySeverity(params: AnalyticsFilterParams): Promise<ApiResponse<CategoryCount[]>>;
+  getReportsBySeverity(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<CategoryCount[]>>;
 
   /**
    * Get report counts by vulnerability type.
    * @param params - Filters.
    * @returns List of category counts.
    */
-  getReportsByType(params: AnalyticsFilterParams): Promise<ApiResponse<CategoryCount[]>>;
+  getReportsByType(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<CategoryCount[]>>;
 
   /**
    * Get bounty statistics grouped by institution.
    * @param params - Filters.
    * @returns List of institution bounty stats.
    */
-  getBountiesByInstitution(params: AnalyticsFilterParams): Promise<ApiResponse<InstitutionBountyStats[]>>;
+  getBountiesByInstitution(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<InstitutionBountyStats[]>>;
 
   /**
    * Get active user counts over time.
    * @param params - Time range and interval.
    * @returns Time‑series data.
    */
-  getActiveUsers(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getActiveUsers(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
 
   /**
    * Get Yemeni compliance statistics.
@@ -2343,7 +2760,10 @@ export interface IAnalyticsService {
    * @param period - Time period (e.g., '2024-Q1').
    * @returns Performance metrics.
    */
-  getInstitutionPerformance(institutionId: string, period?: string): Promise<ApiResponse<InstitutionPerformance>>;
+  getInstitutionPerformance(
+    institutionId: string,
+    period?: string,
+  ): Promise<ApiResponse<InstitutionPerformance>>;
 
   /**
    * Get performance metrics for a specific researcher.
@@ -2351,7 +2771,10 @@ export interface IAnalyticsService {
    * @param period - Time period.
    * @returns Performance metrics.
    */
-  getResearcherPerformance(userId: string, period?: string): Promise<ApiResponse<ResearcherPerformance>>;
+  getResearcherPerformance(
+    userId: string,
+    period?: string,
+  ): Promise<ApiResponse<ResearcherPerformance>>;
 
   /**
    * Run a custom SQL query (admin only).
@@ -2381,7 +2804,9 @@ export interface ITrustSafetyService {
    * @param params - Pagination and optional type filters.
    * @returns Paginated list of moderation items.
    */
-  getModerationQueue(params: PaginationParams & { type?: string[] }): Promise<ApiResponse<{ items: ModerationItem[]; total: number }>>;
+  getModerationQueue(
+    params: PaginationParams & { type?: string[] },
+  ): Promise<ApiResponse<{ items: ModerationItem[]; total: number }>>;
 
   /**
    * Review a reported item and take action.
@@ -2389,7 +2814,10 @@ export interface ITrustSafetyService {
    * @param data - Review decision.
    * @returns Void on success.
    */
-  reviewReportedItem(id: string, data: ReviewModerationRequest): Promise<ApiResponse<void>>;
+  reviewReportedItem(
+    id: string,
+    data: ReviewModerationRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Take a moderation action (warn, suspend, ban) on a user.
@@ -2397,7 +2825,10 @@ export interface ITrustSafetyService {
    * @param data - Action details.
    * @returns Void on success.
    */
-  takeModerationAction(id: string, data: ModerationActionRequest): Promise<ApiResponse<void>>;
+  takeModerationAction(
+    id: string,
+    data: ModerationActionRequest,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Get list of users blocked by the current user.
@@ -2476,24 +2907,28 @@ export interface IUtilityService {
    * @param vector - CVSS vector.
    * @returns Score and severity.
    */
-  calculateCvss(vector: string): Promise<ApiResponse<{ score: number; severity: string }>>;
+  calculateCvss(
+    vector: string,
+  ): Promise<ApiResponse<{ score: number; severity: string }>>;
 
+  getDatabaseStatus(): Promise<
+    ApiResponse<{
+      connections: number;
+      uptime: string;
+      replicationLag?: number;
+      activeQueries?: number;
+    }>
+  >;
 
-
-  getDatabaseStatus(): Promise<ApiResponse<{
-    connections: number;
-    uptime: string;
-    replicationLag?: number;
-    activeQueries?: number;
-  }>>;
-
-  getQueueStatus(): Promise<ApiResponse<{
-    pendingJobs: number;
-    runningJobs: number;
-    failedJobs: number;
-    completedJobsLastHour: number;
-    averageJobDurationSeconds: number;
-  }>>;
+  getQueueStatus(): Promise<
+    ApiResponse<{
+      pendingJobs: number;
+      runningJobs: number;
+      failedJobs: number;
+      completedJobsLastHour: number;
+      averageJobDurationSeconds: number;
+    }>
+  >;
 }
 
 // ============================================================================
@@ -2510,7 +2945,10 @@ export interface IBackupService {
    * @param userId - UUID of the user creating the schedule.
    * @returns The created schedule.
    */
-  createSchedule(data: CreateBackupScheduleRequest, userId: string): Promise<ApiResponse<BackupSchedule>>;
+  createSchedule(
+    data: CreateBackupScheduleRequest,
+    userId: string,
+  ): Promise<ApiResponse<BackupSchedule>>;
 
   /**
    * Update an existing backup schedule.
@@ -2519,7 +2957,11 @@ export interface IBackupService {
    * @param userId - UUID of the user updating.
    * @returns Updated schedule.
    */
-  updateSchedule(scheduleId: string, data: UpdateBackupScheduleRequest, userId: string): Promise<ApiResponse<BackupSchedule>>;
+  updateSchedule(
+    scheduleId: string,
+    data: UpdateBackupScheduleRequest,
+    userId: string,
+  ): Promise<ApiResponse<BackupSchedule>>;
 
   /**
    * Delete a backup schedule.
@@ -2540,7 +2982,9 @@ export interface IBackupService {
    * @param params - Pagination and filters.
    * @returns Paginated list of schedules.
    */
-  listSchedules(params: ListBackupSchedulesParams): Promise<ApiResponse<{ schedules: BackupSchedule[]; total: number }>>;
+  listSchedules(
+    params: ListBackupSchedulesParams,
+  ): Promise<ApiResponse<{ schedules: BackupSchedule[]; total: number }>>;
 
   /**
    * Activate or deactivate a backup schedule.
@@ -2548,7 +2992,10 @@ export interface IBackupService {
    * @param isActive - Desired active state.
    * @returns Updated schedule.
    */
-  toggleSchedule(scheduleId: string, isActive: boolean): Promise<ApiResponse<BackupSchedule>>;
+  toggleSchedule(
+    scheduleId: string,
+    isActive: boolean,
+  ): Promise<ApiResponse<BackupSchedule>>;
 
   /**
    * Trigger an immediate backup (on‑demand).
@@ -2556,14 +3003,19 @@ export interface IBackupService {
    * @param userId - UUID of the user triggering the backup.
    * @returns The created backup record.
    */
-  triggerBackup(data: TriggerBackupRequest, userId: string): Promise<ApiResponse<BackupRecord>>;
+  triggerBackup(
+    data: TriggerBackupRequest,
+    userId: string,
+  ): Promise<ApiResponse<BackupRecord>>;
 
   /**
    * List backup records with filters.
    * @param params - Pagination and filters.
    * @returns Paginated list of backup records.
    */
-  listBackups(params: ListBackupRecordsParams): Promise<ApiResponse<{ backups: BackupRecord[]; total: number }>>;
+  listBackups(
+    params: ListBackupRecordsParams,
+  ): Promise<ApiResponse<{ backups: BackupRecord[]; total: number }>>;
 
   /**
    * Get a specific backup record.
@@ -2584,7 +3036,9 @@ export interface IBackupService {
    * @param backupId - Backup UUID.
    * @returns Verification result.
    */
-  verifyBackup(backupId: string): Promise<ApiResponse<BackupVerificationResult>>;
+  verifyBackup(
+    backupId: string,
+  ): Promise<ApiResponse<BackupVerificationResult>>;
 
   /**
    * Restore a backup.
@@ -2592,14 +3046,19 @@ export interface IBackupService {
    * @param userId - UUID of the user performing the restore.
    * @returns Background job ID.
    */
-  restoreBackup(data: RestoreBackupRequest, userId: string): Promise<ApiResponse<{ jobId: string }>>;
+  restoreBackup(
+    data: RestoreBackupRequest,
+    userId: string,
+  ): Promise<ApiResponse<{ jobId: string }>>;
 
   /**
    * Get a temporary download URL for a backup file.
    * @param backupId - Backup UUID.
    * @returns Download URL with expiration.
    */
-  getBackupDownloadUrl(backupId: string): Promise<ApiResponse<{ url: string; expiresAt: string }>>;
+  getBackupDownloadUrl(
+    backupId: string,
+  ): Promise<ApiResponse<{ url: string; expiresAt: string }>>;
 }
 
 // ============================================================================
@@ -2616,7 +3075,10 @@ export interface ISecurityMonitoringService {
    * @param userId - UUID of the user creating the rule.
    * @returns The created rule.
    */
-  createAnomalyRule(data: CreateAnomalyRuleRequest, userId: string): Promise<ApiResponse<AnomalyRule>>;
+  createAnomalyRule(
+    data: CreateAnomalyRuleRequest,
+    userId: string,
+  ): Promise<ApiResponse<AnomalyRule>>;
 
   /**
    * Update an existing anomaly rule.
@@ -2625,7 +3087,11 @@ export interface ISecurityMonitoringService {
    * @param userId - UUID of the user updating.
    * @returns Updated rule.
    */
-  updateAnomalyRule(ruleId: string, data: UpdateAnomalyRuleRequest, userId: string): Promise<ApiResponse<AnomalyRule>>;
+  updateAnomalyRule(
+    ruleId: string,
+    data: UpdateAnomalyRuleRequest,
+    userId: string,
+  ): Promise<ApiResponse<AnomalyRule>>;
 
   /**
    * Delete an anomaly rule.
@@ -2646,7 +3112,9 @@ export interface ISecurityMonitoringService {
    * @param params - Pagination and filters.
    * @returns Paginated list of rules.
    */
-  listAnomalyRules(params: ListAnomalyRulesParams): Promise<ApiResponse<{ rules: AnomalyRule[]; total: number }>>;
+  listAnomalyRules(
+    params: ListAnomalyRulesParams,
+  ): Promise<ApiResponse<{ rules: AnomalyRule[]; total: number }>>;
 
   /**
    * Activate or deactivate an anomaly rule.
@@ -2654,21 +3122,28 @@ export interface ISecurityMonitoringService {
    * @param isActive - Desired active state.
    * @returns Updated rule.
    */
-  toggleAnomalyRule(ruleId: string, isActive: boolean): Promise<ApiResponse<AnomalyRule>>;
+  toggleAnomalyRule(
+    ruleId: string,
+    isActive: boolean,
+  ): Promise<ApiResponse<AnomalyRule>>;
 
   /**
    * Trigger an immediate evaluation of anomaly rules.
    * @param data - Optional rule IDs to evaluate (all active if empty).
    * @returns Background job ID.
    */
-  triggerAnomalyEvaluation(data: TriggerAnomalyEvaluationRequest): Promise<ApiResponse<{ jobId: string }>>;
+  triggerAnomalyEvaluation(
+    data: TriggerAnomalyEvaluationRequest,
+  ): Promise<ApiResponse<{ jobId: string }>>;
 
   /**
    * List security events with filters.
    * @param params - Pagination and filters.
    * @returns Paginated list of security events.
    */
-  listSecurityEvents(params: ListSecurityEventsParams): Promise<ApiResponse<{ events: SecurityEvent[]; total: number }>>;
+  listSecurityEvents(
+    params: ListSecurityEventsParams,
+  ): Promise<ApiResponse<{ events: SecurityEvent[]; total: number }>>;
 
   /**
    * Get a specific security event.
@@ -2684,7 +3159,11 @@ export interface ISecurityMonitoringService {
    * @param userId - UUID of the user updating.
    * @returns Updated event.
    */
-  updateSecurityEvent(eventId: string, data: UpdateSecurityEventRequest, userId: string): Promise<ApiResponse<SecurityEvent>>;
+  updateSecurityEvent(
+    eventId: string,
+    data: UpdateSecurityEventRequest,
+    userId: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
 
   /**
    * Acknowledge a security event (mark as being investigated).
@@ -2693,7 +3172,11 @@ export interface ISecurityMonitoringService {
    * @param userId - UUID of the user acknowledging.
    * @returns Updated event.
    */
-  acknowledgeSecurityEvent(eventId: string, data: AcknowledgeSecurityEventRequest, userId: string): Promise<ApiResponse<SecurityEvent>>;
+  acknowledgeSecurityEvent(
+    eventId: string,
+    data: AcknowledgeSecurityEventRequest,
+    userId: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
 
   /**
    * Resolve a security event.
@@ -2702,7 +3185,11 @@ export interface ISecurityMonitoringService {
    * @param userId - UUID of the user resolving.
    * @returns Updated event.
    */
-  resolveSecurityEvent(eventId: string, data: { resolutionNotes: string }, userId: string): Promise<ApiResponse<SecurityEvent>>;
+  resolveSecurityEvent(
+    eventId: string,
+    data: { resolutionNotes: string },
+    userId: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
 
   /**
    * Mark a security event as false positive.
@@ -2710,21 +3197,28 @@ export interface ISecurityMonitoringService {
    * @param reason - Reason for false positive.
    * @returns Updated event.
    */
-  markAsFalsePositive(eventId: string, reason: string): Promise<ApiResponse<SecurityEvent>>;
+  markAsFalsePositive(
+    eventId: string,
+    reason: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
 
   /**
    * Get security dashboard statistics.
    * @param period - Time period (day, week, month).
    * @returns Dashboard stats.
    */
-  getSecurityDashboardStats(period?: 'day' | 'week' | 'month'): Promise<ApiResponse<any>>;
+  getSecurityDashboardStats(
+    period?: 'day' | 'week' | 'month',
+  ): Promise<ApiResponse<any>>;
 
   /**
    * Export security events to a file.
    * @param data - Export configuration.
    * @returns Export job.
    */
-  exportSecurityEvents(data: ExportSecurityEventsRequest): Promise<ApiResponse<ExportJob>>;
+  exportSecurityEvents(
+    data: ExportSecurityEventsRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 }
 
 // ============================================================================
@@ -2741,7 +3235,10 @@ export interface IComplianceManagementService {
    * @param userId - UUID of the user creating the record.
    * @returns The created compliance record.
    */
-  createComplianceRecord(data: CreateComplianceRecordRequest, userId: string): Promise<ApiResponse<ComplianceRecord>>;
+  createComplianceRecord(
+    data: CreateComplianceRecordRequest,
+    userId: string,
+  ): Promise<ApiResponse<ComplianceRecord>>;
 
   /**
    * Update an existing compliance record.
@@ -2750,7 +3247,11 @@ export interface IComplianceManagementService {
    * @param userId - UUID of the user updating.
    * @returns Updated record.
    */
-  updateComplianceRecord(recordId: string, data: UpdateComplianceRecordRequest, userId: string): Promise<ApiResponse<ComplianceRecord>>;
+  updateComplianceRecord(
+    recordId: string,
+    data: UpdateComplianceRecordRequest,
+    userId: string,
+  ): Promise<ApiResponse<ComplianceRecord>>;
 
   /**
    * Get a specific compliance record.
@@ -2764,7 +3265,9 @@ export interface IComplianceManagementService {
    * @param params - Pagination and filters.
    * @returns Paginated list of records.
    */
-  listComplianceRecords(params: ListComplianceRecordsParams): Promise<ApiResponse<{ records: ComplianceRecord[]; total: number }>>;
+  listComplianceRecords(
+    params: ListComplianceRecordsParams,
+  ): Promise<ApiResponse<{ records: ComplianceRecord[]; total: number }>>;
 
   /**
    * Delete a compliance record.
@@ -2780,7 +3283,11 @@ export interface IComplianceManagementService {
    * @param userId - UUID of the user completing.
    * @returns Updated record.
    */
-  completeComplianceRecord(recordId: string, data: { responseData?: any; notes?: string }, userId: string): Promise<ApiResponse<ComplianceRecord>>;
+  completeComplianceRecord(
+    recordId: string,
+    data: { responseData?: any; notes?: string },
+    userId: string,
+  ): Promise<ApiResponse<ComplianceRecord>>;
 
   /**
    * Create a new data retention policy.
@@ -2788,7 +3295,10 @@ export interface IComplianceManagementService {
    * @param userId - UUID of the user creating.
    * @returns The created policy.
    */
-  createRetentionPolicy(data: CreateDataRetentionPolicyRequest, userId: string): Promise<ApiResponse<DataRetentionPolicy>>;
+  createRetentionPolicy(
+    data: CreateDataRetentionPolicyRequest,
+    userId: string,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
 
   /**
    * Update a data retention policy.
@@ -2797,7 +3307,11 @@ export interface IComplianceManagementService {
    * @param userId - UUID of the user updating.
    * @returns Updated policy.
    */
-  updateRetentionPolicy(policyId: string, data: UpdateDataRetentionPolicyRequest, userId: string): Promise<ApiResponse<DataRetentionPolicy>>;
+  updateRetentionPolicy(
+    policyId: string,
+    data: UpdateDataRetentionPolicyRequest,
+    userId: string,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
 
   /**
    * Delete a data retention policy.
@@ -2811,14 +3325,18 @@ export interface IComplianceManagementService {
    * @param policyId - Policy UUID.
    * @returns Policy details.
    */
-  getRetentionPolicy(policyId: string): Promise<ApiResponse<DataRetentionPolicy>>;
+  getRetentionPolicy(
+    policyId: string,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
 
   /**
    * List data retention policies with filters.
    * @param params - Pagination and filters.
    * @returns Paginated list of policies.
    */
-  listRetentionPolicies(params: ListDataRetentionPoliciesParams): Promise<ApiResponse<{ policies: DataRetentionPolicy[]; total: number }>>;
+  listRetentionPolicies(
+    params: ListDataRetentionPoliciesParams,
+  ): Promise<ApiResponse<{ policies: DataRetentionPolicy[]; total: number }>>;
 
   /**
    * Activate or deactivate a retention policy.
@@ -2826,7 +3344,10 @@ export interface IComplianceManagementService {
    * @param isActive - Desired active state.
    * @returns Updated policy.
    */
-  toggleRetentionPolicy(policyId: string, isActive: boolean): Promise<ApiResponse<DataRetentionPolicy>>;
+  toggleRetentionPolicy(
+    policyId: string,
+    isActive: boolean,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
 
   /**
    * Execute a retention policy immediately.
@@ -2834,7 +3355,10 @@ export interface IComplianceManagementService {
    * @param userId - UUID of the user executing.
    * @returns Background job ID and number of records affected.
    */
-  executeRetentionPolicy(data: ExecuteRetentionPolicyRequest, userId: string): Promise<ApiResponse<{ jobId: string; recordsAffected: number }>>;
+  executeRetentionPolicy(
+    data: ExecuteRetentionPolicyRequest,
+    userId: string,
+  ): Promise<ApiResponse<{ jobId: string; recordsAffected: number }>>;
 
   /**
    * Get execution history for a retention policy.
@@ -2842,7 +3366,10 @@ export interface IComplianceManagementService {
    * @param params - Pagination parameters.
    * @returns Paginated list of executions.
    */
-  getRetentionExecutionHistory(policyId: string, params: PaginationParams): Promise<ApiResponse<{ executions: any[]; total: number }>>;
+  getRetentionExecutionHistory(
+    policyId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ executions: any[]; total: number }>>;
 }
 
 // ============================================================================
@@ -2859,7 +3386,10 @@ export interface IFileUploadService {
    * @param userId - UUID of the user initiating.
    * @returns Upload session details (URL, uploadId).
    */
-  initiateUpload(data: InitiateUploadRequest, userId: string): Promise<ApiResponse<InitiateUploadResponse>>;
+  initiateUpload(
+    data: InitiateUploadRequest,
+    userId: string,
+  ): Promise<ApiResponse<InitiateUploadResponse>>;
 
   /**
    * Complete an upload after the file has been stored.
@@ -2867,7 +3397,10 @@ export interface IFileUploadService {
    * @param userId - UUID of the user completing.
    * @returns File metadata.
    */
-  completeUpload(data: CompleteUploadRequest, userId: string): Promise<ApiResponse<FileInfo>>;
+  completeUpload(
+    data: CompleteUploadRequest,
+    userId: string,
+  ): Promise<ApiResponse<FileInfo>>;
 
   /**
    * Get file metadata and a temporary download URL.
@@ -2891,14 +3424,19 @@ export interface IFileUploadService {
    * @param userId - UUID of the user listing.
    * @returns Paginated list of files.
    */
-  listFiles(params: ListFilesParams, userId: string): Promise<ApiResponse<{ files: FileInfo[]; total: number }>>;
+  listFiles(
+    params: ListFilesParams,
+    userId: string,
+  ): Promise<ApiResponse<{ files: FileInfo[]; total: number }>>;
 
   /**
    * Trigger a virus scan on a file (or get current scan status).
    * @param fileId - File UUID.
    * @returns Scan status.
    */
-  scanFile(fileId: string): Promise<ApiResponse<{ scanStatus: FileScanStatus }>>;
+  scanFile(
+    fileId: string,
+  ): Promise<ApiResponse<{ scanStatus: FileScanStatus }>>;
 
   /**
    * Get file metadata without generating a download URL.
@@ -2949,7 +3487,11 @@ export interface INotificationService {
    * @param params - Pagination and filters.
    * @returns Paginated list of notification messages.
    */
-  listNotifications(params: ListNotificationsParams): Promise<ApiResponse<{ notifications: NotificationMessage[]; total: number }>>;
+  listNotifications(
+    params: ListNotificationsParams,
+  ): Promise<
+    ApiResponse<{ notifications: NotificationMessage[]; total: number }>
+  >;
 
   /**
    * Get a specific notification message.
@@ -2976,10 +3518,17 @@ export interface INotificationService {
    * List available notification templates.
    * @returns List of template names and supported channels.
    */
-  listTemplates(): Promise<ApiResponse<Array<{ name: string; channels: NotificationChannel[] }>>>;
+  listTemplates(): Promise<
+    ApiResponse<Array<{ name: string; channels: NotificationChannel[] }>>
+  >;
 
- createTemplate(data: CreateNotificationTemplateRequest): Promise<ApiResponse<NotificationTemplate>>;
-  updateTemplate(templateKey: string, data: UpdateNotificationTemplateRequest): Promise<ApiResponse<NotificationTemplate>>;
+  createTemplate(
+    data: CreateNotificationTemplateRequest,
+  ): Promise<ApiResponse<NotificationTemplate>>;
+  updateTemplate(
+    templateKey: string,
+    data: UpdateNotificationTemplateRequest,
+  ): Promise<ApiResponse<NotificationTemplate>>;
   deleteTemplate(templateKey: string): Promise<ApiResponse<void>>;
   getTemplate(templateKey: string): Promise<ApiResponse<NotificationTemplate>>;
 }
@@ -2997,21 +3546,27 @@ export interface IPaymentGatewayService {
    * @param data - Payment details.
    * @returns Payment intent response (transaction ID, redirect URL, etc.).
    */
-  createPayment(data: CreatePaymentRequest): Promise<ApiResponse<PaymentIntentResponse>>;
+  createPayment(
+    data: CreatePaymentRequest,
+  ): Promise<ApiResponse<PaymentIntentResponse>>;
 
   /**
    * Confirm a payment (manual confirmation or webhook handling).
    * @param data - Confirmation details.
    * @returns The updated payment transaction.
    */
-  confirmPayment(data: ConfirmPaymentRequest): Promise<ApiResponse<PaymentTransactionDetail>>;
+  confirmPayment(
+    data: ConfirmPaymentRequest,
+  ): Promise<ApiResponse<PaymentTransactionDetail>>;
 
   /**
    * Get details of a payment transaction.
    * @param transactionId - Transaction UUID.
    * @returns Payment transaction details.
    */
-  getPayment(transactionId: string): Promise<ApiResponse<PaymentTransactionDetail>>;
+  getPayment(
+    transactionId: string,
+  ): Promise<ApiResponse<PaymentTransactionDetail>>;
 
   /**
    * Refund a payment (full or partial).
@@ -3019,14 +3574,21 @@ export interface IPaymentGatewayService {
    * @param data - Refund amount and reason.
    * @returns Updated transaction.
    */
-  refundPayment(transactionId: string, data: RefundPaymentRequest): Promise<ApiResponse<PaymentTransactionDetail>>;
+  refundPayment(
+    transactionId: string,
+    data: RefundPaymentRequest,
+  ): Promise<ApiResponse<PaymentTransactionDetail>>;
 
   /**
    * List payment transactions with filters.
    * @param params - Pagination and filters.
    * @returns Paginated list of transactions.
    */
-  listPayments(params: ListPaymentsParams): Promise<ApiResponse<{ payments: PaymentTransactionDetail[]; total: number }>>;
+  listPayments(
+    params: ListPaymentsParams,
+  ): Promise<
+    ApiResponse<{ payments: PaymentTransactionDetail[]; total: number }>
+  >;
 
   /**
    * Handle a webhook from a payment provider.
@@ -3035,7 +3597,11 @@ export interface IPaymentGatewayService {
    * @param headers - HTTP headers.
    * @returns Void on success.
    */
-  handleWebhook(provider: PaymentGatewayProvider, payload: any, headers: any): Promise<ApiResponse<void>>;
+  handleWebhook(
+    provider: PaymentGatewayProvider,
+    payload: any,
+    headers: any,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Get saved payment methods for a user.
@@ -3079,7 +3645,9 @@ export interface IBackgroundJobService {
    * @param params - Pagination and filters.
    * @returns Paginated list of jobs.
    */
-  listJobs(params: ListJobsParams): Promise<ApiResponse<{ jobs: JobInfo[]; total: number }>>;
+  listJobs(
+    params: ListJobsParams,
+  ): Promise<ApiResponse<{ jobs: JobInfo[]; total: number }>>;
 
   /**
    * Cancel a pending or running job.
@@ -3087,7 +3655,10 @@ export interface IBackgroundJobService {
    * @param data - Optional reason.
    * @returns Updated job info.
    */
-  cancelJob(jobId: string, data: CancelJobRequest): Promise<ApiResponse<JobInfo>>;
+  cancelJob(
+    jobId: string,
+    data: CancelJobRequest,
+  ): Promise<ApiResponse<JobInfo>>;
 
   /**
    * Retry a failed job.
@@ -3108,7 +3679,10 @@ export interface IBackgroundJobService {
    * @param params - Optional date range.
    * @returns Statistics object.
    */
-  getJobStats(params?: { fromDate?: string; toDate?: string }): Promise<ApiResponse<Record<string, any>>>;
+  getJobStats(params?: {
+    fromDate?: string;
+    toDate?: string;
+  }): Promise<ApiResponse<Record<string, any>>>;
 }
 
 // ============================================================================
@@ -3139,7 +3713,10 @@ export interface ISearchService {
    * @param entityId - Entity UUID.
    * @returns Void on success.
    */
-  indexEntity(entityType: SearchEntityType, entityId: string): Promise<ApiResponse<void>>;
+  indexEntity(
+    entityType: SearchEntityType,
+    entityId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Remove an entity from the search index.
@@ -3147,21 +3724,24 @@ export interface ISearchService {
    * @param entityId - Entity UUID.
    * @returns Void on success.
    */
-  removeFromIndex(entityType: SearchEntityType, entityId: string): Promise<ApiResponse<void>>;
+  removeFromIndex(
+    entityType: SearchEntityType,
+    entityId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Trigger a full reindex of all entities (admin only).
    * @param entities - Optional list of entity types to reindex (all if omitted).
    * @returns Background job ID.
    */
-  reindexAll(entities?: SearchEntityType[]): Promise<ApiResponse<{ jobId: string }>>;
+  reindexAll(
+    entities?: SearchEntityType[],
+  ): Promise<ApiResponse<{ jobId: string }>>;
 }
 
 // ============================================================================
 // AUDIT SERVICE INTERFACE
 // ============================================================================
-
-
 
 /**
  * Service for tamper‑proof audit logging and chain management.
@@ -3173,14 +3753,21 @@ export interface IAuditService {
    * and stores it with an incrementing block number.
    * @param entry - Audit log entry (without id, timestamp, hash, blockNumber).
    */
-  log(entry: Omit<AuditLogEntry, 'id' | 'timestamp' | 'log_hash' | 'previous_log_hash' | 'block_number'>): Promise<void>;
+  log(
+    entry: Omit<
+      AuditLogEntry,
+      'id' | 'timestamp' | 'log_hash' | 'previous_log_hash' | 'block_number'
+    >,
+  ): Promise<void>;
 
   /**
    * List audit logs with filters (admin only).
    * @param params - Pagination and filters.
    * @returns Paginated list of audit log entries.
    */
-  listLogs(params: ListAuditLogsParams): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  listLogs(
+    params: ListAuditLogsParams,
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
 
   /**
    * Get a specific audit log entry by its ID.
@@ -3201,7 +3788,11 @@ export interface IAuditService {
    * @param params - Date range and interval.
    * @returns Statistics object.
    */
-  getStats(params?: { fromDate?: string; toDate?: string; interval?: 'hour' | 'day' | 'week' | 'month' }): Promise<ApiResponse<any>>;
+  getStats(params?: {
+    fromDate?: string;
+    toDate?: string;
+    interval?: 'hour' | 'day' | 'week' | 'month';
+  }): Promise<ApiResponse<any>>;
 
   /**
    * Get audit history for a specific entity.
@@ -3210,7 +3801,11 @@ export interface IAuditService {
    * @param params - Pagination parameters.
    * @returns Paginated list of audit logs for that entity.
    */
-  getEntityHistory(entityType: AuditEntityType, entityId: string, params: PaginationParams): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  getEntityHistory(
+    entityType: AuditEntityType,
+    entityId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
 
   /**
    * Verify the integrity of the audit log hash chain over a range of blocks.
@@ -3218,7 +3813,10 @@ export interface IAuditService {
    * @param toBlock - Ending block number (optional, defaults to latest).
    * @returns Verification result.
    */
-  verifyChain(fromBlock?: number, toBlock?: number): Promise<ApiResponse<AuditChainVerificationResult>>;
+  verifyChain(
+    fromBlock?: number,
+    toBlock?: number,
+  ): Promise<ApiResponse<AuditChainVerificationResult>>;
 
   /**
    * Get the latest block (tip) of the audit log chain.
@@ -3232,7 +3830,10 @@ export interface IAuditService {
    * @param toBlock - Ending block number (inclusive).
    * @returns Array of audit log entries in block order.
    */
-  getChainSegment(fromBlock: number, toBlock: number): Promise<ApiResponse<AuditLogEntry[]>>;
+  getChainSegment(
+    fromBlock: number,
+    toBlock: number,
+  ): Promise<ApiResponse<AuditLogEntry[]>>;
 
   /**
    * Recompute and re‑index the hash chain (admin only). Useful if hashes were corrupted
@@ -3243,14 +3844,25 @@ export interface IAuditService {
   reindexChain(startBlock?: number): Promise<ApiResponse<{ jobId: string }>>;
 }
 
-
 export interface IEncryptionKeyService {
-  listKeys(params?: PaginationParams & { state?: string }): Promise<ApiResponse<{ keys: EncryptionKeyReference[]; total: number }>>;
+  listKeys(
+    params?: PaginationParams & { state?: string },
+  ): Promise<ApiResponse<{ keys: EncryptionKeyReference[]; total: number }>>;
   getKey(keyId: string): Promise<ApiResponse<EncryptionKeyReference>>;
-  createKeyReference(data: CreateKeyReferenceRequest): Promise<ApiResponse<EncryptionKeyReference>>;
-  updateKeyReference(keyId: string, data: UpdateKeyReferenceRequest): Promise<ApiResponse<EncryptionKeyReference>>;
-  rotateKey(keyId: string, data: { reason?: string }): Promise<ApiResponse<EncryptionKeyReference>>;
+  createKeyReference(
+    data: CreateKeyReferenceRequest,
+  ): Promise<ApiResponse<EncryptionKeyReference>>;
+  updateKeyReference(
+    keyId: string,
+    data: UpdateKeyReferenceRequest,
+  ): Promise<ApiResponse<EncryptionKeyReference>>;
+  rotateKey(
+    keyId: string,
+    data: { reason?: string },
+  ): Promise<ApiResponse<EncryptionKeyReference>>;
   activateKey(keyId: string): Promise<ApiResponse<EncryptionKeyReference>>;
   deactivateKey(keyId: string): Promise<ApiResponse<EncryptionKeyReference>>;
-  getKeyUsageStats(keyId: string): Promise<ApiResponse<{ encryptedTables: string[]; lastUsedAt?: string }>>;
+  getKeyUsageStats(
+    keyId: string,
+  ): Promise<ApiResponse<{ encryptedTables: string[]; lastUsedAt?: string }>>;
 }

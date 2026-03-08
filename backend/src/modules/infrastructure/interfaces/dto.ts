@@ -102,7 +102,6 @@ export class DateRange {
 // AUTHENTICATION DTOs
 // ============================================================================
 
-
 export class BackupSchedule {
   id: string;
   scheduleName: string;
@@ -151,7 +150,6 @@ export class BackupRecord {
   createdAt: string;
 }
 
-
 export class RegisterRequest {
   @IsString()
   @MinLength(3)
@@ -176,10 +174,9 @@ export class RegisterRequest {
   @MinLength(8)
   confirmPassword: string;
 
-
-@ValidateIf(o => o.password !== o.confirmPassword)
-@Matches(/^(?!.*$)/, { message: 'Passwords do not match' }) // hack to always fail if condition true
-passwordMatch?: never;
+  @ValidateIf((o) => o.password !== o.confirmPassword)
+  @Matches(/^(?!.*$)/, { message: 'Passwords do not match' }) // hack to always fail if condition true
+  passwordMatch?: never;
 
   @IsOptional()
   @IsPhoneNumber()
@@ -2891,7 +2888,6 @@ export class CancelJobRequest {
   reason?: string;
 }
 
-
 export class SearchRequest {
   @IsString()
   @MinLength(2)
@@ -2936,7 +2932,6 @@ export class SearchRequest {
   sortOrder?: 'asc' | 'desc';
 }
 
-
 export class SuggestRequest {
   @IsString()
   @MinLength(2)
@@ -2954,8 +2949,6 @@ export class SuggestRequest {
   @Max(20)
   limit?: number = 10;
 }
-
-
 
 export class ListAuditLogsParams extends PaginationParams {
   @IsOptional()
@@ -3041,8 +3034,6 @@ export class CreatePaymentRequest {
   @IsUrl()
   cancelUrl?: string;
 }
-
-
 
 export class RefundPaymentRequest {
   @IsUUID()
@@ -3302,7 +3293,6 @@ export class RestoreBackupRequest {
   @MaxLength(1000)
   notes?: string;
 }
-
 
 // ============================================================================
 // ADDITIONAL SERVICES - SECURITY MONITORING SERVICE
@@ -3762,8 +3752,6 @@ export class ListComplianceRecordsParams extends PaginationParams {
   @IsDateString()
   dueBefore?: string;
 }
-
-
 
 export class LeaderboardParams {
   @IsOptional()

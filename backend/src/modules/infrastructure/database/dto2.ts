@@ -186,7 +186,11 @@ export class ApiResponse<T = any> {
     return new ApiResponse<T>(true, data, undefined, meta);
   }
 
-  static error(code: string, message: string, details?: any): ApiResponse<never> {
+  static error(
+    code: string,
+    message: string,
+    details?: any,
+  ): ApiResponse<never> {
     return new ApiResponse<never>(false, undefined, { code, message, details });
   }
 }
@@ -240,9 +244,12 @@ export class RegisterRequest {
   @IsString()
   @MinLength(8)
   @MaxLength(100)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, {
-    message: 'Password too weak',
-  })
+  @Matches(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+    {
+      message: 'Password too weak',
+    },
+  )
   password: string;
 
   @IsString()
@@ -777,7 +784,6 @@ export class UpdateInstitutionRequest {
   yemeniBankAccount?: string;
 }
 
-
 export class MemberPermissions {
   @IsOptional()
   @IsBoolean()
@@ -849,7 +855,6 @@ export class UpdateMemberRequest {
   permissions?: MemberPermissions;
 }
 
-
 export class VerificationDocument {
   @IsString()
   type: string;
@@ -870,7 +875,6 @@ export class VerificationRequest {
   @MaxLength(1000)
   notes?: string;
 }
-
 
 // ============================================================================
 // PROGRAM DTOs
@@ -1492,7 +1496,12 @@ export class UpdateReportRequest {
 
 export class TriageReportRequest {
   @IsEnum(ReportStatus)
-  status: ReportStatus.TRIAGED | ReportStatus.ACCEPTED | ReportStatus.REJECTED | ReportStatus.DUPLICATE | ReportStatus.INFORMATIVE;
+  status:
+    | ReportStatus.TRIAGED
+    | ReportStatus.ACCEPTED
+    | ReportStatus.REJECTED
+    | ReportStatus.DUPLICATE
+    | ReportStatus.INFORMATIVE;
 
   @IsOptional()
   @IsEnum(Severity)
@@ -1859,8 +1868,17 @@ export class RegulatoryReportPeriod {
 }
 
 export class GenerateRegulatoryReportRequest {
-  @IsIn(['MONTHLY_TRANSACTIONS', 'QUARTERLY_COMPLIANCE', 'ANNUAL_AUDIT', 'SUSPICIOUS_ACTIVITY'])
-  type: 'MONTHLY_TRANSACTIONS' | 'QUARTERLY_COMPLIANCE' | 'ANNUAL_AUDIT' | 'SUSPICIOUS_ACTIVITY';
+  @IsIn([
+    'MONTHLY_TRANSACTIONS',
+    'QUARTERLY_COMPLIANCE',
+    'ANNUAL_AUDIT',
+    'SUSPICIOUS_ACTIVITY',
+  ])
+  type:
+    | 'MONTHLY_TRANSACTIONS'
+    | 'QUARTERLY_COMPLIANCE'
+    | 'ANNUAL_AUDIT'
+    | 'SUSPICIOUS_ACTIVITY';
 
   @ValidateNested()
   @Type(() => RegulatoryReportPeriod)
@@ -2089,8 +2107,17 @@ export class EscalateDisputeRequest {
 }
 
 export class ResolveDisputeRequest {
-  @IsIn(['IN_FAVOR_OF_REPORTER', 'IN_FAVOR_OF_INSTITUTION', 'COMPROMISE', 'DISMISSED'])
-  resolution: 'IN_FAVOR_OF_REPORTER' | 'IN_FAVOR_OF_INSTITUTION' | 'COMPROMISE' | 'DISMISSED';
+  @IsIn([
+    'IN_FAVOR_OF_REPORTER',
+    'IN_FAVOR_OF_INSTITUTION',
+    'COMPROMISE',
+    'DISMISSED',
+  ])
+  resolution:
+    | 'IN_FAVOR_OF_REPORTER'
+    | 'IN_FAVOR_OF_INSTITUTION'
+    | 'COMPROMISE'
+    | 'DISMISSED';
 
   @IsString()
   @MaxLength(2000)
@@ -2418,8 +2445,6 @@ export class BulkAssignReportsRequest {
   institutionId: string;
 }
 
-
-
 export class BulkApproveBountiesRequest {
   @IsArray()
   @IsUUID('all', { each: true })
@@ -2657,7 +2682,12 @@ export class ReviewModerationRequest {
 
   @IsOptional()
   @IsIn(['DISMISS', 'WARN_USER', 'DELETE_CONTENT', 'SUSPEND_USER', 'BAN_USER'])
-  action?: 'DISMISS' | 'WARN_USER' | 'DELETE_CONTENT' | 'SUSPEND_USER' | 'BAN_USER';
+  action?:
+    | 'DISMISS'
+    | 'WARN_USER'
+    | 'DELETE_CONTENT'
+    | 'SUSPEND_USER'
+    | 'BAN_USER';
 
   @IsOptional()
   @IsObject()
@@ -2683,7 +2713,6 @@ export class ModerationActionRequest {
   notifyUser?: boolean;
 }
 
-
 export class ComplianceDocument {
   @IsString()
   type: string;
@@ -2691,7 +2720,6 @@ export class ComplianceDocument {
   @IsString()
   fileId: string;
 }
-
 
 export enum FileCategory {
   AVATAR = 'AVATAR',
@@ -2788,7 +2816,6 @@ export class ListFilesParams extends PaginationParams {
   @IsDateString()
   toDate?: string;
 }
-
 
 export enum NotificationChannel {
   EMAIL = 'EMAIL',
@@ -2956,10 +2983,6 @@ export class ListNotificationsParams extends PaginationParams {
   toDate?: string;
 }
 
-
-
-
-
 export enum JobType {
   EXPORT_REPORTS = 'EXPORT_REPORTS',
   EXPORT_BOUNTIES = 'EXPORT_BOUNTIES',
@@ -3061,7 +3084,6 @@ export class CancelJobRequest {
   reason?: string;
 }
 
-
 export enum SearchEntityType {
   REPORT = 'REPORT',
   USER = 'USER',
@@ -3159,8 +3181,6 @@ export class Suggestion {
   score: number;
 }
 
-
-
 export enum AuditAction {
   CREATE = 'CREATE',
   UPDATE = 'UPDATE',
@@ -3196,7 +3216,6 @@ export enum AuditEntityType {
   CONFIG = 'CONFIG',
   OTHER = 'OTHER',
 }
-
 
 export class ListAuditLogsParams extends PaginationParams {
   @IsOptional()
@@ -3247,14 +3266,6 @@ export class ExportAuditLogsRequest {
   @IsBoolean()
   emailWhenReady?: boolean;
 }
-
-
-
-
-
-
-
-
 
 export enum PaymentGatewayProvider {
   BANK_YEMEN = 'BANK_YEMEN',
@@ -3318,7 +3329,6 @@ export class PaymentIntentResponse {
   expiresAt?: string;
 }
 
-
 export class RefundPaymentRequest {
   @IsUUID()
   transactionId: string;
@@ -3379,7 +3389,6 @@ export class ListPaymentsParams extends PaginationParams {
   @IsUUID()
   relatedEntityId?: string;
 }
-
 
 // ============================================================================
 // ADDITIONAL SERVICES - BACKUP & RESTORE SERVICE
@@ -3678,23 +3687,47 @@ export class BackupVerificationResult {
 
 export interface IBackupService {
   // Schedules
-  createSchedule(data: CreateBackupScheduleRequest, userId: string): Promise<ApiResponse<BackupSchedule>>;
-  updateSchedule(scheduleId: string, data: UpdateBackupScheduleRequest, userId: string): Promise<ApiResponse<BackupSchedule>>;
+  createSchedule(
+    data: CreateBackupScheduleRequest,
+    userId: string,
+  ): Promise<ApiResponse<BackupSchedule>>;
+  updateSchedule(
+    scheduleId: string,
+    data: UpdateBackupScheduleRequest,
+    userId: string,
+  ): Promise<ApiResponse<BackupSchedule>>;
   deleteSchedule(scheduleId: string): Promise<ApiResponse<void>>;
   getSchedule(scheduleId: string): Promise<ApiResponse<BackupSchedule>>;
-  listSchedules(params: ListBackupSchedulesParams): Promise<ApiResponse<{ schedules: BackupSchedule[]; total: number }>>;
-  toggleSchedule(scheduleId: string, isActive: boolean): Promise<ApiResponse<BackupSchedule>>;
+  listSchedules(
+    params: ListBackupSchedulesParams,
+  ): Promise<ApiResponse<{ schedules: BackupSchedule[]; total: number }>>;
+  toggleSchedule(
+    scheduleId: string,
+    isActive: boolean,
+  ): Promise<ApiResponse<BackupSchedule>>;
 
   // Backups
-  triggerBackup(data: TriggerBackupRequest, userId: string): Promise<ApiResponse<BackupRecord>>;
-  listBackups(params: ListBackupRecordsParams): Promise<ApiResponse<{ backups: BackupRecord[]; total: number }>>;
+  triggerBackup(
+    data: TriggerBackupRequest,
+    userId: string,
+  ): Promise<ApiResponse<BackupRecord>>;
+  listBackups(
+    params: ListBackupRecordsParams,
+  ): Promise<ApiResponse<{ backups: BackupRecord[]; total: number }>>;
   getBackup(backupId: string): Promise<ApiResponse<BackupRecord>>;
   deleteBackup(backupId: string): Promise<ApiResponse<void>>;
-  verifyBackup(backupId: string): Promise<ApiResponse<BackupVerificationResult>>;
-  restoreBackup(data: RestoreBackupRequest, userId: string): Promise<ApiResponse<{ jobId: string }>>;
+  verifyBackup(
+    backupId: string,
+  ): Promise<ApiResponse<BackupVerificationResult>>;
+  restoreBackup(
+    data: RestoreBackupRequest,
+    userId: string,
+  ): Promise<ApiResponse<{ jobId: string }>>;
 
   // Download
-  getBackupDownloadUrl(backupId: string): Promise<ApiResponse<{ url: string; expiresAt: string }>>;
+  getBackupDownloadUrl(
+    backupId: string,
+  ): Promise<ApiResponse<{ url: string; expiresAt: string }>>;
 }
 
 // ============================================================================
@@ -4023,25 +4056,60 @@ export class ExportSecurityEventsRequest {
 }
 export interface ISecurityMonitoringService {
   // Anomaly Rules
-  createAnomalyRule(data: CreateAnomalyRuleRequest, userId: string): Promise<ApiResponse<AnomalyRule>>;
-  updateAnomalyRule(ruleId: string, data: UpdateAnomalyRuleRequest, userId: string): Promise<ApiResponse<AnomalyRule>>;
+  createAnomalyRule(
+    data: CreateAnomalyRuleRequest,
+    userId: string,
+  ): Promise<ApiResponse<AnomalyRule>>;
+  updateAnomalyRule(
+    ruleId: string,
+    data: UpdateAnomalyRuleRequest,
+    userId: string,
+  ): Promise<ApiResponse<AnomalyRule>>;
   deleteAnomalyRule(ruleId: string): Promise<ApiResponse<void>>;
   getAnomalyRule(ruleId: string): Promise<ApiResponse<AnomalyRule>>;
-  listAnomalyRules(params: ListAnomalyRulesParams): Promise<ApiResponse<{ rules: AnomalyRule[]; total: number }>>;
-  toggleAnomalyRule(ruleId: string, isActive: boolean): Promise<ApiResponse<AnomalyRule>>;
-  triggerAnomalyEvaluation(data: TriggerAnomalyEvaluationRequest): Promise<ApiResponse<{ jobId: string }>>;
+  listAnomalyRules(
+    params: ListAnomalyRulesParams,
+  ): Promise<ApiResponse<{ rules: AnomalyRule[]; total: number }>>;
+  toggleAnomalyRule(
+    ruleId: string,
+    isActive: boolean,
+  ): Promise<ApiResponse<AnomalyRule>>;
+  triggerAnomalyEvaluation(
+    data: TriggerAnomalyEvaluationRequest,
+  ): Promise<ApiResponse<{ jobId: string }>>;
 
   // Security Events
-  listSecurityEvents(params: ListSecurityEventsParams): Promise<ApiResponse<{ events: SecurityEvent[]; total: number }>>;
+  listSecurityEvents(
+    params: ListSecurityEventsParams,
+  ): Promise<ApiResponse<{ events: SecurityEvent[]; total: number }>>;
   getSecurityEvent(eventId: string): Promise<ApiResponse<SecurityEvent>>;
-  updateSecurityEvent(eventId: string, data: UpdateSecurityEventRequest, userId: string): Promise<ApiResponse<SecurityEvent>>;
-  acknowledgeSecurityEvent(eventId: string, data: AcknowledgeSecurityEventRequest, userId: string): Promise<ApiResponse<SecurityEvent>>;
-  resolveSecurityEvent(eventId: string, data: { resolutionNotes: string }, userId: string): Promise<ApiResponse<SecurityEvent>>;
-  markAsFalsePositive(eventId: string, reason: string): Promise<ApiResponse<SecurityEvent>>;
+  updateSecurityEvent(
+    eventId: string,
+    data: UpdateSecurityEventRequest,
+    userId: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
+  acknowledgeSecurityEvent(
+    eventId: string,
+    data: AcknowledgeSecurityEventRequest,
+    userId: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
+  resolveSecurityEvent(
+    eventId: string,
+    data: { resolutionNotes: string },
+    userId: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
+  markAsFalsePositive(
+    eventId: string,
+    reason: string,
+  ): Promise<ApiResponse<SecurityEvent>>;
 
   // Stats / Dashboard
-  getSecurityDashboardStats(period?: 'day' | 'week' | 'month'): Promise<ApiResponse<any>>;
-  exportSecurityEvents(data: ExportSecurityEventsRequest): Promise<ApiResponse<ExportJob>>;
+  getSecurityDashboardStats(
+    period?: 'day' | 'week' | 'month',
+  ): Promise<ApiResponse<any>>;
+  exportSecurityEvents(
+    data: ExportSecurityEventsRequest,
+  ): Promise<ApiResponse<ExportJob>>;
 }
 
 // ============================================================================
@@ -4347,22 +4415,55 @@ export class ExecuteRetentionPolicyRequest {
 
 export interface IComplianceManagementService {
   // Compliance Records
-  createComplianceRecord(data: CreateComplianceRecordRequest, userId: string): Promise<ApiResponse<ComplianceRecord>>;
-  updateComplianceRecord(recordId: string, data: UpdateComplianceRecordRequest, userId: string): Promise<ApiResponse<ComplianceRecord>>;
+  createComplianceRecord(
+    data: CreateComplianceRecordRequest,
+    userId: string,
+  ): Promise<ApiResponse<ComplianceRecord>>;
+  updateComplianceRecord(
+    recordId: string,
+    data: UpdateComplianceRecordRequest,
+    userId: string,
+  ): Promise<ApiResponse<ComplianceRecord>>;
   getComplianceRecord(recordId: string): Promise<ApiResponse<ComplianceRecord>>;
-  listComplianceRecords(params: ListComplianceRecordsParams): Promise<ApiResponse<{ records: ComplianceRecord[]; total: number }>>;
+  listComplianceRecords(
+    params: ListComplianceRecordsParams,
+  ): Promise<ApiResponse<{ records: ComplianceRecord[]; total: number }>>;
   deleteComplianceRecord(recordId: string): Promise<ApiResponse<void>>;
-  completeComplianceRecord(recordId: string, data: { responseData?: any; notes?: string }, userId: string): Promise<ApiResponse<ComplianceRecord>>;
+  completeComplianceRecord(
+    recordId: string,
+    data: { responseData?: any; notes?: string },
+    userId: string,
+  ): Promise<ApiResponse<ComplianceRecord>>;
 
   // Data Retention Policies
-  createRetentionPolicy(data: CreateDataRetentionPolicyRequest, userId: string): Promise<ApiResponse<DataRetentionPolicy>>;
-  updateRetentionPolicy(policyId: string, data: UpdateDataRetentionPolicyRequest, userId: string): Promise<ApiResponse<DataRetentionPolicy>>;
+  createRetentionPolicy(
+    data: CreateDataRetentionPolicyRequest,
+    userId: string,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
+  updateRetentionPolicy(
+    policyId: string,
+    data: UpdateDataRetentionPolicyRequest,
+    userId: string,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
   deleteRetentionPolicy(policyId: string): Promise<ApiResponse<void>>;
-  getRetentionPolicy(policyId: string): Promise<ApiResponse<DataRetentionPolicy>>;
-  listRetentionPolicies(params: ListDataRetentionPoliciesParams): Promise<ApiResponse<{ policies: DataRetentionPolicy[]; total: number }>>;
-  toggleRetentionPolicy(policyId: string, isActive: boolean): Promise<ApiResponse<DataRetentionPolicy>>;
-  executeRetentionPolicy(data: ExecuteRetentionPolicyRequest, userId: string): Promise<ApiResponse<{ jobId: string; recordsAffected: number }>>;
-  getRetentionExecutionHistory(policyId: string, params: PaginationParams): Promise<ApiResponse<{ executions: any[]; total: number }>>;
+  getRetentionPolicy(
+    policyId: string,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
+  listRetentionPolicies(
+    params: ListDataRetentionPoliciesParams,
+  ): Promise<ApiResponse<{ policies: DataRetentionPolicy[]; total: number }>>;
+  toggleRetentionPolicy(
+    policyId: string,
+    isActive: boolean,
+  ): Promise<ApiResponse<DataRetentionPolicy>>;
+  executeRetentionPolicy(
+    data: ExecuteRetentionPolicyRequest,
+    userId: string,
+  ): Promise<ApiResponse<{ jobId: string; recordsAffected: number }>>;
+  getRetentionExecutionHistory(
+    policyId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ executions: any[]; total: number }>>;
 }
 
 // ============================================================================
@@ -4380,7 +4481,12 @@ export interface UserProfile {
   governorate?: string;
   city?: string;
   yemeniVerified: boolean;
-  yemeniVerificationLevel: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  yemeniVerificationLevel:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
   isYemeniStudent: boolean;
   isYemeniAcademic: boolean;
   isYemeniProfessional: boolean;
@@ -4837,7 +4943,12 @@ export interface UserStats {
 
 export interface ActivityItem {
   id: string;
-  type: 'report_submitted' | 'report_updated' | 'comment_added' | 'bounty_received' | 'status_changed';
+  type:
+    | 'report_submitted'
+    | 'report_updated'
+    | 'comment_added'
+    | 'bounty_received'
+    | 'status_changed';
   description: string;
   descriptionArabic?: string;
   timestamp: string;
@@ -4946,8 +5057,18 @@ export interface GlobalBountyStats {
   currency: string;
   averageBounty: number;
   byMonth: Array<{ month: string; count: number; amount: number }>;
-  byInstitution: Array<{ institutionId: string; institutionName: string; count: number; amount: number }>;
-  byResearcher: Array<{ researcherId: string; username: string; count: number; amount: number }>;
+  byInstitution: Array<{
+    institutionId: string;
+    institutionName: string;
+    count: number;
+    amount: number;
+  }>;
+  byResearcher: Array<{
+    researcherId: string;
+    username: string;
+    count: number;
+    amount: number;
+  }>;
   bySeverity: Record<string, { count: number; amount: number }>;
 }
 
@@ -5559,7 +5680,12 @@ export interface InstitutionPerformance {
   totalBountiesPaid: number;
   averageBountyAmount: number;
   researcherSatisfaction?: number;
-  topResearchers: Array<{ userId: string; username: string; reports: number; bounties: number }>;
+  topResearchers: Array<{
+    userId: string;
+    username: string;
+    reports: number;
+    bounties: number;
+  }>;
 }
 
 export interface ResearcherPerformance {
@@ -5571,7 +5697,12 @@ export interface ResearcherPerformance {
   totalBountiesEarned: number;
   averageBountyPerReport: number;
   averageSeverity: string;
-  topInstitutions: Array<{ institutionId: string; name: string; reports: number; bounties: number }>;
+  topInstitutions: Array<{
+    institutionId: string;
+    name: string;
+    reports: number;
+    bounties: number;
+  }>;
 }
 
 export interface ModerationItem {
@@ -5665,7 +5796,12 @@ export interface RoleInterface {
   isDefaultRole: boolean;
   precedenceLevel: number;
   requiresYemeniVerification: boolean;
-  verificationLevelRequired: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  verificationLevelRequired:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -5697,7 +5833,12 @@ export interface CreateRoleRequest {
   isDefaultRole?: boolean;
   precedenceLevel?: number;
   requiresYemeniVerification?: boolean;
-  verificationLevelRequired?: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  verificationLevelRequired?:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
 }
 
 export interface UpdateRoleRequest {
@@ -5709,7 +5850,12 @@ export interface UpdateRoleRequest {
   isDefaultRole?: boolean;
   precedenceLevel?: number;
   requiresYemeniVerification?: boolean;
-  verificationLevelRequired?: 'NONE' | 'BASIC' | 'ACADEMIC' | 'FULL' | 'GOVERNMENT';
+  verificationLevelRequired?:
+    | 'NONE'
+    | 'BASIC'
+    | 'ACADEMIC'
+    | 'FULL'
+    | 'GOVERNMENT';
   isActive?: boolean;
 }
 
@@ -5725,36 +5871,131 @@ export interface LeaderboardParams {
   category?: 'bounties' | 'reports' | 'acceptance_rate' | 'reputation';
 }
 
-
 export interface IAuthorizationService {
-  checkPermission(userId: string, permission: string, scope?: AuthorizationScope): Promise<boolean>;
-  hasAnyPermission(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean>;
-  hasAllPermissions(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean>;
-  getUserPermissions(userId: string, scope?: AuthorizationScope): Promise<string[]>;
-  assignRoleToUser(userId: string, roleId: string, assignorId: string, options?: RoleAssignmentOptions): Promise<void>;
-  removeRoleFromUser(userId: string, roleId: string, revokerId: string, scope?: AuthorizationScope): Promise<void>;
-  getUserRoles(userId: string, scope?: AuthorizationScope): Promise<UserRoleAssignment[]>;
-  hasRole(userId: string, roleCode: string, scope?: AuthorizationScope): Promise<boolean>;
-  getUsersWithRole(roleId: string, scope?: AuthorizationScope): Promise<string[]>;
-  grantUserPermission(userId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void>;
-  revokeUserPermission(userId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void>;
-  assignPermissionToRole(roleId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void>;
-  removePermissionFromRole(roleId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void>;
-  getRolePermissions(roleId: string, scope?: AuthorizationScope): Promise<PermissionInterface[]>;
-  checkResourcePermission(userId: string, resourceOwnerId: string, permissionAny: string, permissionOwn: string, scope?: AuthorizationScope): Promise<boolean>;
+  checkPermission(
+    userId: string,
+    permission: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
+  hasAnyPermission(
+    userId: string,
+    permissions: string[],
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
+  hasAllPermissions(
+    userId: string,
+    permissions: string[],
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
+  getUserPermissions(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<string[]>;
+  assignRoleToUser(
+    userId: string,
+    roleId: string,
+    assignorId: string,
+    options?: RoleAssignmentOptions,
+  ): Promise<void>;
+  removeRoleFromUser(
+    userId: string,
+    roleId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void>;
+  getUserRoles(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<UserRoleAssignment[]>;
+  hasRole(
+    userId: string,
+    roleCode: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
+  getUsersWithRole(
+    roleId: string,
+    scope?: AuthorizationScope,
+  ): Promise<string[]>;
+  grantUserPermission(
+    userId: string,
+    permissionId: string,
+    grantorId: string,
+    options?: PermissionGrantOptions,
+  ): Promise<void>;
+  revokeUserPermission(
+    userId: string,
+    permissionId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void>;
+  assignPermissionToRole(
+    roleId: string,
+    permissionId: string,
+    grantorId: string,
+    options?: PermissionGrantOptions,
+  ): Promise<void>;
+  removePermissionFromRole(
+    roleId: string,
+    permissionId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void>;
+  getRolePermissions(
+    roleId: string,
+    scope?: AuthorizationScope,
+  ): Promise<PermissionInterface[]>;
+  checkResourcePermission(
+    userId: string,
+    resourceOwnerId: string,
+    permissionAny: string,
+    permissionOwn: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean>;
   listPermissions(filters?: PermissionFilters): Promise<PermissionInterface[]>;
   listRoles(filters?: RoleFilters): Promise<RoleInterface[]>;
-  createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface>;
-  updateRole(roleId: string, data: UpdateRoleRequest, updaterId: string): Promise<RoleInterface>;
+  createRole(
+    data: CreateRoleRequest,
+    creatorId: string,
+  ): Promise<RoleInterface>;
+  updateRole(
+    roleId: string,
+    data: UpdateRoleRequest,
+    updaterId: string,
+  ): Promise<RoleInterface>;
   deleteRole(roleId: string, deleterId: string): Promise<void>;
-  setRoleInheritance(roleId: string, inheritsFromRoleId: string | null, updaterId: string): Promise<void>;
+  setRoleInheritance(
+    roleId: string,
+    inheritsFromRoleId: string | null,
+    updaterId: string,
+  ): Promise<void>;
   getRoleInheritance(roleId: string): Promise<RoleInheritance>;
-  assignProgramRole(userId: string, roleId: string, programId: string, assignorId: string, options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>): Promise<void>;
-  removeProgramRole(userId: string, roleId: string, programId: string, revokerId: string): Promise<void>;
+  assignProgramRole(
+    userId: string,
+    roleId: string,
+    programId: string,
+    assignorId: string,
+    options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>,
+  ): Promise<void>;
+  removeProgramRole(
+    userId: string,
+    roleId: string,
+    programId: string,
+    revokerId: string,
+  ): Promise<void>;
   getUsersWithProgramRole(roleId: string, programId: string): Promise<string[]>;
-  getUserProgramRoles(userId: string, programId: string): Promise<UserRoleAssignment[]>;
-  checkProgramPermission(userId: string, permission: string, programId: string): Promise<boolean>;
-  getUserProgramPermissions(userId: string, programId: string): Promise<string[]>;
+  getUserProgramRoles(
+    userId: string,
+    programId: string,
+  ): Promise<UserRoleAssignment[]>;
+  checkProgramPermission(
+    userId: string,
+    permission: string,
+    programId: string,
+  ): Promise<boolean>;
+  getUserProgramPermissions(
+    userId: string,
+    programId: string,
+  ): Promise<string[]>;
   isProgramRole(roleId: string): Promise<boolean>;
   getProgramRoles(): Promise<RoleInterface[]>;
   canManageProgram(userId: string, programId: string): Promise<boolean>;
@@ -5769,19 +6010,29 @@ export interface IAuthorizationService {
 // ============================================================================
 
 export interface IAuthService {
-  register(data: RegisterRequest, ip?: string, userAgent?: string): Promise<ApiResponse<AuthResponse>>;
+  register(
+    data: RegisterRequest,
+    ip?: string,
+    userAgent?: string,
+  ): Promise<ApiResponse<AuthResponse>>;
   login(data: LoginRequest): Promise<ApiResponse<AuthResponse>>;
-  refreshToken(data: RefreshTokenRequest): Promise<ApiResponse<{ token: string; refreshToken: string }>>;
+  refreshToken(
+    data: RefreshTokenRequest,
+  ): Promise<ApiResponse<{ token: string; refreshToken: string }>>;
   logout(): Promise<ApiResponse<void>>;
   changePassword(data: ChangePasswordRequest): Promise<ApiResponse<void>>;
   forgotPassword(data: ForgotPasswordRequest): Promise<ApiResponse<void>>;
   resetPassword(data: ResetPasswordRequest): Promise<ApiResponse<void>>;
   verifyEmail(data: VerifyEmailRequest): Promise<ApiResponse<void>>;
-  resendVerification(data: ResendVerificationRequest): Promise<ApiResponse<void>>;
+  resendVerification(
+    data: ResendVerificationRequest,
+  ): Promise<ApiResponse<void>>;
   setupMfa(data: SetupMfaRequest): Promise<ApiResponse<MfaSetupResponse>>;
   verifyMfa(data: VerifyMfaRequest): Promise<ApiResponse<void>>;
   disableMfa(data: DisableMfaRequest): Promise<ApiResponse<void>>;
-  generateBackupCodes(data: GenerateBackupCodesRequest): Promise<ApiResponse<{ codes: string[] }>>;
+  generateBackupCodes(
+    data: GenerateBackupCodesRequest,
+  ): Promise<ApiResponse<{ codes: string[] }>>;
   getActiveSessions(): Promise<ApiResponse<ActiveSession[]>>;
   terminateSession(sessionId: string): Promise<ApiResponse<void>>;
   terminateOtherSessions(): Promise<ApiResponse<void>>;
@@ -5797,20 +6048,40 @@ export interface IUserService {
   uploadAvatar(file: File): Promise<ApiResponse<{ avatarUrl: string }>>;
   deleteAvatar(): Promise<ApiResponse<void>>;
   getUserProfile(userId: string): Promise<ApiResponse<UserProfile>>;
-  listUsers(params: ListUsersParams): Promise<ApiResponse<{ users: UserProfile[]; total: number }>>;
-  getNotifications(params: PaginationParams & { unreadOnly?: boolean }): Promise<ApiResponse<{ notifications: Notification[]; total: number; unreadCount: number }>>;
+  listUsers(
+    params: ListUsersParams,
+  ): Promise<ApiResponse<{ users: UserProfile[]; total: number }>>;
+  getNotifications(
+    params: PaginationParams & { unreadOnly?: boolean },
+  ): Promise<
+    ApiResponse<{
+      notifications: Notification[];
+      total: number;
+      unreadCount: number;
+    }>
+  >;
   markNotificationRead(notificationId: string): Promise<ApiResponse<void>>;
   markAllNotificationsRead(): Promise<ApiResponse<void>>;
   getNotificationSettings(): Promise<ApiResponse<NotificationSettings>>;
-  updateNotificationSettings(settings: UpdateNotificationSettingsRequest): Promise<ApiResponse<NotificationSettings>>;
+  updateNotificationSettings(
+    settings: UpdateNotificationSettingsRequest,
+  ): Promise<ApiResponse<NotificationSettings>>;
   getPaymentMethods(): Promise<ApiResponse<PaymentMethod[]>>;
-  addPaymentMethod(data: AddPaymentMethodRequest): Promise<ApiResponse<PaymentMethod>>;
+  addPaymentMethod(
+    data: AddPaymentMethodRequest,
+  ): Promise<ApiResponse<PaymentMethod>>;
   setDefaultPaymentMethod(methodId: string): Promise<ApiResponse<void>>;
   deletePaymentMethod(methodId: string): Promise<ApiResponse<void>>;
   getUserStats(): Promise<ApiResponse<UserStats>>;
-  getActivityLog(params: PaginationParams & { types?: string[] }): Promise<ApiResponse<ActivityItem[]>>;
-  requestPhoneVerification(data: RequestPhoneVerificationRequest): Promise<ApiResponse<void>>;
-  confirmPhoneVerification(data: ConfirmPhoneVerificationRequest): Promise<ApiResponse<void>>;
+  getActivityLog(
+    params: PaginationParams & { types?: string[] },
+  ): Promise<ApiResponse<ActivityItem[]>>;
+  requestPhoneVerification(
+    data: RequestPhoneVerificationRequest,
+  ): Promise<ApiResponse<void>>;
+  confirmPhoneVerification(
+    data: ConfirmPhoneVerificationRequest,
+  ): Promise<ApiResponse<void>>;
   getYemeniComplianceStatus(): Promise<ApiResponse<YemeniComplianceStatus>>;
 }
 
@@ -5819,22 +6090,53 @@ export interface IUserService {
 // ============================================================================
 
 export interface IInstitutionService {
-  createInstitution(data: CreateInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
-  listInstitutions(params: ListInstitutionsParams): Promise<ApiResponse<{ institutions: InstitutionProfile[]; total: number }>>;
+  createInstitution(
+    data: CreateInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
+  listInstitutions(
+    params: ListInstitutionsParams,
+  ): Promise<
+    ApiResponse<{ institutions: InstitutionProfile[]; total: number }>
+  >;
   getInstitution(id: string): Promise<ApiResponse<InstitutionProfile>>;
   getInstitutionDetail(id: string): Promise<ApiResponse<InstitutionDetail>>;
-  updateInstitution(id: string, data: UpdateInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
+  updateInstitution(
+    id: string,
+    data: UpdateInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
   uploadLogo(id: string, file: File): Promise<ApiResponse<{ logoUrl: string }>>;
   deleteLogo(id: string): Promise<ApiResponse<void>>;
-  getMembers(id: string, params: PaginationParams): Promise<ApiResponse<{ members: InstitutionMember[]; total: number }>>;
-  addMember(id: string, data: AddMemberRequest): Promise<ApiResponse<InstitutionMember>>;
-  updateMember(id: string, userId: string, data: UpdateMemberRequest): Promise<ApiResponse<InstitutionMember>>;
+  getMembers(
+    id: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ members: InstitutionMember[]; total: number }>>;
+  addMember(
+    id: string,
+    data: AddMemberRequest,
+  ): Promise<ApiResponse<InstitutionMember>>;
+  updateMember(
+    id: string,
+    userId: string,
+    data: UpdateMemberRequest,
+  ): Promise<ApiResponse<InstitutionMember>>;
   removeMember(id: string, userId: string): Promise<ApiResponse<void>>;
-  getPrograms(id: string, params: ListProgramsParams): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
-  requestVerification(id: string, data: VerificationRequest): Promise<ApiResponse<void>>;
+  getPrograms(
+    id: string,
+    params: ListProgramsParams,
+  ): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
+  requestVerification(
+    id: string,
+    data: VerificationRequest,
+  ): Promise<ApiResponse<void>>;
   getComplianceStatus(id: string): Promise<ApiResponse<InstitutionCompliance>>;
-  getStats(id: string, period?: 'week' | 'month' | 'year'): Promise<ApiResponse<InstitutionStats>>;
-  getReports(id: string, params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  getStats(
+    id: string,
+    period?: 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<InstitutionStats>>;
+  getReports(
+    id: string,
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
 }
 
 // ============================================================================
@@ -5842,20 +6144,32 @@ export interface IInstitutionService {
 // ============================================================================
 
 export interface IProgramService {
-  createProgram(data: CreateProgramRequest): Promise<ApiResponse<BountyProgramDetail>>;
-  listPrograms(params: ListProgramsParams): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
+  createProgram(
+    data: CreateProgramRequest,
+  ): Promise<ApiResponse<BountyProgramDetail>>;
+  listPrograms(
+    params: ListProgramsParams,
+  ): Promise<ApiResponse<{ programs: BountyProgramSummary[]; total: number }>>;
   getProgram(id: string): Promise<ApiResponse<BountyProgramDetail>>;
-  updateProgram(id: string, data: UpdateProgramRequest): Promise<ApiResponse<BountyProgramDetail>>;
+  updateProgram(
+    id: string,
+    data: UpdateProgramRequest,
+  ): Promise<ApiResponse<BountyProgramDetail>>;
   deleteProgram(id: string): Promise<ApiResponse<void>>;
   publishProgram(id: string): Promise<ApiResponse<BountyProgramDetail>>;
   pauseProgram(id: string): Promise<ApiResponse<BountyProgramDetail>>;
   closeProgram(id: string): Promise<ApiResponse<BountyProgramDetail>>;
-  getProgramReports(id: string, params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  getProgramReports(
+    id: string,
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
   getProgramStats(id: string): Promise<ApiResponse<ProgramStats>>;
   getAccessList(id: string): Promise<ApiResponse<ProgramAccess[]>>;
   grantAccess(id: string, data: GrantAccessRequest): Promise<ApiResponse<void>>;
   revokeAccess(id: string, userId: string): Promise<ApiResponse<void>>;
-  checkEligibility(id: string): Promise<ApiResponse<{ eligible: boolean; reasons?: string[] }>>;
+  checkEligibility(
+    id: string,
+  ): Promise<ApiResponse<{ eligible: boolean; reasons?: string[] }>>;
 }
 
 // ============================================================================
@@ -5864,24 +6178,73 @@ export interface IProgramService {
 
 export interface IReportService {
   submitReport(data: SubmitReportRequest): Promise<ApiResponse<ReportDetail>>;
-  listReports(params: ListReportsParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  listReports(
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
   getReport(id: string): Promise<ApiResponse<ReportDetail>>;
-  updateReport(id: string, data: UpdateReportRequest): Promise<ApiResponse<ReportDetail>>;
-  triageReport(id: string, data: TriageReportRequest): Promise<ApiResponse<ReportDetail>>;
-  acceptReport(id: string, data: AcceptReportRequest): Promise<ApiResponse<{ report: ReportDetail; bounty: BountyDetail }>>;
-  rejectReport(id: string, data: RejectReportRequest): Promise<ApiResponse<ReportDetail>>;
-  markDuplicate(id: string, data: MarkDuplicateRequest): Promise<ApiResponse<ReportDetail>>;
-  resolveReport(id: string, data: ResolveReportRequest): Promise<ApiResponse<ReportDetail>>;
-  closeReport(id: string, data: CloseReportRequest): Promise<ApiResponse<ReportDetail>>;
-  addComment(id: string, data: AddCommentRequest): Promise<ApiResponse<ReportComment>>;
-  editComment(reportId: string, commentId: string, data: EditCommentRequest): Promise<ApiResponse<ReportComment>>;
-  deleteComment(reportId: string, commentId: string): Promise<ApiResponse<void>>;
-  uploadAttachment(id: string, file: File, description?: string): Promise<ApiResponse<ReportAttachment>>;
-  deleteAttachment(reportId: string, attachmentId: string): Promise<ApiResponse<void>>;
-  assignReport(id: string, data: AssignReportRequest): Promise<ApiResponse<ReportDetail>>;
+  updateReport(
+    id: string,
+    data: UpdateReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  triageReport(
+    id: string,
+    data: TriageReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  acceptReport(
+    id: string,
+    data: AcceptReportRequest,
+  ): Promise<ApiResponse<{ report: ReportDetail; bounty: BountyDetail }>>;
+  rejectReport(
+    id: string,
+    data: RejectReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  markDuplicate(
+    id: string,
+    data: MarkDuplicateRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  resolveReport(
+    id: string,
+    data: ResolveReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  closeReport(
+    id: string,
+    data: CloseReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  addComment(
+    id: string,
+    data: AddCommentRequest,
+  ): Promise<ApiResponse<ReportComment>>;
+  editComment(
+    reportId: string,
+    commentId: string,
+    data: EditCommentRequest,
+  ): Promise<ApiResponse<ReportComment>>;
+  deleteComment(
+    reportId: string,
+    commentId: string,
+  ): Promise<ApiResponse<void>>;
+  uploadAttachment(
+    id: string,
+    file: File,
+    description?: string,
+  ): Promise<ApiResponse<ReportAttachment>>;
+  deleteAttachment(
+    reportId: string,
+    attachmentId: string,
+  ): Promise<ApiResponse<void>>;
+  assignReport(
+    id: string,
+    data: AssignReportRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
   getReportActivity(id: string): Promise<ApiResponse<ReportActivityItem[]>>;
-  flagYemeniData(id: string, data: FlagYemeniDataRequest): Promise<ApiResponse<ReportDetail>>;
-  approveYemeniCompliance(id: string, data: ApproveYemeniComplianceRequest): Promise<ApiResponse<ReportDetail>>;
+  flagYemeniData(
+    id: string,
+    data: FlagYemeniDataRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
+  approveYemeniCompliance(
+    id: string,
+    data: ApproveYemeniComplianceRequest,
+  ): Promise<ApiResponse<ReportDetail>>;
 }
 
 // ============================================================================
@@ -5889,17 +6252,44 @@ export interface IReportService {
 // ============================================================================
 
 export interface IBountyService {
-  listBounties(params: ListBountiesParams): Promise<ApiResponse<{ bounties: BountySummary[]; total: number }>>;
+  listBounties(
+    params: ListBountiesParams,
+  ): Promise<ApiResponse<{ bounties: BountySummary[]; total: number }>>;
   getBounty(id: string): Promise<ApiResponse<BountyDetail>>;
-  approveBounty(id: string, data: ApproveBountyRequest): Promise<ApiResponse<BountyDetail>>;
-  rejectBounty(id: string, data: RejectBountyRequest): Promise<ApiResponse<BountyDetail>>;
-  initiatePayment(id: string, data: InitiatePaymentRequest): Promise<ApiResponse<PaymentTransaction>>;
+  approveBounty(
+    id: string,
+    data: ApproveBountyRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
+  rejectBounty(
+    id: string,
+    data: RejectBountyRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
+  initiatePayment(
+    id: string,
+    data: InitiatePaymentRequest,
+  ): Promise<ApiResponse<PaymentTransaction>>;
   getPaymentHistory(id: string): Promise<ApiResponse<PaymentTransaction[]>>;
-  confirmPayment(bountyId: string, paymentId: string, data: ConfirmPaymentRequest): Promise<ApiResponse<BountyDetail>>;
-  failPayment(bountyId: string, paymentId: string, data: { reason: string }): Promise<ApiResponse<PaymentTransaction>>;
-  getGlobalBountyStats(params?: { from?: string; to?: string }): Promise<ApiResponse<GlobalBountyStats>>;
-  getYemeniCompliance(bountyId: string): Promise<ApiResponse<YemeniBountyCompliance>>;
-  approveYemeniCompliance(bountyId: string, data: { notes?: string }): Promise<ApiResponse<BountyDetail>>;
+  confirmPayment(
+    bountyId: string,
+    paymentId: string,
+    data: ConfirmPaymentRequest,
+  ): Promise<ApiResponse<BountyDetail>>;
+  failPayment(
+    bountyId: string,
+    paymentId: string,
+    data: { reason: string },
+  ): Promise<ApiResponse<PaymentTransaction>>;
+  getGlobalBountyStats(params?: {
+    from?: string;
+    to?: string;
+  }): Promise<ApiResponse<GlobalBountyStats>>;
+  getYemeniCompliance(
+    bountyId: string,
+  ): Promise<ApiResponse<YemeniBountyCompliance>>;
+  approveYemeniCompliance(
+    bountyId: string,
+    data: { notes?: string },
+  ): Promise<ApiResponse<BountyDetail>>;
 }
 
 // ============================================================================
@@ -5907,45 +6297,105 @@ export interface IBountyService {
 // ============================================================================
 
 export interface IYemeniComplianceService {
-  listPendingResearchers(params: PaginationParams): Promise<ApiResponse<{ items: UserProfile[]; total: number }>>;
-  getResearcherCompliance(userId: string): Promise<ApiResponse<YemeniComplianceDetail>>;
-  verifyAcademic(userId: string, data: VerifyAcademicRequest): Promise<ApiResponse<void>>;
-  verifyBanking(userId: string, data: VerifyBankingRequest): Promise<ApiResponse<void>>;
-  verifyNationalId(userId: string, data: VerifyNationalIdRequest): Promise<ApiResponse<void>>;
-  approveResearcher(userId: string, data: ApproveResearcherRequest): Promise<ApiResponse<void>>;
-  listPendingBounties(params: PaginationParams): Promise<ApiResponse<{ items: BountySummary[]; total: number }>>;
-  approveBountyCompliance(bountyId: string, data: ApproveBountyComplianceRequest): Promise<ApiResponse<void>>;
-  rejectBountyCompliance(bountyId: string, data: RejectBountyComplianceRequest): Promise<ApiResponse<void>>;
-  listFlaggedReports(params: PaginationParams): Promise<ApiResponse<{ items: ReportSummary[]; total: number }>>;
-  reviewReport(reportId: string, data: ReviewReportRequest): Promise<ApiResponse<void>>;
-  generateRegulatoryReport(data: GenerateRegulatoryReportRequest): Promise<ApiResponse<{ reportId: string; downloadUrl: string }>>;
-  listRegulatoryReports(params: PaginationParams & { type?: string; year?: number }): Promise<ApiResponse<{ items: RegulatoryReportSummary[]; total: number }>>;
+  listPendingResearchers(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: UserProfile[]; total: number }>>;
+  getResearcherCompliance(
+    userId: string,
+  ): Promise<ApiResponse<YemeniComplianceDetail>>;
+  verifyAcademic(
+    userId: string,
+    data: VerifyAcademicRequest,
+  ): Promise<ApiResponse<void>>;
+  verifyBanking(
+    userId: string,
+    data: VerifyBankingRequest,
+  ): Promise<ApiResponse<void>>;
+  verifyNationalId(
+    userId: string,
+    data: VerifyNationalIdRequest,
+  ): Promise<ApiResponse<void>>;
+  approveResearcher(
+    userId: string,
+    data: ApproveResearcherRequest,
+  ): Promise<ApiResponse<void>>;
+  listPendingBounties(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: BountySummary[]; total: number }>>;
+  approveBountyCompliance(
+    bountyId: string,
+    data: ApproveBountyComplianceRequest,
+  ): Promise<ApiResponse<void>>;
+  rejectBountyCompliance(
+    bountyId: string,
+    data: RejectBountyComplianceRequest,
+  ): Promise<ApiResponse<void>>;
+  listFlaggedReports(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ items: ReportSummary[]; total: number }>>;
+  reviewReport(
+    reportId: string,
+    data: ReviewReportRequest,
+  ): Promise<ApiResponse<void>>;
+  generateRegulatoryReport(
+    data: GenerateRegulatoryReportRequest,
+  ): Promise<ApiResponse<{ reportId: string; downloadUrl: string }>>;
+  listRegulatoryReports(
+    params: PaginationParams & { type?: string; year?: number },
+  ): Promise<ApiResponse<{ items: RegulatoryReportSummary[]; total: number }>>;
   downloadRegulatoryReport(id: string): Promise<ApiResponse<{ url: string }>>;
   getHolidays(year?: number): Promise<ApiResponse<YemeniHoliday[]>>;
   addHoliday(data: AddHolidayRequest): Promise<ApiResponse<YemeniHoliday>>;
   getBanks(): Promise<ApiResponse<YemeniBank[]>>;
-  getUniversities(params?: { governorate?: string; type?: string }): Promise<ApiResponse<YemeniUniversity[]>>;
+  getUniversities(params?: {
+    governorate?: string;
+    type?: string;
+  }): Promise<ApiResponse<YemeniUniversity[]>>;
 }
-
-
 
 // ============================================================================
 // ADMIN SERVICE INTERFACE
 // ============================================================================
 
 export interface IAdminService {
-
-  listAllUsers(params: ListUsersParams & { includeDeleted?: boolean }): Promise<ApiResponse<{ users: UserDetail[]; total: number }>>;
+  listAllUsers(
+    params: ListUsersParams & { includeDeleted?: boolean },
+  ): Promise<ApiResponse<{ users: UserDetail[]; total: number }>>;
   getUser(id: string): Promise<ApiResponse<UserDetail>>;
-  updateUser(id: string, data: AdminUpdateUserRequest): Promise<ApiResponse<UserDetail>>;
+  updateUser(
+    id: string,
+    data: AdminUpdateUserRequest,
+  ): Promise<ApiResponse<UserDetail>>;
   suspendUser(id: string, data: SuspendUserRequest): Promise<ApiResponse<void>>;
-  reactivateUser(id: string, data: ReactivateUserRequest): Promise<ApiResponse<void>>;
+  reactivateUser(
+    id: string,
+    data: ReactivateUserRequest,
+  ): Promise<ApiResponse<void>>;
   deleteUser(id: string, data: DeleteUserRequest): Promise<ApiResponse<void>>;
-  listAllInstitutions(params: ListInstitutionsParams & { includePending?: boolean }): Promise<ApiResponse<{ institutions: InstitutionDetail[]; total: number }>>;
-  verifyInstitution(id: string, data: VerifyInstitutionRequest): Promise<ApiResponse<InstitutionDetail>>;
-  listAllReports(params: ListReportsParams): Promise<ApiResponse<{ reports: ReportDetail[]; total: number }>>;
-  getSystemStats(period?: 'day' | 'week' | 'month' | 'year'): Promise<ApiResponse<SystemStats>>;
-  getAuditLogs(params: ListAuditLogsParams): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;  getAuditLogs(params: PaginationParams & { userId?: string; action?: string; fromDate?: string; toDate?: string }): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  listAllInstitutions(
+    params: ListInstitutionsParams & { includePending?: boolean },
+  ): Promise<ApiResponse<{ institutions: InstitutionDetail[]; total: number }>>;
+  verifyInstitution(
+    id: string,
+    data: VerifyInstitutionRequest,
+  ): Promise<ApiResponse<InstitutionDetail>>;
+  listAllReports(
+    params: ListReportsParams,
+  ): Promise<ApiResponse<{ reports: ReportDetail[]; total: number }>>;
+  getSystemStats(
+    period?: 'day' | 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<SystemStats>>;
+  getAuditLogs(
+    params: ListAuditLogsParams,
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  getAuditLogs(
+    params: PaginationParams & {
+      userId?: string;
+      action?: string;
+      fromDate?: string;
+      toDate?: string;
+    },
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
   updateConfig(data: UpdateConfigRequest): Promise<ApiResponse<void>>;
   getConfig(): Promise<ApiResponse<SystemConfig>>;
 }
@@ -5956,12 +6406,21 @@ export interface IAdminService {
 
 export interface IMessagingService {
   sendMessage(data: SendMessageRequest): Promise<ApiResponse<Message>>;
-  listConversations(params: PaginationParams): Promise<ApiResponse<{ conversations: Conversation[]; total: number }>>;
-  getConversation(otherUserId: string, params: PaginationParams): Promise<ApiResponse<{ messages: Message[]; otherUser: UserProfile; total: number }>>;
+  listConversations(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ conversations: Conversation[]; total: number }>>;
+  getConversation(
+    otherUserId: string,
+    params: PaginationParams,
+  ): Promise<
+    ApiResponse<{ messages: Message[]; otherUser: UserProfile; total: number }>
+  >;
   markAsRead(messageId: string): Promise<ApiResponse<void>>;
   markConversationAsRead(otherUserId: string): Promise<ApiResponse<void>>;
   deleteMessage(messageId: string): Promise<ApiResponse<void>>;
-  getUnreadCount(): Promise<ApiResponse<{ total: number; byUser: Record<string, number> }>>;
+  getUnreadCount(): Promise<
+    ApiResponse<{ total: number; byUser: Record<string, number> }>
+  >;
 }
 
 // ============================================================================
@@ -5970,13 +6429,28 @@ export interface IMessagingService {
 
 export interface IDisputeService {
   createDispute(data: CreateDisputeRequest): Promise<ApiResponse<Dispute>>;
-  listDisputes(params: ListDisputesParams): Promise<ApiResponse<{ disputes: Dispute[]; total: number }>>;
+  listDisputes(
+    params: ListDisputesParams,
+  ): Promise<ApiResponse<{ disputes: Dispute[]; total: number }>>;
   getDispute(id: string): Promise<ApiResponse<DisputeDetail>>;
-  respondToDispute(id: string, data: RespondToDisputeRequest): Promise<ApiResponse<Dispute>>;
-  escalateDispute(id: string, data: EscalateDisputeRequest): Promise<ApiResponse<Dispute>>;
-  resolveDispute(id: string, data: ResolveDisputeRequest): Promise<ApiResponse<Dispute>>;
+  respondToDispute(
+    id: string,
+    data: RespondToDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
+  escalateDispute(
+    id: string,
+    data: EscalateDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
+  resolveDispute(
+    id: string,
+    data: ResolveDisputeRequest,
+  ): Promise<ApiResponse<Dispute>>;
   getDisputeTimeline(id: string): Promise<ApiResponse<DisputeEvent[]>>;
-  uploadEvidence(id: string, file: File, description?: string): Promise<ApiResponse<DisputeEvidence>>;
+  uploadEvidence(
+    id: string,
+    file: File,
+    description?: string,
+  ): Promise<ApiResponse<DisputeEvidence>>;
 }
 
 // ============================================================================
@@ -5984,13 +6458,32 @@ export interface IDisputeService {
 // ============================================================================
 
 export interface ICollaborationService {
-  inviteCollaborator(reportId: string, data: InviteCollaboratorRequest): Promise<ApiResponse<void>>;
-  acceptInvitation(reportId: string, invitationId: string): Promise<ApiResponse<void>>;
-  declineInvitation(reportId: string, invitationId: string): Promise<ApiResponse<void>>;
+  inviteCollaborator(
+    reportId: string,
+    data: InviteCollaboratorRequest,
+  ): Promise<ApiResponse<void>>;
+  acceptInvitation(
+    reportId: string,
+    invitationId: string,
+  ): Promise<ApiResponse<void>>;
+  declineInvitation(
+    reportId: string,
+    invitationId: string,
+  ): Promise<ApiResponse<void>>;
   listCollaborators(reportId: string): Promise<ApiResponse<Collaborator[]>>;
-  updateCollaboratorRole(reportId: string, userId: string, data: UpdateCollaboratorRoleRequest): Promise<ApiResponse<void>>;
-  removeCollaborator(reportId: string, userId: string): Promise<ApiResponse<void>>;
-  listCollaborations(userId: string, params: PaginationParams): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
+  updateCollaboratorRole(
+    reportId: string,
+    userId: string,
+    data: UpdateCollaboratorRoleRequest,
+  ): Promise<ApiResponse<void>>;
+  removeCollaborator(
+    reportId: string,
+    userId: string,
+  ): Promise<ApiResponse<void>>;
+  listCollaborations(
+    userId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ reports: ReportSummary[]; total: number }>>;
   leaveReport(reportId: string): Promise<ApiResponse<void>>;
 }
 
@@ -5999,15 +6492,23 @@ export interface ICollaborationService {
 // ============================================================================
 
 export interface IGamificationService {
-  getLeaderboard(params: LeaderboardParams): Promise<ApiResponse<LeaderboardEntry[]>>;
-  getYemeniLeaderboard(params: LeaderboardParams): Promise<ApiResponse<LeaderboardEntry[]>>;
-  getInstitutionLeaderboard(params: LeaderboardParams): Promise<ApiResponse<InstitutionLeaderboardEntry[]>>;
+  getLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<LeaderboardEntry[]>>;
+  getYemeniLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<LeaderboardEntry[]>>;
+  getInstitutionLeaderboard(
+    params: LeaderboardParams,
+  ): Promise<ApiResponse<InstitutionLeaderboardEntry[]>>;
   getMyBadges(): Promise<ApiResponse<UserBadge[]>>;
   getUserBadges(userId: string): Promise<ApiResponse<UserBadge[]>>;
   listBadges(): Promise<ApiResponse<BadgeDefinition[]>>;
   getAchievementProgress(): Promise<ApiResponse<AchievementProgress[]>>;
   getLevelInfo(): Promise<ApiResponse<LevelInfo>>;
-  getReputationHistory(period?: 'week' | 'month' | 'year'): Promise<ApiResponse<ReputationHistoryPoint[]>>;
+  getReputationHistory(
+    period?: 'week' | 'month' | 'year',
+  ): Promise<ApiResponse<ReputationHistoryPoint[]>>;
   getStreaks(): Promise<ApiResponse<StreakInfo>>;
 }
 
@@ -6017,18 +6518,33 @@ export interface IGamificationService {
 
 export interface IIntegrationService {
   createWebhook(data: CreateWebhookRequest): Promise<ApiResponse<Webhook>>;
-  listWebhooks(params: PaginationParams): Promise<ApiResponse<{ webhooks: Webhook[]; total: number }>>;
+  listWebhooks(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ webhooks: Webhook[]; total: number }>>;
   getWebhook(id: string): Promise<ApiResponse<WebhookDetail>>;
-  updateWebhook(id: string, data: UpdateWebhookRequest): Promise<ApiResponse<Webhook>>;
+  updateWebhook(
+    id: string,
+    data: UpdateWebhookRequest,
+  ): Promise<ApiResponse<Webhook>>;
   deleteWebhook(id: string): Promise<ApiResponse<void>>;
-  testWebhook(id: string): Promise<ApiResponse<{ success: boolean; response?: any }>>;
-  listWebhookDeliveries(id: string, params: PaginationParams): Promise<ApiResponse<{ deliveries: WebhookDelivery[]; total: number }>>;
+  testWebhook(
+    id: string,
+  ): Promise<ApiResponse<{ success: boolean; response?: any }>>;
+  listWebhookDeliveries(
+    id: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ deliveries: WebhookDelivery[]; total: number }>>;
   createApiKey(data: CreateApiKeyRequest): Promise<ApiResponse<ApiKey>>;
   listApiKeys(): Promise<ApiResponse<ApiKey[]>>;
   revokeApiKey(id: string): Promise<ApiResponse<void>>;
-  registerOAuthClient(data: RegisterOAuthClientRequest): Promise<ApiResponse<OAuthClient>>;
+  registerOAuthClient(
+    data: RegisterOAuthClientRequest,
+  ): Promise<ApiResponse<OAuthClient>>;
   listOAuthClients(): Promise<ApiResponse<OAuthClient[]>>;
-  updateOAuthClient(id: string, data: UpdateOAuthClientRequest): Promise<ApiResponse<OAuthClient>>;
+  updateOAuthClient(
+    id: string,
+    data: UpdateOAuthClientRequest,
+  ): Promise<ApiResponse<OAuthClient>>;
   deleteOAuthClient(id: string): Promise<ApiResponse<void>>;
   getEventTypes(): Promise<ApiResponse<EventTypeDefinition[]>>;
 }
@@ -6039,11 +6555,22 @@ export interface IIntegrationService {
 
 export interface ISupportService {
   createTicket(data: CreateTicketRequest): Promise<ApiResponse<Ticket>>;
-  listTickets(params: PaginationParams & { status?: string[] }): Promise<ApiResponse<{ tickets: Ticket[]; total: number }>>;
+  listTickets(
+    params: PaginationParams & { status?: string[] },
+  ): Promise<ApiResponse<{ tickets: Ticket[]; total: number }>>;
   getTicket(id: string): Promise<ApiResponse<TicketDetail>>;
-  replyToTicket(id: string, data: ReplyToTicketRequest): Promise<ApiResponse<TicketMessage>>;
-  updateTicketStatus(id: string, data: UpdateTicketStatusRequest): Promise<ApiResponse<Ticket>>;
-  assignTicket(id: string, data: AssignTicketRequest): Promise<ApiResponse<Ticket>>;
+  replyToTicket(
+    id: string,
+    data: ReplyToTicketRequest,
+  ): Promise<ApiResponse<TicketMessage>>;
+  updateTicketStatus(
+    id: string,
+    data: UpdateTicketStatusRequest,
+  ): Promise<ApiResponse<Ticket>>;
+  assignTicket(
+    id: string,
+    data: AssignTicketRequest,
+  ): Promise<ApiResponse<Ticket>>;
   getFaq(category?: string): Promise<ApiResponse<FaqItem[]>>;
   submitFeedback(data: SubmitFeedbackRequest): Promise<ApiResponse<void>>;
 }
@@ -6053,10 +6580,19 @@ export interface ISupportService {
 // ============================================================================
 
 export interface IExportService {
-  requestReportsExport(data: ExportReportsRequest): Promise<ApiResponse<ExportJob>>;
-  requestBountiesExport(data: ExportBountiesRequest): Promise<ApiResponse<ExportJob>>;
-  requestInstitutionExport(institutionId: string, data: ExportInstitutionRequest): Promise<ApiResponse<ExportJob>>;
-  listExportJobs(params: PaginationParams): Promise<ApiResponse<{ jobs: ExportJob[]; total: number }>>;
+  requestReportsExport(
+    data: ExportReportsRequest,
+  ): Promise<ApiResponse<ExportJob>>;
+  requestBountiesExport(
+    data: ExportBountiesRequest,
+  ): Promise<ApiResponse<ExportJob>>;
+  requestInstitutionExport(
+    institutionId: string,
+    data: ExportInstitutionRequest,
+  ): Promise<ApiResponse<ExportJob>>;
+  listExportJobs(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ jobs: ExportJob[]; total: number }>>;
   getExportJob(id: string): Promise<ApiResponse<ExportJobDetail>>;
   deleteExportJob(id: string): Promise<ApiResponse<void>>;
   cancelExportJob(id: string): Promise<ApiResponse<void>>;
@@ -6067,12 +6603,24 @@ export interface IExportService {
 // ============================================================================
 
 export interface IBulkOperationService {
-  bulkUpdateReportStatus(data: BulkUpdateReportStatusRequest): Promise<ApiResponse<BulkOperationJob>>;
-  bulkAssignReports(data: BulkAssignReportsRequest): Promise<ApiResponse<BulkOperationJob>>;
-  bulkApproveBounties(data: BulkApproveBountiesRequest): Promise<ApiResponse<BulkOperationJob>>;
-  bulkPayBounties(data: BulkPayBountiesRequest): Promise<ApiResponse<BulkOperationJob>>;
-  bulkVerifyYemeniUsers(data: BulkVerifyYemeniRequest): Promise<ApiResponse<BulkOperationJob>>;
-  listBulkJobs(params: PaginationParams): Promise<ApiResponse<{ jobs: BulkOperationJob[]; total: number }>>;
+  bulkUpdateReportStatus(
+    data: BulkUpdateReportStatusRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
+  bulkAssignReports(
+    data: BulkAssignReportsRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
+  bulkApproveBounties(
+    data: BulkApproveBountiesRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
+  bulkPayBounties(
+    data: BulkPayBountiesRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
+  bulkVerifyYemeniUsers(
+    data: BulkVerifyYemeniRequest,
+  ): Promise<ApiResponse<BulkOperationJob>>;
+  listBulkJobs(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ jobs: BulkOperationJob[]; total: number }>>;
   getBulkJob(id: string): Promise<ApiResponse<BulkOperationJobDetail>>;
   cancelBulkJob(id: string): Promise<ApiResponse<void>>;
 }
@@ -6083,9 +6631,14 @@ export interface IBulkOperationService {
 
 export interface IReportDraftService {
   createDraft(data: CreateDraftRequest): Promise<ApiResponse<ReportDraft>>;
-  listDrafts(params: PaginationParams): Promise<ApiResponse<{ drafts: ReportDraft[]; total: number }>>;
+  listDrafts(
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ drafts: ReportDraft[]; total: number }>>;
   getDraft(id: string): Promise<ApiResponse<ReportDraft>>;
-  updateDraft(id: string, data: UpdateDraftRequest): Promise<ApiResponse<ReportDraft>>;
+  updateDraft(
+    id: string,
+    data: UpdateDraftRequest,
+  ): Promise<ApiResponse<ReportDraft>>;
   deleteDraft(id: string): Promise<ApiResponse<void>>;
   submitDraft(id: string): Promise<ApiResponse<ReportDetail>>;
   duplicateDraft(id: string): Promise<ApiResponse<ReportDraft>>;
@@ -6096,15 +6649,33 @@ export interface IReportDraftService {
 // ============================================================================
 
 export interface IAnalyticsService {
-  getReportTrends(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
-  getBountyTrends(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
-  getReportsBySeverity(params: AnalyticsFilterParams): Promise<ApiResponse<CategoryCount[]>>;
-  getReportsByType(params: AnalyticsFilterParams): Promise<ApiResponse<CategoryCount[]>>;
-  getBountiesByInstitution(params: AnalyticsFilterParams): Promise<ApiResponse<InstitutionBountyStats[]>>;
-  getActiveUsers(params: AnalyticsTimeParams): Promise<ApiResponse<TimeSeriesData[]>>;
+  getReportTrends(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
+  getBountyTrends(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
+  getReportsBySeverity(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<CategoryCount[]>>;
+  getReportsByType(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<CategoryCount[]>>;
+  getBountiesByInstitution(
+    params: AnalyticsFilterParams,
+  ): Promise<ApiResponse<InstitutionBountyStats[]>>;
+  getActiveUsers(
+    params: AnalyticsTimeParams,
+  ): Promise<ApiResponse<TimeSeriesData[]>>;
   getYemeniComplianceStats(): Promise<ApiResponse<YemeniComplianceStats>>;
-  getInstitutionPerformance(institutionId: string, period?: string): Promise<ApiResponse<InstitutionPerformance>>;
-  getResearcherPerformance(userId: string, period?: string): Promise<ApiResponse<ResearcherPerformance>>;
+  getInstitutionPerformance(
+    institutionId: string,
+    period?: string,
+  ): Promise<ApiResponse<InstitutionPerformance>>;
+  getResearcherPerformance(
+    userId: string,
+    period?: string,
+  ): Promise<ApiResponse<ResearcherPerformance>>;
   runCustomQuery(data: CustomQueryRequest): Promise<ApiResponse<any>>;
 }
 
@@ -6114,9 +6685,17 @@ export interface IAnalyticsService {
 
 export interface ITrustSafetyService {
   reportAbuse(data: ReportAbuseRequest): Promise<ApiResponse<void>>;
-  getModerationQueue(params: PaginationParams & { type?: string[] }): Promise<ApiResponse<{ items: ModerationItem[]; total: number }>>;
-  reviewReportedItem(id: string, data: ReviewModerationRequest): Promise<ApiResponse<void>>;
-  takeModerationAction(id: string, data: ModerationActionRequest): Promise<ApiResponse<void>>;
+  getModerationQueue(
+    params: PaginationParams & { type?: string[] },
+  ): Promise<ApiResponse<{ items: ModerationItem[]; total: number }>>;
+  reviewReportedItem(
+    id: string,
+    data: ReviewModerationRequest,
+  ): Promise<ApiResponse<void>>;
+  takeModerationAction(
+    id: string,
+    data: ModerationActionRequest,
+  ): Promise<ApiResponse<void>>;
   getBlockedUsers(): Promise<ApiResponse<UserProfile[]>>;
   blockUser(userId: string): Promise<ApiResponse<void>>;
   unblockUser(userId: string): Promise<ApiResponse<void>>;
@@ -6134,28 +6713,33 @@ export interface IUtilityService {
   getGovernorates(): Promise<ApiResponse<Governorate[]>>;
   getCurrencies(): Promise<ApiResponse<Currency[]>>;
   getCweList(search?: string): Promise<ApiResponse<CweItem[]>>;
-  calculateCvss(vector: string): Promise<ApiResponse<{ score: number; severity: string }>>;
+  calculateCvss(
+    vector: string,
+  ): Promise<ApiResponse<{ score: number; severity: string }>>;
 }
-
-
 
 // ============================================================================
 // ADDITIONAL SERVICES - FILE UPLOAD/STORAGE SERVICE
 // ============================================================================
-
 
 export interface IFileUploadService {
   /**
    * POST /api/files/initiate
    * Initiate a file upload (get presigned URL)
    */
-  initiateUpload(data: InitiateUploadRequest, userId: string): Promise<ApiResponse<InitiateUploadResponse>>;
+  initiateUpload(
+    data: InitiateUploadRequest,
+    userId: string,
+  ): Promise<ApiResponse<InitiateUploadResponse>>;
 
   /**
    * POST /api/files/complete
    * Complete upload after file is uploaded to storage
    */
-  completeUpload(data: CompleteUploadRequest, userId: string): Promise<ApiResponse<FileInfo>>;
+  completeUpload(
+    data: CompleteUploadRequest,
+    userId: string,
+  ): Promise<ApiResponse<FileInfo>>;
 
   /**
    * GET /api/files/:id
@@ -6173,13 +6757,18 @@ export interface IFileUploadService {
    * GET /api/files
    * List files with filters
    */
-  listFiles(params: ListFilesParams, userId: string): Promise<ApiResponse<{ files: FileInfo[]; total: number }>>;
+  listFiles(
+    params: ListFilesParams,
+    userId: string,
+  ): Promise<ApiResponse<{ files: FileInfo[]; total: number }>>;
 
   /**
    * POST /api/files/:id/scan
    * Trigger virus scan (or get scan status)
    */
-  scanFile(fileId: string): Promise<ApiResponse<{ scanStatus: FileScanStatus }>>;
+  scanFile(
+    fileId: string,
+  ): Promise<ApiResponse<{ scanStatus: FileScanStatus }>>;
 
   /**
    * GET /api/files/:id/metadata
@@ -6221,7 +6810,11 @@ export interface INotificationService {
    * GET /api/notifications
    * List notifications (for admin or user)
    */
-  listNotifications(params: ListNotificationsParams): Promise<ApiResponse<{ notifications: NotificationMessage[]; total: number }>>;
+  listNotifications(
+    params: ListNotificationsParams,
+  ): Promise<
+    ApiResponse<{ notifications: NotificationMessage[]; total: number }>
+  >;
 
   /**
    * GET /api/notifications/:id
@@ -6245,7 +6838,9 @@ export interface INotificationService {
    * GET /api/notifications/templates
    * List available templates
    */
-  listTemplates(): Promise<ApiResponse<Array<{ name: string; channels: NotificationChannel[] }>>>;
+  listTemplates(): Promise<
+    ApiResponse<Array<{ name: string; channels: NotificationChannel[] }>>
+  >;
 }
 
 // ============================================================================
@@ -6257,37 +6852,54 @@ export interface IPaymentGatewayService {
    * POST /api/payments/create
    * Create a payment intent/transaction
    */
-  createPayment(data: CreatePaymentRequest): Promise<ApiResponse<PaymentIntentResponse>>;
+  createPayment(
+    data: CreatePaymentRequest,
+  ): Promise<ApiResponse<PaymentIntentResponse>>;
 
   /**
    * POST /api/payments/confirm
    * Confirm payment (for manual confirmation or webhook)
    */
-  confirmPayment(data: ConfirmPaymentRequest): Promise<ApiResponse<PaymentTransactionDetail>>;
+  confirmPayment(
+    data: ConfirmPaymentRequest,
+  ): Promise<ApiResponse<PaymentTransactionDetail>>;
 
   /**
    * GET /api/payments/:id
    * Get payment transaction details
    */
-  getPayment(transactionId: string): Promise<ApiResponse<PaymentTransactionDetail>>;
+  getPayment(
+    transactionId: string,
+  ): Promise<ApiResponse<PaymentTransactionDetail>>;
 
   /**
    * POST /api/payments/:id/refund
    * Refund a payment
    */
-  refundPayment(transactionId: string, data: RefundPaymentRequest): Promise<ApiResponse<PaymentTransactionDetail>>;
+  refundPayment(
+    transactionId: string,
+    data: RefundPaymentRequest,
+  ): Promise<ApiResponse<PaymentTransactionDetail>>;
 
   /**
    * GET /api/payments
    * List payment transactions
    */
-  listPayments(params: ListPaymentsParams): Promise<ApiResponse<{ payments: PaymentTransactionDetail[]; total: number }>>;
+  listPayments(
+    params: ListPaymentsParams,
+  ): Promise<
+    ApiResponse<{ payments: PaymentTransactionDetail[]; total: number }>
+  >;
 
   /**
    * POST /api/payments/webhook/:provider
    * Handle webhook from payment provider
    */
-  handleWebhook(provider: PaymentGatewayProvider, payload: any, headers: any): Promise<ApiResponse<void>>;
+  handleWebhook(
+    provider: PaymentGatewayProvider,
+    payload: any,
+    headers: any,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * GET /api/payments/methods/:userId
@@ -6323,13 +6935,18 @@ export interface IBackgroundJobService {
    * GET /api/jobs
    * List jobs with filters
    */
-  listJobs(params: ListJobsParams): Promise<ApiResponse<{ jobs: JobInfo[]; total: number }>>;
+  listJobs(
+    params: ListJobsParams,
+  ): Promise<ApiResponse<{ jobs: JobInfo[]; total: number }>>;
 
   /**
    * POST /api/jobs/:id/cancel
    * Cancel a pending or running job
    */
-  cancelJob(jobId: string, data: CancelJobRequest): Promise<ApiResponse<JobInfo>>;
+  cancelJob(
+    jobId: string,
+    data: CancelJobRequest,
+  ): Promise<ApiResponse<JobInfo>>;
 
   /**
    * POST /api/jobs/:id/retry
@@ -6347,7 +6964,10 @@ export interface IBackgroundJobService {
    * GET /api/jobs/stats
    * Get job statistics (counts by status, average duration, etc.)
    */
-  getJobStats(params?: { fromDate?: string; toDate?: string }): Promise<ApiResponse<Record<string, any>>>;
+  getJobStats(params?: {
+    fromDate?: string;
+    toDate?: string;
+  }): Promise<ApiResponse<Record<string, any>>>;
 }
 
 // ============================================================================
@@ -6371,19 +6991,27 @@ export interface ISearchService {
    * POST /api/search/index/:entityType/:entityId
    * Index or update a specific entity
    */
-  indexEntity(entityType: SearchEntityType, entityId: string): Promise<ApiResponse<void>>;
+  indexEntity(
+    entityType: SearchEntityType,
+    entityId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * DELETE /api/search/index/:entityType/:entityId
    * Remove an entity from the search index
    */
-  removeFromIndex(entityType: SearchEntityType, entityId: string): Promise<ApiResponse<void>>;
+  removeFromIndex(
+    entityType: SearchEntityType,
+    entityId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * POST /api/search/reindex
    * Trigger a full reindex of all entities (admin only)
    */
-  reindexAll(entities?: SearchEntityType[]): Promise<ApiResponse<{ jobId: string }>>;
+  reindexAll(
+    entities?: SearchEntityType[],
+  ): Promise<ApiResponse<{ jobId: string }>>;
 }
 
 // ============================================================================
@@ -6413,7 +7041,9 @@ export interface IAuditService {
    * GET /api/audit/logs
    * List audit logs with filters (admin only)
    */
-  listLogs(params: ListAuditLogsParams): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  listLogs(
+    params: ListAuditLogsParams,
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
 
   /**
    * GET /api/audit/logs/:id
@@ -6431,29 +7061,38 @@ export interface IAuditService {
    * GET /api/audit/stats
    * Get audit statistics (activity summary)
    */
-  getStats(params?: { fromDate?: string; toDate?: string; interval?: 'hour' | 'day' | 'week' | 'month' }): Promise<ApiResponse<any>>;
+  getStats(params?: {
+    fromDate?: string;
+    toDate?: string;
+    interval?: 'hour' | 'day' | 'week' | 'month';
+  }): Promise<ApiResponse<any>>;
 
   /**
    * GET /api/audit/entity/:entityType/:entityId
    * Get audit history for a specific entity
    */
-  getEntityHistory(entityType: AuditEntityType, entityId: string, params: PaginationParams): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
+  getEntityHistory(
+    entityType: AuditEntityType,
+    entityId: string,
+    params: PaginationParams,
+  ): Promise<ApiResponse<{ logs: AuditLogEntry[]; total: number }>>;
 }
 
-
-
-
-
-
 @Injectable()
-export class AuthService implements IAuthService{
-  register(data: RegisterRequest, ip?: string, userAgent?: string): Promise<ApiResponse<AuthResponse>> {
+export class AuthService implements IAuthService {
+  register(
+    data: RegisterRequest,
+    ip?: string,
+    userAgent?: string,
+  ): Promise<ApiResponse<AuthResponse>> {
     throw new Error('Method not implemented.');
   }
   login(data: LoginRequest): Promise<ApiResponse<AuthResponse>> {
     throw new Error('Method not implemented.');
   }
-  refreshToken(data: RefreshTokenRequest): Promise<ApiResponse<{ token: string; refreshToken: string; }>> {
+  refreshToken(
+    data: RefreshTokenRequest,
+  ): Promise<ApiResponse<{ token: string; refreshToken: string }>> {
     throw new Error('Method not implemented.');
   }
   logout(): Promise<ApiResponse<void>> {
@@ -6471,7 +7110,9 @@ export class AuthService implements IAuthService{
   verifyEmail(data: VerifyEmailRequest): Promise<ApiResponse<void>> {
     throw new Error('Method not implemented.');
   }
-  resendVerification(data: ResendVerificationRequest): Promise<ApiResponse<void>> {
+  resendVerification(
+    data: ResendVerificationRequest,
+  ): Promise<ApiResponse<void>> {
     throw new Error('Method not implemented.');
   }
   setupMfa(data: SetupMfaRequest): Promise<ApiResponse<MfaSetupResponse>> {
@@ -6483,7 +7124,9 @@ export class AuthService implements IAuthService{
   disableMfa(data: DisableMfaRequest): Promise<ApiResponse<void>> {
     throw new Error('Method not implemented.');
   }
-  generateBackupCodes(data: GenerateBackupCodesRequest): Promise<ApiResponse<{ codes: string[]; }>> {
+  generateBackupCodes(
+    data: GenerateBackupCodesRequest,
+  ): Promise<ApiResponse<{ codes: string[] }>> {
     throw new Error('Method not implemented.');
   }
   getActiveSessions(): Promise<ApiResponse<ActiveSession[]>> {
@@ -6495,7 +7138,6 @@ export class AuthService implements IAuthService{
   terminateOtherSessions(): Promise<ApiResponse<void>> {
     throw new Error('Method not implemented.');
   }
-
 }
 
 import {
@@ -6508,58 +7150,135 @@ import {
   InstitutionMemberEntity,
 } from './entities'; // adjust path
 
-import {  Logger, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Logger,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, MoreThan, LessThan, IsNull, Not, ILike } from 'typeorm';
+import {
+  In,
+  Repository,
+  MoreThan,
+  LessThan,
+  IsNull,
+  Not,
+  ILike,
+} from 'typeorm';
 import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthorizationService implements IAuthorizationService {
   private readonly logger = new Logger(AuthorizationService.name);
 
-  checkPermission(userId: string, permission: string, scope?: AuthorizationScope): Promise<boolean> {
+  checkPermission(
+    userId: string,
+    permission: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
-  hasAnyPermission(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean> {
+  hasAnyPermission(
+    userId: string,
+    permissions: string[],
+    scope?: AuthorizationScope,
+  ): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
-  hasAllPermissions(userId: string, permissions: string[], scope?: AuthorizationScope): Promise<boolean> {
+  hasAllPermissions(
+    userId: string,
+    permissions: string[],
+    scope?: AuthorizationScope,
+  ): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
-  getUserPermissions(userId: string, scope?: AuthorizationScope): Promise<string[]> {
+  getUserPermissions(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<string[]> {
     throw new Error('Method not implemented.');
   }
-  assignRoleToUser(userId: string, roleId: string, assignorId: string, options?: RoleAssignmentOptions): Promise<void> {
+  assignRoleToUser(
+    userId: string,
+    roleId: string,
+    assignorId: string,
+    options?: RoleAssignmentOptions,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  removeRoleFromUser(userId: string, roleId: string, revokerId: string, scope?: AuthorizationScope): Promise<void> {
+  removeRoleFromUser(
+    userId: string,
+    roleId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  getUserRoles(userId: string, scope?: AuthorizationScope): Promise<UserRoleAssignment[]> {
+  getUserRoles(
+    userId: string,
+    scope?: AuthorizationScope,
+  ): Promise<UserRoleAssignment[]> {
     throw new Error('Method not implemented.');
   }
-  hasRole(userId: string, roleCode: string, scope?: AuthorizationScope): Promise<boolean> {
+  hasRole(
+    userId: string,
+    roleCode: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
-  getUsersWithRole(roleId: string, scope?: AuthorizationScope): Promise<string[]> {
+  getUsersWithRole(
+    roleId: string,
+    scope?: AuthorizationScope,
+  ): Promise<string[]> {
     throw new Error('Method not implemented.');
   }
-  grantUserPermission(userId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void> {
+  grantUserPermission(
+    userId: string,
+    permissionId: string,
+    grantorId: string,
+    options?: PermissionGrantOptions,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  revokeUserPermission(userId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void> {
+  revokeUserPermission(
+    userId: string,
+    permissionId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  assignPermissionToRole(roleId: string, permissionId: string, grantorId: string, options?: PermissionGrantOptions): Promise<void> {
+  assignPermissionToRole(
+    roleId: string,
+    permissionId: string,
+    grantorId: string,
+    options?: PermissionGrantOptions,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  removePermissionFromRole(roleId: string, permissionId: string, revokerId: string, scope?: AuthorizationScope): Promise<void> {
+  removePermissionFromRole(
+    roleId: string,
+    permissionId: string,
+    revokerId: string,
+    scope?: AuthorizationScope,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  getRolePermissions(roleId: string, scope?: AuthorizationScope): Promise<PermissionInterface[]> {
+  getRolePermissions(
+    roleId: string,
+    scope?: AuthorizationScope,
+  ): Promise<PermissionInterface[]> {
     throw new Error('Method not implemented.');
   }
-  checkResourcePermission(userId: string, resourceOwnerId: string, permissionAny: string, permissionOwn: string, scope?: AuthorizationScope): Promise<boolean> {
+  checkResourcePermission(
+    userId: string,
+    resourceOwnerId: string,
+    permissionAny: string,
+    permissionOwn: string,
+    scope?: AuthorizationScope,
+  ): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
   listPermissions(filters?: PermissionFilters): Promise<PermissionInterface[]> {
@@ -6568,37 +7287,72 @@ export class AuthorizationService implements IAuthorizationService {
   listRoles(filters?: RoleFilters): Promise<RoleInterface[]> {
     throw new Error('Method not implemented.');
   }
-  createRole(data: CreateRoleRequest, creatorId: string): Promise<RoleInterface> {
+  createRole(
+    data: CreateRoleRequest,
+    creatorId: string,
+  ): Promise<RoleInterface> {
     throw new Error('Method not implemented.');
   }
-  updateRole(roleId: string, data: UpdateRoleRequest, updaterId: string): Promise<RoleInterface> {
+  updateRole(
+    roleId: string,
+    data: UpdateRoleRequest,
+    updaterId: string,
+  ): Promise<RoleInterface> {
     throw new Error('Method not implemented.');
   }
   deleteRole(roleId: string, deleterId: string): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  setRoleInheritance(roleId: string, inheritsFromRoleId: string | null, updaterId: string): Promise<void> {
+  setRoleInheritance(
+    roleId: string,
+    inheritsFromRoleId: string | null,
+    updaterId: string,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
   getRoleInheritance(roleId: string): Promise<RoleInheritance> {
     throw new Error('Method not implemented.');
   }
-  assignProgramRole(userId: string, roleId: string, programId: string, assignorId: string, options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>): Promise<void> {
+  assignProgramRole(
+    userId: string,
+    roleId: string,
+    programId: string,
+    assignorId: string,
+    options?: Omit<RoleAssignmentOptions, 'scopeType' | 'scopeId'>,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  removeProgramRole(userId: string, roleId: string, programId: string, revokerId: string): Promise<void> {
+  removeProgramRole(
+    userId: string,
+    roleId: string,
+    programId: string,
+    revokerId: string,
+  ): Promise<void> {
     throw new Error('Method not implemented.');
   }
-  getUsersWithProgramRole(roleId: string, programId: string): Promise<string[]> {
+  getUsersWithProgramRole(
+    roleId: string,
+    programId: string,
+  ): Promise<string[]> {
     throw new Error('Method not implemented.');
   }
-  getUserProgramRoles(userId: string, programId: string): Promise<UserRoleAssignment[]> {
+  getUserProgramRoles(
+    userId: string,
+    programId: string,
+  ): Promise<UserRoleAssignment[]> {
     throw new Error('Method not implemented.');
   }
-  checkProgramPermission(userId: string, permission: string, programId: string): Promise<boolean> {
+  checkProgramPermission(
+    userId: string,
+    permission: string,
+    programId: string,
+  ): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
-  getUserProgramPermissions(userId: string, programId: string): Promise<string[]> {
+  getUserProgramPermissions(
+    userId: string,
+    programId: string,
+  ): Promise<string[]> {
     throw new Error('Method not implemented.');
   }
   isProgramRole(roleId: string): Promise<boolean> {
@@ -6622,5 +7376,4 @@ export class AuthorizationService implements IAuthorizationService {
   canManageProgramAccess(userId: string, programId: string): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
-  
 }
