@@ -8,6 +8,7 @@ import { RolesGuard } from './guards/roles.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { CombinedGuard } from './guards/combined.guard';
 import {
+  InstitutionMemberEntity,
   Permission,
   RolePermission,
   SystemRole,
@@ -21,6 +22,7 @@ import {
     TypeOrmModule.forFeature([
       SystemRole,
       Permission,
+      InstitutionMemberEntity,
       RolePermission,
       UserRole,
       UserPermission,

@@ -3,15 +3,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { databaseConfig, DatabaseConfig } from './config/database.config';
-import * as entities from './entities';
-import path from 'path';
+import { entityClasses } from './entities';  // <-- import the array
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+
 @Global()
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: function (configService: ConfigService) {
+      useFactory: (configService: ConfigService) => {
         const config = databaseConfig() as DatabaseConfig;
         return {
           namingStrategy: new SnakeNamingStrategy(),
@@ -21,22 +21,17 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
           username: config.username,
           password: config.password,
           database: config.database,
-          entities: Object.values(entities),
+          entities: entityClasses, // <-- use the array
           migrationsTableName: config.migrationsTableName,
           migrationsRun: config.migrationsRun,
-          synchronize:
-            process.env.NODE_ENV === 'production' ? config.synchronize : true,
-          // logging: process.env.NODE_ENV === 'production' ? config.logging : true,
+          synchronize: process.env.NODE_ENV === 'production' ? config.synchronize : true,
           poolSize: config.maxConnections,
         };
       },
-
       inject: [ConfigService],
     }),
     ScheduleModule.forRoot(),
-    TypeOrmModule.forFeature(Object.values(entities)),
+    TypeOrmModule.forFeature(entityClasses), // <-- use the array here too
   ],
-  providers: [],
-  exports: [TypeOrmModule],
 })
 export class DatabaseModule {}

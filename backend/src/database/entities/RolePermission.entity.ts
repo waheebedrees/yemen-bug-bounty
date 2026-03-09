@@ -55,59 +55,59 @@
 //   isActive: boolean;
 // }
 
-import {
-  Entity,
-  Column,
-  Index,
-  JoinColumn,
-  PrimaryColumn,
-  Unique,
-  ManyToOne,
-} from 'typeorm';
-import { SystemRole } from './SystemRole.entity';
-import { Permission } from './Permission.entity';
+// import {
+//   Entity,
+//   Column,
+//   Index,
+//   JoinColumn,
+//   PrimaryColumn,
+//   Unique,
+//   ManyToOne,
+// } from 'typeorm';
+// import { SystemRole } from './SystemRole.entity';
+// import { Permission } from './Permission.entity';
 
-@Entity('role_permissions')
-export class RolePermission {
-  @PrimaryColumn({ name: 'role_id', type: 'uuid' })
-  roleId: string;
+// @Entity('role_permissions')
+// export class RolePermission {
+//   @PrimaryColumn({ name: 'role_id', type: 'uuid' })
+//   roleId: string;
 
-  @PrimaryColumn({ name: 'permission_id', type: 'uuid' })
-  permissionId: string;
+//   @PrimaryColumn({ name: 'permission_id', type: 'uuid' })
+//   permissionId: string;
 
-  @Column({ name: 'scope_type', length: 50, default: 'GLOBAL' })
-  scopeType: string;
+//   @Column({ name: 'scope_type', length: 50, default: 'GLOBAL' })
+//   scopeType: string;
 
-  @Column({ name: 'scope_id', type: 'uuid', nullable: true })
-  scopeId: string | null;
+//   @Column({ name: 'scope_id', type: 'uuid', nullable: true })
+//   scopeId: string | null;
 
-  @Column({ name: 'granted_at', type: 'timestamptz', default: () => 'NOW()' })
-  grantedAt: Date;
+//   @Column({ name: 'granted_at', type: 'timestamptz', default: () => 'NOW()' })
+//   grantedAt: Date;
 
-  @Column({ name: 'granted_by_user_id', type: 'uuid', nullable: true })
-  grantedByUserId: string | null;
+//   @Column({ name: 'granted_by_user_id', type: 'uuid', nullable: true })
+//   grantedByUserId: string | null;
 
-  @Column({ name: 'grant_reason', type: 'text', nullable: true })
-  grantReason: string | null;
+//   @Column({ name: 'grant_reason', type: 'text', nullable: true })
+//   grantReason: string | null;
 
-  @Column({ name: 'is_inherited', default: false })
-  isInherited: boolean;
+//   @Column({ name: 'is_inherited', default: false })
+//   isInherited: boolean;
 
-  @Column({ name: 'inherited_from_role_id', type: 'uuid', nullable: true })
-  inheritedFromRoleId: string | null;
+//   @Column({ name: 'inherited_from_role_id', type: 'uuid', nullable: true })
+//   inheritedFromRoleId: string | null;
 
-  @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
-  expiresAt: Date;
+//   @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
+//   expiresAt: Date;
 
-  @Column({ name: 'is_active', default: true })
-  isActive: boolean;
+//   @Column({ name: 'is_active', default: true })
+//   isActive: boolean;
 
-  // Relations
-  @ManyToOne(() => SystemRole, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'role_id' })
-  role: SystemRole;
+//   // Relations
+//   @ManyToOne(() => SystemRole, { onDelete: 'CASCADE' })
+//   @JoinColumn({ name: 'role_id' })
+//   role: SystemRole;
 
-  @ManyToOne(() => Permission, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'permission_id' })
-  permission: Permission;
-}
+//   @ManyToOne(() => Permission, { onDelete: 'CASCADE' })
+//   @JoinColumn({ name: 'permission_id' })
+//   permission: Permission;
+// }

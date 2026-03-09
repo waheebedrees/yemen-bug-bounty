@@ -11,6 +11,7 @@ import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
 import {
   Permission,
   RolePermission,
+  ScopeType,
   SystemRole,
   UserPermission,
   UserRole,
@@ -34,7 +35,7 @@ export class UserRoleService {
     return await this.rolePermissionRepo.find({
       where: {
         roleId: roleId,
-        scopeType: 'GLOBAL',
+        scopeType:ScopeType. GLOBAL,
         scopeId: IsNull(),
         isActive: true,
       },
@@ -47,7 +48,6 @@ export class UserRoleService {
       roleId,
       assignedByUserId,
       assignmentReason,
-      scopeType = 'GLOBAL',
       scopeId,
       expiresAt,
       requiresApproval,
@@ -59,8 +59,8 @@ export class UserRoleService {
       where: {
         userId,
         roleId,
-        scopeType,
-        scopeId: scopeId,
+        scopeType: ScopeType.GLOBAL,
+        scopeId: scopeId ||  IsNull(),
         isActive: true,
       },
     });
@@ -70,11 +70,13 @@ export class UserRoleService {
       );
 
     const userRole = this.userRoleRepo.create({
-      userId,
+      userId:userId,
       roleId,
-      assignedByUserId,
+      
+      // assignedByUserId:assignedByUserId,
       assignmentReason,
-      scopeType,
+    
+      scopeType:ScopeType.GLOBAL,
       scopeId,
       expiresAt,
       requiresApproval: requiresApproval || false,
@@ -87,7 +89,7 @@ export class UserRoleService {
   async removeRole(
     userId: string,
     roleId: string,
-    scopeType = 'GLOBAL',
+    scopeType = ScopeType.GLOBAL,
     scopeId?: string,
   ): Promise<void> {
     await this.userRoleRepo.update(

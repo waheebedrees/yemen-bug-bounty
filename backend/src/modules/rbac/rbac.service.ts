@@ -26,7 +26,6 @@ export class RBACService {
     private cacheManager: Cache,
 
     @InjectRepository(User)
-    private userRepo: Repository<User>,
     private roleService: RoleService,
     private userRoleService: UserRoleService,
     private permissionService: PermissionService,

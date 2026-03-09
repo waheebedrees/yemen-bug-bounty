@@ -2,26 +2,29 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
-  BeforeUpdate,
   BaseEntity,
   DeleteDateColumn,
 } from 'typeorm';
-import { ApiProperty } from '@nestjs/swagger';
 
+
+/**
+ * Abstract base entity that provides common fields for all tables.
+ * Includes UUID primary key, creation/update timestamps, and soft delete.
+ */
 export abstract class BaseEntityExtended extends BaseEntity {
-  @ApiProperty({ description: 'Unique identifier' })
+  /** Unique UUID primary key. */
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ApiProperty({ description: 'Creation timestamp' })
+  /** Timestamp when the record was created. */
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @ApiProperty({ description: 'Last update timestamp' })
+  /** Timestamp when the record was last updated. */
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 
-  @ApiProperty({ description: 'Soft deletion timestamp', required: false })
+  /** Soft delete timestamp (null if not deleted). */
   @DeleteDateColumn({ type: 'timestamptz', nullable: true })
-  deletedAt: Date;
+  deletedAt?: Date;
 }

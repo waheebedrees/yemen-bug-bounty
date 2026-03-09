@@ -4,8 +4,8 @@ import { Repository } from 'typeorm';
 import { toDataURL } from 'qrcode';
 import { generateURI, verifySync, generateSecret } from 'otplib';
 import { ConfigService } from '@nestjs/config';
-import { User } from '../../database/entities/user.entity';
 import { CryptoService } from '../../security/crypto/crypto.service';
+import { User } from 'src/database/entities';
 
 @Injectable()
 export class MfaService {
@@ -56,7 +56,7 @@ export class MfaService {
     );
 
     user.mfaEnabled = true;
-    user.mfaSecret = secret;
+    user.mfaSecretHash = secret;
     user.mfaType = 'totp';
     user.mfaBackupCodesHash = hashedBackupCodes;
 
@@ -66,16 +66,16 @@ export class MfaService {
 
   async disableMfa(user: User): Promise<void> {
     user.mfaEnabled = false;
-    user.mfaSecret = null;
+    user.mfaSecretHash = null;
     user.mfaType = null;
     user.mfaBackupCodesHash = null;
     await this.userRepository.save(user);
   }
 
   async validateMfa(user: User, token: string): Promise<boolean> {
-    if (!user.mfaEnabled || !user.mfaSecret) return false;
+    if (!user.mfaEnabled || !user.mfaSecretHash) return false;
 
-    if (this.verifyToken(token, user.mfaSecret)) return true;
+    if (this.verifyToken(token, user.mfaSecretHash)) return true;
 
     if (user.mfaBackupCodesHash?.length) {
       for (let i = 0; i < user.mfaBackupCodesHash.length; i++) {

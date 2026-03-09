@@ -11,6 +11,7 @@ import {
   YemeniBank,
   YemeniUniversity,
   YemeniHoliday,
+  ScopeType,
 } from 'src/database/entities';
 import { AccountStatus, SecurityLevel } from '../../common/enums/enums';
 
@@ -123,7 +124,7 @@ export class SeederService implements OnApplicationBootstrap {
             roleId: role.id,
             permissionId: permission.id,
             grantedAt: new Date(),
-            scopeType: 'GLOBAL',
+            scopeType: ScopeType.GLOBAL,
             isActive: true,
           });
           await this.rolePermissionRepo.save(rp);
@@ -156,7 +157,7 @@ export class SeederService implements OnApplicationBootstrap {
         passwordVersion: 1,
         passwordChangedAt: new Date(),
         passwordExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
-        phoneNumber: 'encrypted_phone', // Placeholder
+        phoneNumberHash: 'encrypted_phone', // Placeholder
         phoneVerified: true,
         accountStatus: AccountStatus.ACTIVE,
         securityLevel: SecurityLevel.CRITICAL,
@@ -190,7 +191,7 @@ export class SeederService implements OnApplicationBootstrap {
         passwordVersion: 1,
         passwordChangedAt: new Date(),
         passwordExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
-        phoneNumber: 'encrypted_phone',
+        phoneNumberHash: 'encrypted_phone',
         phoneVerified: true,
         accountStatus: AccountStatus.ACTIVE,
         securityLevel: SecurityLevel.CRITICAL,

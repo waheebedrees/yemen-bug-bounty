@@ -24,10 +24,10 @@ import { DeviceFingerprintService } from './services/device-fingerprint.service'
 import {
   User,
   UserRole,
-  PasswordResetToken,
   SystemRole,
 } from 'src/database/entities';
 
+import { PasswordResetToken } from 'src/database/entities/PasswordResetToken';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { DisableMfaDto, EnableMfaDto, VerifyMfaDto } from './dto/mfa.dto';
 import { UserResponseDto } from './dto/user.response.dto';
@@ -139,7 +139,7 @@ export class AuthService {
     if (!isValidPassword) {
       user.failedLoginAttempts += 1;
       if (user.failedLoginAttempts >= this.MAX_LOGIN_ATTEMPTS) {
-        user.lockedUntil = new Date(Date.now() + this.LOCK_DURATION);
+        user.accountLockedUntil = new Date(Date.now() + this.LOCK_DURATION);
         await this.otpService.sendAccountLockedEmail(user.email);
       }
       await this.userRepository.save(user);
@@ -289,7 +289,7 @@ export class AuthService {
 
     await this.userRepository.update(userId, {
       emailVerified: true,
-      verifiedAt: new Date(),
+      // verifiedAt: new Date(),
       accountStatus: AccountStatus.ACTIVE,
     });
   }

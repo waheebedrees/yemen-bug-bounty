@@ -1,10 +1,10 @@
-import { InstitutionMember } from 'src/database/entities';
+import { InstitutionMemberEntity} from 'src/database/entities';
 /**
  * Maps permission codes to InstitutionMember boolean fields.
  */
 export const INSTITUTION_PERMISSION_MAP: Record<
   string,
-  keyof InstitutionMember
+  keyof InstitutionMemberEntity
 > = {
   'institution:manage-programs': 'canManagePrograms',
   'institution:manage-members': 'canManageMembers',

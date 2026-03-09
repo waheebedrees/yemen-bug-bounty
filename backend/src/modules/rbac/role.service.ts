@@ -10,7 +10,7 @@ import {
   UpdateRoleDto,
   AssignPermissionsToRoleDto,
 } from './dto/dto';
-import { Permission, RolePermission, SystemRole } from 'src/database/entities';
+import { Permission, RolePermission, ScopeType, SystemRole } from 'src/database/entities';
 
 @Injectable()
 export class RoleService {
@@ -75,7 +75,7 @@ export class RoleService {
     const role = await this.findOne(roleId);
     const {
       permissionIds,
-      scopeType = 'GLOBAL',
+      scopeType = ScopeType.GLOBAL,
       scopeId,
       grantedByUserId,
       grantReason,
@@ -83,27 +83,27 @@ export class RoleService {
     } = dto;
 
     // Remove existing assignments for this scope
-    await this.rolePermissionRepo.delete({
-      roleId,
-      scopeType,
-      scopeId: scopeId,
-    });
+    // await this.rolePermissionRepo.delete({
+    //   roleId,
+    //   scopeType,
+    //   scopeId: scopeId,
+    // });
 
-    // Create new assignments
-    const assignments = permissionIds.map((permissionId) =>
-      this.rolePermissionRepo.create({
-        roleId,
-        permissionId,
-        scopeType,
-        scopeId,
-        grantedByUserId,
-        grantReason,
-        expiresAt,
-        isActive: true,
-      }),
-    );
+    // // Create new assignments
+    // const assignments = permissionIds.map((permissionId) =>
+    //   this.rolePermissionRepo.create({
+    //     roleId,
+    //     permissionId,
+    //     scopeType,
+    //     scopeId,
+    //     grantedByUserId,
+    //     grantReason,
+    //     expiresAt,
+    //     isActive: true,
+    //   }),
+    // );
 
-    await this.rolePermissionRepo.save(assignments);
+    // await this.rolePermissionRepo.save(assignments);
   }
 
   async getPermissions(

@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from 'src/database/entities/user.entity';
-import { RolePermission, SystemRole, UserRole } from 'src/database/entities';
+import { InstitutionMemberEntity, RolePermission, SystemRole, User, UserRole } from 'src/database/entities';
 import { UserService } from './user.service';
 import { RBACService } from './rbac.service';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -12,7 +11,7 @@ import { CacheModule } from '@nestjs/cache-manager';
       ttl: 300, // seconds
       max: 100, // maximum number of items in cache
     }),
-    TypeOrmModule.forFeature([User, UserRole, RolePermission, SystemRole]),
+    TypeOrmModule.forFeature([User, UserRole, RolePermission, SystemRole, InstitutionMemberEntity]),
   ],
 
   providers: [RBACService, UserService, CacheModule],

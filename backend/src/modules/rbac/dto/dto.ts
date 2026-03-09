@@ -9,6 +9,7 @@ import {
   IsUUID,
   IsDateString,
 } from 'class-validator';
+import { PermissionRiskLevel, ScopeType } from 'src/database/entities';
 
 // src/modules/rbac/dto/assign-user-permission.dto.ts
 
@@ -28,8 +29,7 @@ export class AssignUserPermissionDto {
   grantReason?: string;
 
   @IsOptional()
-  @IsString()
-  scopeType?: 'GLOBAL' | 'INSTITUTION' | 'PROGRAM';
+  scopeType?:ScopeType 
 
   @IsOptional()
   @IsUUID()
@@ -103,12 +103,12 @@ export class AssignRoleDto {
   assignmentReason?: string;
 
   @IsOptional()
-  @IsString()
-  scopeType?: 'GLOBAL' | 'INSTITUTION' | 'PROGRAM';
+  // @IsString()
+  scopeType?: ScopeType;
 
   @IsOptional()
   @IsUUID()
-  scopeId?: string;
+  scopeId?: string| null;
 
   @IsOptional()
   @IsDateString()
@@ -146,7 +146,7 @@ export class CreatePermissionDto {
 
   @IsOptional()
   @IsString()
-  riskLevel?: string;
+  riskLevel?: PermissionRiskLevel;
 
   @IsOptional()
   @IsBoolean()

@@ -3,8 +3,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { User } from 'src/database/entities/user.entity';
-import { UserSession } from 'src/database/entities/UserSession.entity';
 import { SessionService } from './services/session.service';
 import { CookieService } from './services/cookie.service';
 import { DeviceFingerprintService } from './services/device-fingerprint.service';
@@ -13,7 +11,7 @@ import { CryptoModule } from 'src/security/crypto/crypto.module';
 import { OtpServices } from './services/otp.service';
 import { MfaService } from './services/mfa.service';
 import { JwtModule } from '@nestjs/jwt';
-import { RolePermission, SystemRole, UserRole } from 'src/database/entities';
+import { RolePermission, SystemRole, User, UserRole, UserSession } from 'src/database/entities';
 import { UserModule } from 'src/modules/user/user.module';
 
 @Module({

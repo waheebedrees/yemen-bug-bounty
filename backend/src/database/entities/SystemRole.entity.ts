@@ -79,86 +79,86 @@
 //   rolePermissions: RolePermission[];
 // }
 
-import {
-  Entity,
-  Column,
-  OneToMany,
-  Check,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
-import { RolePermission } from './RolePermission.entity';
-import { UserRole } from './UserRole.entity';
-import { ApiProperty } from '@nestjs/swagger';
-import { BaseEntityExtended } from './base.entity';
+// import {
+//   Entity,
+//   Column,
+//   OneToMany,
+//   Check,
+//   CreateDateColumn,
+//   UpdateDateColumn,
+//   ManyToOne,
+//   JoinColumn,
+// } from 'typeorm';
+// import { RolePermission } from './RolePermission.entity';
+// import { UserRole } from './UserRole.entity';
+// import { ApiProperty } from '@nestjs/swagger';
+// import { BaseEntityExtended } from './base.entity';
 
-@Entity('system_roles')
-@Check(`"precedence_level" >= 0`)
-export class SystemRole extends BaseEntityExtended {
-  @Column({ name: 'role_code', length: 50, unique: true })
-  roleCode: string;
+// @Entity('system_roles')
+// @Check(`"precedence_level" >= 0`)
+// export class SystemRole extends BaseEntityExtended {
+//   @Column({ name: 'role_code', length: 50, unique: true })
+//   roleCode: string;
 
-  @Column({ name: 'role_name', length: 100 })
-  roleName: string;
+//   @Column({ name: 'role_name', length: 100 })
+//   roleName: string;
 
-  @Column({ name: 'role_name_arabic', length: 100, nullable: true })
-  roleNameArabic: string;
+//   @Column({ name: 'role_name_arabic', length: 100, nullable: true })
+//   roleNameArabic: string;
 
-  @Column({ type: 'text', nullable: true })
-  description: string;
+//   @Column({ type: 'text', nullable: true })
+//   description: string;
 
-  @Column({ name: 'description_arabic', type: 'text', nullable: true })
-  descriptionArabic: string;
+//   @Column({ name: 'description_arabic', type: 'text', nullable: true })
+//   descriptionArabic: string;
 
-  @Column({ name: 'is_system_role', default: false })
-  isSystemRole: boolean;
+//   @Column({ name: 'is_system_role', default: false })
+//   isSystemRole: boolean;
 
-  @Column({ name: 'is_default_role', default: false })
-  isDefaultRole: boolean;
+//   @Column({ name: 'is_default_role', default: false })
+//   isDefaultRole: boolean;
 
-  @Column({ name: 'precedence_level', type: 'int', default: 100 })
-  precedenceLevel: number;
+//   @Column({ name: 'precedence_level', type: 'int', default: 100 })
+//   precedenceLevel: number;
 
-  @Column({ name: 'requires_yemeni_verification', default: false })
-  requiresYemeniVerification: boolean;
+//   @Column({ name: 'requires_yemeni_verification', default: false })
+//   requiresYemeniVerification: boolean;
 
-  @ApiProperty({ description: 'Minimum clearance level', default: 1 })
-  @Column({ type: 'int', default: 1 })
-  minimumClearanceLevel: number;
+//   @ApiProperty({ description: 'Minimum clearance level', default: 1 })
+//   @Column({ type: 'int', default: 1 })
+//   minimumClearanceLevel: number;
 
-  @Column({ name: 'verification_level_required', length: 20, default: 'NONE' })
-  verificationLevelRequired: string;
+//   @Column({ name: 'verification_level_required', length: 20, default: 'NONE' })
+//   verificationLevelRequired: string;
 
-  @Column({ name: 'is_active', default: true })
-  isActive: boolean;
+//   @Column({ name: 'is_active', default: true })
+//   isActive: boolean;
 
-  @Column({ name: 'deprecated_at', type: 'timestamptz', nullable: true })
-  deprecatedAt: Date;
+//   @Column({ name: 'deprecated_at', type: 'timestamptz', nullable: true })
+//   deprecatedAt: Date;
 
-  @Column({ type: 'uuid', nullable: true })
-  parentRoleId: string | null;
+//   @Column({ type: 'uuid', nullable: true })
+//   parentRoleId: string | null;
 
-  @ManyToOne(() => SystemRole, { nullable: true })
-  @JoinColumn({ name: 'parentRoleId' })
-  parentRole: SystemRole;
+//   @ManyToOne(() => SystemRole, { nullable: true })
+//   @JoinColumn({ name: 'parentRoleId' })
+//   parentRole: SystemRole;
 
-  @Column({ type: 'uuid', nullable: true })
-  inheritsFromRoleId: string | null;
+//   @Column({ type: 'uuid', nullable: true })
+//   inheritsFromRoleId: string | null;
 
-  @Column({
-    type: 'varchar',
-    length: 20,
-    default: 'medium',
-    enum: ['GLOBAL', 'INSTITUTION', 'PROGRAM'],
-  })
-  allowedScopeTypes: string[];
+//   @Column({
+//     type: 'varchar',
+//     length: 20,
+//     default: 'medium',
+//     enum: ['GLOBAL', 'INSTITUTION', 'PROGRAM'],
+//   })
+//   allowedScopeTypes: string[];
 
-  // Relationships
-  @OneToMany(() => RolePermission, (rp) => rp.role)
-  rolePermissions: RolePermission[];
+//   // Relationships
+//   @OneToMany(() => RolePermission, (rp) => rp.role)
+//   rolePermissions: RolePermission[];
 
-  @OneToMany(() => UserRole, (ur) => ur.role)
-  userRoles: UserRole[];
-}
+//   @OneToMany(() => UserRole, (ur) => ur.role)
+//   userRoles: UserRole[];
+// }

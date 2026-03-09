@@ -1,4 +1,4 @@
-import { SystemRole, User } from 'src/database/entities';
+import { ScopeType, SystemRole, User } from 'src/database/entities';
 import {
   Injectable,
   NotFoundException,
@@ -64,7 +64,7 @@ export class UserService {
     const user = new User();
     user.email = createUserDto.email;
     user.username = createUserDto.username;
-    user.phoneNumber = createUserDto.phoneNumber;
+    // user.phoneNumberHash = createUserDto.phoneNumber;
     user.passwordHash = await bcrypt.hash(createUserDto.password, 12);
 
     user.accountStatus = AccountStatus.PENDING_VERIFICATION;
@@ -76,7 +76,7 @@ export class UserService {
     user.passwordExpiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000); // 90 days
     const savedUser = await this.userRepository.save(user);
     // Assign default roles via RBAC
-    await this.assignDefaultRolesToUser(savedUser.id, { type: 'GLOBAL' });
+    await this.assignDefaultRolesToUser(savedUser.id, { type: ScopeType.GLOBAL });
     return savedUser;
   }
 
@@ -89,7 +89,7 @@ export class UserService {
     // Update simple fields
     if (updateProfileDto.username) user.username = updateProfileDto.username;
     if (updateProfileDto.phoneNumber)
-      user.phoneNumber = updateProfileDto.phoneNumber;
+      user.phoneNumberHash = updateProfileDto.phoneNumber;
 
     // Handle password change
     if (updateProfileDto.newPassword) {
@@ -165,9 +165,9 @@ export class UserService {
     // if (user.accountStatus !== AccountStatus.ACTIVE) {
     //   throw new UnauthorizedException(`Account is ${user.accountStatus}`);
     // }
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
+    if (user.accountLockedUntil && user.accountLockedUntil > new Date()) {
       const minutesLeft = Math.ceil(
-        (user.lockedUntil.getTime() - Date.now()) / (1000 * 60),
+        (user.accountLockedUntil.getTime() - Date.now()) / (1000 * 60),
       );
       throw new UnauthorizedException(
         `Account is locked. Try again in ${minutesLeft} minutes.`,
@@ -201,7 +201,7 @@ export class UserService {
   async mapToResponse(user: User) {
     const role = await this.rbacService.getUserRoles(user.id);
     const permissionsSet = await this.rbacService.getUserPermissions(user.id, {
-      type: 'GLOBAL',
+      type: ScopeType.GLOBAL,
     });
     const permissions = Array.from(permissionsSet);
     return {

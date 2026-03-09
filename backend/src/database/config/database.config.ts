@@ -68,8 +68,7 @@ export const getMasterDatabaseConfig = (): TypeOrmModuleOptions => {
 // database.config.ts
 import { DataSourceOptions } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
-import * as entities from '../entities'; // adjust path
-
+import { entityClasses } from '../entities';
 export function getDataSourceOptions(): DataSourceOptions {
   return {
     type: 'postgres',
@@ -78,7 +77,7 @@ export function getDataSourceOptions(): DataSourceOptions {
     username: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || 'postgres',
     database: process.env.DB_NAME || 'my_database',
-    entities: Object.values(entities),
+    entities: entityClasses,
     namingStrategy: new SnakeNamingStrategy(),
     synchronize: false,
     migrationsRun: false,

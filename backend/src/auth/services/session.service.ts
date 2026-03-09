@@ -1,10 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan, Not } from 'typeorm';
-import { User } from 'src/database/entities/user.entity';
-import { UserSession } from '../../database/entities/UserSession.entity';
 import { CryptoService } from 'src/security/crypto/crypto.service';
-import { SessionActivity } from 'src/database/entities/SessionActivity.entity';
+import { SessionActivity, User, UserSession } from 'src/database/entities';
 
 @Injectable()
 export class SessionService {
@@ -209,17 +207,17 @@ export class SessionService {
     userAgent: string,
     metadata?: Record<string, any>,
   ): Promise<void> {
-    const activity = this.activityRepository.create({
-      sessionId,
-      userId,
-      action: activityType,
-      endpoint,
-      ipAddress,
-      userAgent,
-      occurredAt: new Date(),
-      requestMetadata: metadata,
-    });
-    await this.activityRepository.save(activity);
+    // const activity = this.activityRepository.create({
+    //   sessionId,
+    //   userId,
+    //   action: activityType,
+    //   endpoint,
+    //   ipAddress,
+    //   userAgent,
+    //   occurredAt: new Date(),
+    //   requestMetadata: metadata,
+    // });
+    // await this.activityRepository.save(activity);
   }
 
   /**
