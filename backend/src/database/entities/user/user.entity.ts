@@ -19,7 +19,12 @@ import {
   BeforeUpdate,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { AccountStatus, ReportSource, SecurityLevel, YemeniVerificationLevel } from '../enums';
+import {
+  AccountStatus,
+  ReportSource,
+  SecurityLevel,
+  YemeniVerificationLevel,
+} from '../../../common/enums';
 import { EncryptedColumn } from 'src/database/transformers/encryption.transformer';
 import { UserSession } from './user-session.entity';
 import { UserRole } from './user-role.entity';
@@ -27,11 +32,9 @@ import { UserPermission } from './user-permission.entity';
 import { InstitutionMemberEntity } from '../institution/institution-member.entity';
 import { VulnerabilityReport } from '../report/vulnerability-report.entity';
 
-
 import * as bcrypt from 'bcrypt';
 import { Exclude } from 'class-transformer';
-
-
+import { UserWebAuthnCredential } from './user-webauthn-credential.entity';
 
 /**
  * Platform users – researchers, institution staff, admins, etc.
@@ -45,7 +48,7 @@ import { Exclude } from 'class-transformer';
 @Index(['lastLoginAt'])
 export class User extends BaseEntityExtended {
   /** Unique username (alphanumeric, max 50 chars). */
-  @Column({ unique: true, length: 50 })
+  @Column({ type: 'varchar', unique: true, length: 50 })
   username: string;
 
   /** Encrypted email address. Use emailHash for lookups. */
@@ -53,11 +56,11 @@ export class User extends BaseEntityExtended {
   email: string;
 
   /** SHA‑256 hash of the lowercase email – for fast unique lookups. */
-  @Column({ unique: true, length: 64})
+  @Column({ type: 'varchar', unique: true, length: 64 })
   emailHash?: string;
 
   /** Bcrypt hash of the user's password. */
-  @Column({ length: 255 })
+  @Column({ type: 'varchar', length: 255 })
   passwordHash: string;
 
   /** Version of the password hash (for algorithm upgrades). */
@@ -74,30 +77,46 @@ export class User extends BaseEntityExtended {
 
   /** Array of previous password hashes (to prevent reuse). */
   @Column('jsonb', { nullable: true })
-  previousPasswordsHash:  Array<{ hash: string; changedAt: Date }>;
+  previousPasswordsHash: Array<{ hash: string; changedAt: Date }>;
+
+  /** Email verification status */
+  @Column({ default: false })
+  emailVerified: boolean;
+
+  /** Timestamp when email was verified */
+  @Column({ type: 'timestamptz', nullable: true })
+  emailVerifiedAt: Date;
 
   /** Whether multi-factor authentication is enabled. */
   @Column({ default: false })
   mfaEnabled: boolean;
 
+  /** Whether WebAuthn (passkey) is enabled for this user */
+  @Column({ default: false })
+  webauthnEnabled: boolean;
+
   /** Type of MFA (e.g., 'TOTP', 'SMS', 'WEBAUTHN'). */
-  @Column({ nullable: true, length: 50 })
-  mfaType: string| null;
+  @Column({
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+    enum: ['totp', 'sms', 'email', 'webauthn'],
+  })
+  mfaType: string | null;
 
   /** Hashed MFA secret (for TOTP) – hash only. */
-  @Column({ nullable: true, length: 64 })
+  @Column({ type: 'varchar', nullable: true, length: 64 })
   mfaSecretHash: string | null;
 
   /** Hashed backup codes (for account recovery). */
   @Column('simple-array', { nullable: true })
   mfaBackupCodesHash: string[] | null;
 
-  /** WebAuthn credentials stored as encrypted JSON array. */
-  @EncryptedColumn()
-  webauthnCredentials: any;
-
   /** Current Yemeni verification level. */
-  @Column({ enum: YemeniVerificationLevel, default: YemeniVerificationLevel.NONE })
+  @Column({
+    enum: YemeniVerificationLevel,
+    default: YemeniVerificationLevel.NONE,
+  })
   yemeniVerificationLevel: YemeniVerificationLevel;
 
   /** Whether the user is Yemeni-verified (composite flag). */
@@ -126,8 +145,8 @@ export class User extends BaseEntityExtended {
   phoneCountryCode: string;
 
   /** Hashed phone number. */
-  @Column({ nullable: true, length: 255 })
-  phoneNumberHash: string|null;
+  @Column({ type: 'varchar', nullable: true, length: 255 })
+  phoneNumberHash: string | null;
 
   /** Whether the phone number has been verified. */
   @Column({ default: false })
@@ -142,11 +161,11 @@ export class User extends BaseEntityExtended {
   countryCode: string;
 
   /** Governorate within Yemen (if applicable). */
-  @Column({ nullable: true, length: 100 })
+  @Column({ type: 'varchar', nullable: true, length: 100 })
   governorate: string;
 
   /** City within Yemen (if applicable). */
-  @Column({ nullable: true, length: 100 })
+  @Column({ type: 'varchar', nullable: true, length: 100 })
   city: string;
 
   /** IANA timezone (default Asia/Aden). */
@@ -170,7 +189,7 @@ export class User extends BaseEntityExtended {
   isYemeniProfessional: boolean;
 
   /** URL to profile image (public CDN). */
-  @Column({ nullable: true, length: 500 })
+  @Column({ type: 'varchar', nullable: true, length: 500 })
   profileImageUrl: string;
 
   /** Biography (English). */
@@ -182,19 +201,19 @@ export class User extends BaseEntityExtended {
   biographyArabic: string;
 
   /** Personal website URL. */
-  @Column({ nullable: true, length: 500 })
+  @Column({ type: 'varchar', nullable: true, length: 500 })
   websiteUrl: string;
 
   /** GitHub username (public). */
-  @Column({ nullable: true, length: 100 })
+  @Column({ type: 'varchar', nullable: true, length: 100 })
   githubUsername: string;
 
   /** LinkedIn profile URL. */
-  @Column({ nullable: true, length: 500 })
+  @Column({ type: 'varchar', nullable: true, length: 500 })
   linkedinUrl: string;
 
   /** Twitter/X username. */
-  @Column({ nullable: true, length: 100 })
+  @Column({ type: 'varchar', nullable: true, length: 100 })
   twitterUsername: string;
 
   /** Areas of expertise (JSON array). */
@@ -251,7 +270,7 @@ export class User extends BaseEntityExtended {
 
   /** Risk score (0-100) for fraud/abuse detection. */
   @Column({ default: 0 })
-  @Check(`"riskScore" >= 0`)
+  // @Check(`"riskScore" >= 0`)
   riskScore: number;
 
   /** Timestamp of last risk assessment. */
@@ -284,7 +303,7 @@ export class User extends BaseEntityExtended {
 
   /** If account is locked, timestamp until lock expires. */
   @Column({ type: 'timestamptz', nullable: true })
-  accountLockedUntil: Date| null;
+  accountLockedUntil: Date | null;
 
   /** Counters for Yemeni-specific statistics. */
   @Column({ default: 0 })
@@ -297,7 +316,7 @@ export class User extends BaseEntityExtended {
   yemeniInstitutionsHelped: number;
 
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
-  @Check(`"yemeniBountyEarned" >= 0`)
+  // @Check(`"yemeniBountyEarned" >= 0`)
   yemeniBountyEarned: number;
 
   /** Global reputation score. */
@@ -306,7 +325,7 @@ export class User extends BaseEntityExtended {
 
   /** Total bounty earned (all currencies converted to USD). */
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
-  @Check(`"totalBountyEarned" >= 0`)
+  // @Check(`"totalBountyEarned" >= 0`)
   totalBountyEarned: number;
 
   /** Global report statistics. */
@@ -352,18 +371,13 @@ export class User extends BaseEntityExtended {
   @Column({ type: 'timestamptz', nullable: true })
   lastSeenAt: Date;
 
-
   // Login Security
   @Column({ default: true })
   isActive: boolean;
 
-  @Column({ type: 'boolean', default: false })
-  emailVerified: boolean;
-
-   @Exclude()
+  @Exclude()
   @Column({ type: 'timestamp', nullable: true })
   lastPasswordChangeAt: Date;
-
 
   // Relations
   @ManyToOne(() => User, { nullable: true })
@@ -373,7 +387,6 @@ export class User extends BaseEntityExtended {
   @ManyToOne(() => User, { nullable: true })
   @JoinColumn({ name: 'invitedByUserId' })
   invitedBy?: User;
-
 
   @OneToMany(() => UserSession, (session) => session.user, {
     cascade: true,
@@ -393,10 +406,14 @@ export class User extends BaseEntityExtended {
   @OneToMany(() => VulnerabilityReport, (report) => report.assignedTo)
   assignedReports: VulnerabilityReport[];
 
-   @OneToMany(() => VulnerabilityReport, (report) => report.reporter)
+  @OneToMany(() => VulnerabilityReport, (report) => report.reporter)
   submittedReports: VulnerabilityReport[];
 
-
+  /** WebAuthn credentials registered by the user */
+  @OneToMany(() => UserWebAuthnCredential, (cred) => cred.user, {
+    cascade: true,
+  })
+  webauthnCredentials: UserWebAuthnCredential[];
 
   @BeforeInsert()
   @BeforeUpdate()
@@ -428,5 +445,3 @@ export class User extends BaseEntityExtended {
     this.accountLockedUntil = null;
   }
 }
-
-

@@ -5,6 +5,7 @@ import {
   YemeniUniversity,
   YemeniHoliday,
 } from 'src/database/entities';
+import { PermissionRiskLevel } from 'src/common/enums';
 
 export const ROLES_DATA: Partial<SystemRole>[] = [
   {
@@ -152,8 +153,6 @@ export const ROLES_DATA: Partial<SystemRole>[] = [
     isActive: true,
   },
 ];
-
-import { PermissionRiskLevel } from 'src/database/entities';
 
 export const PERMISSIONS_DATA: Partial<Permission>[] = [
   // Yemeni Compliance

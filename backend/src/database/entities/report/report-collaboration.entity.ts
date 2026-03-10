@@ -17,7 +17,7 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { CollaborationRole, CollaborationStatus } from '../enums';
+import { CollaborationRole, CollaborationStatus } from '../../../common/enums';
 import { User } from '../user/user.entity';
 
 import { VulnerabilityReport } from './vulnerability-report.entity';
@@ -34,11 +34,11 @@ import { VulnerabilityReport } from './vulnerability-report.entity';
 @Index(['userId'])
 export class ReportCollaboration extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   reportId: string;
 
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   userId: string;
 
   /** Role in the collaboration. */
@@ -51,7 +51,7 @@ export class ReportCollaboration extends BaseEntityExtended {
 
   /** User ID of the inviter. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   invitedByUserId: string;
 
   /** Invitation timestamp. */

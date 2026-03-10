@@ -1,9 +1,6 @@
-// src/common/interfaces/rbac-scope.interface.ts
-
-import { ScopeType } from "src/database/entities";
-
+import { ScopeType } from 'src/common/enums';
 
 export interface RbacScope {
-  type: ScopeType
+  type: ScopeType;
   id?: string; // required if type is not 'global'
 }

@@ -11,7 +11,15 @@ import { CryptoModule } from 'src/security/crypto/crypto.module';
 import { OtpServices } from './services/otp.service';
 import { MfaService } from './services/mfa.service';
 import { JwtModule } from '@nestjs/jwt';
-import { RolePermission, SystemRole, User, UserRole, UserSession } from 'src/database/entities';
+import {
+  PasswordResetToken,
+  RolePermission,
+  SessionActivity,
+  SystemRole,
+  User,
+  UserRole,
+  UserSession,
+} from 'src/database/entities';
 import { UserModule } from 'src/modules/user/user.module';
 
 @Module({
@@ -33,7 +41,10 @@ import { UserModule } from 'src/modules/user/user.module';
     TypeOrmModule.forFeature([
       User,
       UserSession,
+      PasswordResetToken,
       UserRole,
+      SessionActivity,
+      UserSession,
       SystemRole,
       RolePermission,
     ]),

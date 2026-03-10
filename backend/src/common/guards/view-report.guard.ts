@@ -1,8 +1,10 @@
-
-
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+} from '@nestjs/common';
 import { AuthorizationService } from '../interfaces/services/authorization.service';
-
 
 @Injectable()
 export class ViewReportGuard implements CanActivate {
@@ -16,9 +18,14 @@ export class ViewReportGuard implements CanActivate {
     const reportId = request.params.reportId || request.params.id;
     if (!reportId) throw new ForbiddenException('Report ID missing');
 
-    const hasAccess = await this.permissionService.canViewProgramReports(user.id, reportId);
+    const hasAccess = await this.permissionService.canViewProgramReports(
+      user.id,
+      reportId,
+    );
     if (!hasAccess) {
-      throw new ForbiddenException('You do not have permission to view this report');
+      throw new ForbiddenException(
+        'You do not have permission to view this report',
+      );
     }
     return true;
   }

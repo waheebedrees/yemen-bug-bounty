@@ -16,7 +16,7 @@
 //   groupId: string;
 //   @Column({ default: true })
 //   isActive: boolean
-  
+
 //   @Column({
 //     type: 'varchar',
 //     length: 20,

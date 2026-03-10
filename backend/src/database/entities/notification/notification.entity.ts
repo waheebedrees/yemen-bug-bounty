@@ -1,12 +1,4 @@
-
-import {
-  Entity,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-
-} from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 
@@ -14,10 +6,10 @@ import { User } from '../user/user.entity';
  * In‑app notifications for users.
  */
 @Entity('notifications')
-@Index(['userId'])
-@Index(['isRead'])
-@Index(['userId', 'isRead', 'createdAt'])
-@Index(['createdAt'])
+// @Index(['userId'])
+// @Index(['isRead'])
+// @Index(['userId', 'isRead', 'createdAt'])
+// @Index(['createdAt'])
 export class Notification extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()

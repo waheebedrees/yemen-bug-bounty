@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -21,7 +20,6 @@ import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { Institution } from '../institution/institution.entity';
 
-
 /**
  * API keys for programmatic access.
  */
@@ -31,11 +29,11 @@ import { Institution } from '../institution/institution.entity';
 @Index(['prefix'], { unique: true })
 export class ApiKey extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   institutionId: string;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   createdByUserId: string;
 
   /** Key name (e.g., 'Production Key'). */

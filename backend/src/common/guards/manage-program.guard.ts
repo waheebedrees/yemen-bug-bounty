@@ -1,4 +1,9 @@
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+} from '@nestjs/common';
 import { AuthorizationService } from '../interfaces/services/authorization.service';
 
 @Injectable()
@@ -13,9 +18,14 @@ export class ManageProgramGuard implements CanActivate {
     const programId = request.params.programId || request.params.id;
     if (!programId) throw new ForbiddenException('Program ID missing');
 
-    const canManage = await this.permissionService.canManageProgram(user.id, programId);
+    const canManage = await this.permissionService.canManageProgram(
+      user.id,
+      programId,
+    );
     if (!canManage) {
-      throw new ForbiddenException('You do not have permission to manage this program');
+      throw new ForbiddenException(
+        'You do not have permission to manage this program',
+      );
     }
     return true;
   }

@@ -8,7 +8,8 @@ import { IsNull, Repository } from 'typeorm';
 
 import { AssignUserPermissionDto } from './dto/dto';
 import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
-import { Permission, ScopeType, UserPermission } from 'src/database/entities';
+import { Permission, UserPermission } from 'src/database/entities';
+import { ScopeType } from 'src/common/enums';
 
 @Injectable()
 export class UserPermissionService {

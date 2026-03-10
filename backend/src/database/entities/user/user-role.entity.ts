@@ -19,23 +19,20 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { User } from './user.entity';
 import { SystemRole } from '../system/system-role.entity';
-import { ScopeType } from '../enums';
-
-
+import { ScopeType } from '../../../common/enums';
 
 /**
  * Assignment of roles to users (with optional scope).
  */
 @Entity('user_roles')
 @Index(['userId', 'roleId'], { unique: true })
-@Index(['roleId'])
+@Unique(['userId', 'roleId', 'scopeType', 'scopeId'])
+@Index(['userId'])
 export class UserRole extends BaseEntityExtended {
-  @Column({ type: 'uuid' })
-  @Index()
+  @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @Column({ type: 'uuid' })
-  @Index()
+  @Column({ name: 'role_id', type: 'uuid' })
   roleId: string;
 
   /** Timestamp when the role was assigned. */
@@ -58,7 +55,7 @@ export class UserRole extends BaseEntityExtended {
   /** Scope ID. */
   @Column({ type: 'uuid', nullable: true })
   @Index()
-  scopeId?: string |null;
+  scopeId?: string | null;
 
   /** Expiration date of the role assignment. */
   @Column({ type: 'timestamptz', nullable: true })

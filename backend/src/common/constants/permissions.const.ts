@@ -1,4 +1,3 @@
-
 export const PERMISSIONS = {
   // Yemeni Compliance
   YEMENI_VIEW_COMPLIANCE: 'yemeni:view_compliance',
@@ -36,4 +35,4 @@ export const PERMISSIONS = {
   BOUNTY_VIEW: 'bounty:view',
 } as const;
 
-export type PermissionCode = typeof PERMISSIONS[keyof typeof PERMISSIONS];
+export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

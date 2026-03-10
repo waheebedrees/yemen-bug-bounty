@@ -19,7 +19,6 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 
-
 // ============================================================================
 // SECURITY & CONFIGURATION TABLES
 // ============================================================================
@@ -29,15 +28,13 @@ import { User } from '../user/user.entity';
  * Each configuration is versioned and can be tied to Yemeni regulations.
  */
 
-
 @Entity('configurations')
-@Index(['configKey'], { unique: true })
-@Index(['category', 'isActive'])
+// @Index(['configKey'], { unique: true })
+// @Index(['category', 'isActive'])
 export class Configuration extends BaseEntityExtended {
-
   /** 'security', 'system', 'compliance', etc*/
- @Column({ length: 100, default: 'system' })
- category: string;
+  @Column({ length: 100, default: 'system' })
+  category: string;
 
   /** Unique configuration key. */
   @Column({ unique: true, length: 255 })
@@ -94,7 +91,6 @@ export class Configuration extends BaseEntityExtended {
   /** Whether this configuration is currently active. */
   @Column({ default: true })
   isActive: boolean;
-
 
   @Column({ default: false })
   yemeniApproved: boolean;

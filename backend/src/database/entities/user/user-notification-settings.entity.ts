@@ -19,8 +19,6 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { User } from './user.entity';
 
-
-
 /**
  * User preferences for notifications.
  */
@@ -45,7 +43,17 @@ export class UserNotificationSettings {
   webhookEnabled: boolean;
 
   /** Category subscriptions (JSON). */
-  @Column({ type: 'jsonb', default: { reportUpdates: true, bountyUpdates: true, systemAlerts: true, yemeniCompliance: true, marketing: false, community: true } })
+  @Column({
+    type: 'jsonb',
+    default: {
+      reportUpdates: true,
+      bountyUpdates: true,
+      systemAlerts: true,
+      yemeniCompliance: true,
+      marketing: false,
+      community: true,
+    },
+  })
   categories: any;
 
   /** Quiet hours start (HH:MM). */

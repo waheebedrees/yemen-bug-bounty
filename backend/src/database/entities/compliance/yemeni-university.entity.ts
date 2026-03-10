@@ -18,14 +18,12 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 
-
-
 /**
  * Reference table of Yemeni universities for academic verification.
  */
 @Entity('yemeni_universities')
-@Index(['name'])
-@Index(['governorate'])
+// @Index(['name'])
+// @Index(['governorate'])
 export class YemeniUniversity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

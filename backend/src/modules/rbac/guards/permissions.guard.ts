@@ -4,7 +4,7 @@ import { AuthorizationService } from '../authorization.service';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { MATCH_KEY } from '../decorators/match.decorator';
 import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
-import { ScopeType } from 'src/database/entities';
+import { ScopeType } from 'src/common/enums';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -37,12 +37,12 @@ export class PermissionsGuard implements CanActivate {
     );
   }
 
-
   private extractScope(request: any): RbacScope {
     // Same logic as Scope decorator; can be reused
     const institutionId =
       request.params.institutionId || request.query.institutionId;
-    if (institutionId) return { type: ScopeType.INSTITUTION, id: institutionId };
+    if (institutionId)
+      return { type: ScopeType.INSTITUTION, id: institutionId };
     const programId = request.params.programId || request.query.programId;
     if (programId) return { type: ScopeType.PROGRAM, id: programId };
     return { type: ScopeType.GLOBAL };

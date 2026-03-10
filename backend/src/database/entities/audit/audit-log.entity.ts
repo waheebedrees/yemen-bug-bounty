@@ -1,21 +1,4 @@
-import {
-  Entity,
-  Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  ManyToOne,
-  OneToMany,
-  OneToOne,
-  JoinColumn,
-  Index,
-  Unique,
-  Check,
-  ValueTransformer,
-  ColumnOptions,
-  PrimaryColumn,
-} from 'typeorm';
+import { Entity, Column, CreateDateColumn, Index } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 
 // ============================================================================
@@ -26,20 +9,16 @@ import { BaseEntityExtended } from '../base.entity';
  * Immutable audit log with hash chaining for integrity.
  */
 @Entity('audit_logs')
-@Index(['entityType', 'entityId'])
-@Index(['userId'])
-@Index(['logDate'])
-@Index(['blockNumber'], { unique: true })
-export class AuditLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+// @Index(['entityType', 'entityId'])
+// @Index(['userId'])
+// @Index(['logDate'])
+// @Index(['blockNumber'], { unique: true })
+export class AuditLog extends BaseEntityExtended {
   /** SHA‑256 hash of this log entry (for integrity). */
   @Column({ length: 64 })
   logHash: string;
-
   /** Hash of the previous log entry (to form a chain). */
-  @Column({ length: 64, nullable: true })
+  @Column({ type: 'varchar', length: 64, nullable: true })
   previousLogHash: string;
 
   /** Sequential block number (for ordering). */
@@ -65,52 +44,52 @@ export class AuditLog {
   /** User ID who performed the action. */
   @Column({ type: 'uuid', nullable: true })
   @Index()
-  userId: string;
+  userId?: string | null;
 
   /** IP address of the user. */
   @Column({ type: 'inet', nullable: true })
-  userIp: string;
+  userIp?: string | null;
 
   /** User agent of the user. */
   @Column({ type: 'text', nullable: true })
-  userAgent: string;
+  userAgent?: string | null;
 
   /** Session ID. */
   @Column({ type: 'uuid', nullable: true })
   @Index()
-  sessionId: string;
+  sessionId?: string | null;
 
   /** Path/resource accessed. */
-  @Column({ nullable: true, length: 255 })
-  resourcePath: string;
+  @Column({ type: 'varchar', nullable: true, length: 255 })
+  resourcePath?: string | null;
 
   /** HTTP method. */
-  @Column({ nullable: true, length: 10 })
-  httpMethod: string;
+  @Column({ type: 'varchar', nullable: true, length: 255 })
+  httpMethod?: string | null;
 
   /** Hash of old values (if update). */
-  @Column({ length: 64, nullable: true })
+  @Column({ type: 'varchar', length: 64, nullable: true })
   oldValuesHash: string;
 
   /** Hash of new values. */
-  @Column({ length: 64, nullable: true })
+  @Column({ type: 'varchar', length: 64, nullable: true })
   newValuesHash: string;
 
   /** Hash of diff between old and new. */
-  @Column({ length: 64, nullable: true })
-  diffHash: string;
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  diffHash?: string | null;
 
   /** Request ID for tracing. */
-  @Column({ nullable: true, length: 100 })
-  requestId: string;
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  requestId?: string | null;
 
   /** HTTP response status. */
-  @Column({ nullable: true })
-  responseStatus: number;
+  @Column({ type: 'int', nullable: true })
+  responseStatus?: number | null;
 
   /** Response time in milliseconds. */
-  @Column({ nullable: true })
-  responseTimeMs: number;
+  @Column({ type: 'int', nullable: true })
+  responseTimeMs?: number | null;
 
   /** Security level of the action. */
   @Column({ default: 'LOW', length: 20 })
@@ -120,12 +99,11 @@ export class AuditLog {
   @Column({ default: false })
   requiresYemeniAudit: boolean;
 
-  /** Reference for Yemeni audit. */
-  @Column({ nullable: true, length: 100 })
-  yemeniAuditReference: string;
-
   @CreateDateColumn({ type: 'timestamptz' })
-  createdAt: Date;
+  timestamp: Date;
+  /** Reference for Yemeni audit. */
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  yemeniAuditReference?: string | null;
 
   /** Nanoseconds for high‑precision ordering. */
   @Column({ type: 'int' })
@@ -136,8 +114,8 @@ export class AuditLog {
   logDate: Date;
 
   @Column({ type: 'jsonb', nullable: true })
-  oldValues: any;
+  oldValues?: any;
 
   @Column({ type: 'jsonb', nullable: true })
-  newValues: any;
+  newValues?: any;
 }

@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -25,9 +24,9 @@ import { Institution } from '../institution/institution.entity';
  * OAuth 2.0 clients for third‑party integrations.
  */
 @Entity('oauth_clients')
-@Index(['institutionId'])
-@Index(['createdByUserId'])
-@Index(['clientId'], { unique: true })
+// @Index(['institutionId'])
+// @Index(['createdByUserId'])
+// @Index(['clientId'], { unique: true })
 export class OAuthClient extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()

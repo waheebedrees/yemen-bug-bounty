@@ -1,28 +1,22 @@
-
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
   JoinColumn,
   Index,
-
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { SupportTicket } from './support-ticket.entity';
 
-
-
-
 /**
  * Messages within a support ticket.
  */
 @Entity('ticket_messages')
-@Index(['ticketId'])
-@Index(['userId'])
+// @Index(['ticketId'])
+// @Index(['userId'])
 export class TicketMessage extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()

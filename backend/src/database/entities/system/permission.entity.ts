@@ -1,30 +1,12 @@
-import {
-  Entity,
-  Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  ManyToOne,
-  OneToMany,
-  OneToOne,
-  JoinColumn,
-  Index,
-  Unique,
-  Check,
-  ValueTransformer,
-  ColumnOptions,
-  PrimaryColumn,
-} from 'typeorm';
+import { Entity, Column } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { PermissionRiskLevel } from '../enums';
-
+import { PermissionRiskLevel } from '../../../common/enums';
 
 /**
  * Individual permissions (e.g., 'reports:create', 'users:manage').
  */
 @Entity('permissions')
-@Index(['permissionCode'], { unique: true })
+// @Index(['permissionCode'], { unique: true })
 export class Permission extends BaseEntityExtended {
   /** Unique permission code (e.g., 'reports:create'). */
   @Column({ unique: true, length: 100 })

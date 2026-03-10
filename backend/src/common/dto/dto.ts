@@ -122,7 +122,8 @@ export class RegisterRequest {
   @MinLength(3)
   @MaxLength(50)
   @Matches(/^[a-zA-Z][a-zA-Z0-9_.-]{2,49}$/, {
-    message: 'Username must start with a letter and contain only letters, numbers, underscores, dots, or hyphens',
+    message:
+      'Username must start with a letter and contain only letters, numbers, underscores, dots, or hyphens',
   })
   username: string;
 
@@ -135,8 +136,9 @@ export class RegisterRequest {
   @Matches(
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{12,}$/,
     {
-      message: 'Password must contain at least one uppercase, one lowercase, one number, and one special character',
-    }
+      message:
+        'Password must contain at least one uppercase, one lowercase, one number, and one special character',
+    },
   )
   password: string;
 
@@ -446,8 +448,12 @@ export type PaymentMethodDetails =
   | ({ type: PaymentMethodType.BANK_TRANSFER_YEMEN } & BankTransferYemenDetails)
   | ({ type: PaymentMethodType.WESTERN_UNION } & WesternUnionDetails)
   | ({ type: PaymentMethodType.CRYPTO } & CryptoDetails)
-  | ({ type: PaymentMethodType.YEMENI_MOBILE_WALLET } & YemeniMobileWalletDetails)
-  | ({ type: PaymentMethodType.BANK_TRANSFER_INTERNATIONAL } & BankTransferInternationalDetails);
+  | ({
+      type: PaymentMethodType.YEMENI_MOBILE_WALLET;
+    } & YemeniMobileWalletDetails)
+  | ({
+      type: PaymentMethodType.BANK_TRANSFER_INTERNATIONAL;
+    } & BankTransferInternationalDetails);
 
 export class AddPaymentMethodRequest {
   @IsEnum(PaymentMethodType)
@@ -465,7 +471,6 @@ export class AddPaymentMethodRequest {
   @IsBoolean()
   setAsDefault?: boolean;
 }
-
 
 export class ConfirmPhoneVerificationRequest {
   @IsString()
@@ -911,7 +916,9 @@ export class CreateProgramRequest {
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  @Matches(/^[a-z0-9-]+$/, { message: 'Slug can only contain lowercase letters, numbers, and hyphens' })
+  @Matches(/^[a-z0-9-]+$/, {
+    message: 'Slug can only contain lowercase letters, numbers, and hyphens',
+  })
   slug?: string;
 
   @IsOptional()
@@ -1607,8 +1614,21 @@ export class UpdateReportRequest {
 
 export class TriageReportRequest {
   @IsEnum(ReportStatus)
-  @IsIn([ReportStatus.TRIAGED, ReportStatus.ACCEPTED, ReportStatus.REJECTED, ReportStatus.DUPLICATE, ReportStatus.INFORMATIVE, ReportStatus.IN_PROGRESS])
-  status: ReportStatus.TRIAGED | ReportStatus.ACCEPTED | ReportStatus.REJECTED | ReportStatus.DUPLICATE | ReportStatus.INFORMATIVE | ReportStatus.IN_PROGRESS;
+  @IsIn([
+    ReportStatus.TRIAGED,
+    ReportStatus.ACCEPTED,
+    ReportStatus.REJECTED,
+    ReportStatus.DUPLICATE,
+    ReportStatus.INFORMATIVE,
+    ReportStatus.IN_PROGRESS,
+  ])
+  status:
+    | ReportStatus.TRIAGED
+    | ReportStatus.ACCEPTED
+    | ReportStatus.REJECTED
+    | ReportStatus.DUPLICATE
+    | ReportStatus.INFORMATIVE
+    | ReportStatus.IN_PROGRESS;
 
   @IsOptional()
   @IsEnum(Severity)
@@ -1637,7 +1657,7 @@ export class AcceptReportRequest {
 
   @IsOptional()
   @IsString()
-  @Length(3,3)
+  @Length(3, 3)
   currency?: string;
 
   @IsOptional()
@@ -1783,7 +1803,7 @@ export class ListBountiesParams extends PaginationParams {
 
   @IsOptional()
   @IsString()
-  @Length(3,3)
+  @Length(3, 3)
   currency?: string;
 
   @IsOptional()
@@ -2852,7 +2872,7 @@ export class InitiateUploadRequest {
   description?: string;
 
   @IsString()
-  mimeType: string
+  mimeType: string;
 }
 
 export class InitiateUploadResponse {
@@ -2861,7 +2881,6 @@ export class InitiateUploadResponse {
   expiresIn: number; // seconds
   fileId: string;
   mimeType: string;
-
 }
 
 export class CompleteUploadRequest {
@@ -3226,7 +3245,7 @@ export class CreatePaymentRequest {
   amount: number;
 
   @IsString()
-  @Length(3,3)
+  @Length(3, 3)
   currency: string;
 
   @IsEnum(PaymentGatewayProvider)
@@ -4244,9 +4263,6 @@ export class UpdateNotificationTemplateRequest {
   @IsBoolean()
   isActive?: boolean;
 }
-
-
-
 
 export class VerificationDocument {
   @IsString()

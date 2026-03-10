@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -11,12 +10,10 @@ import {
   OneToOne,
   JoinColumn,
   Index,
-
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import {  FileCategory, FileScanStatus } from '../enums';
+import { FileCategory, FileScanStatus } from '../../../common/enums';
 import { User } from '../user/user.entity';
-
 
 // ============================================================================
 // FILE & STORAGE TABLES (NEW)
@@ -26,9 +23,9 @@ import { User } from '../user/user.entity';
  * Generic file storage (replaces ReportAttachment for general use).
  */
 @Entity('files')
-@Index(['uploadedBy'])
-@Index(['category'])
-@Index(['relatedEntityId'])
+// @Index(['uploadedBy'])
+// @Index(['category'])
+// @Index(['relatedEntityId'])
 export class FileEntity extends BaseEntityExtended {
   /** Name of the file in storage. */
   @Column({ length: 500 })

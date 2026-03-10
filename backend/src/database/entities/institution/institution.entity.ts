@@ -1,10 +1,6 @@
 import {
   Entity,
   Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -12,17 +8,14 @@ import {
   Index,
   Unique,
   Check,
-  ValueTransformer,
-  ColumnOptions,
-  PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { InstitutionType, InstitutionVerificationStatus } from '../enums';
+import {
+  InstitutionType,
+  InstitutionVerificationStatus,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { YemeniBank } from '../compliance/yemeni-bank.entity';
-
-
-
 
 /**
  * Organizations (companies, government entities, universities) running bug bounty programs.
@@ -113,7 +106,10 @@ export class Institution extends BaseEntityExtended {
   yemeniMinistryAffiliation: string;
 
   /** Verification status by platform. */
-  @Column({ enum: InstitutionVerificationStatus, default: InstitutionVerificationStatus.PENDING })
+  @Column({
+    enum: InstitutionVerificationStatus,
+    default: InstitutionVerificationStatus.PENDING,
+  })
   verificationStatus: InstitutionVerificationStatus;
 
   /** Additional verification data (JSON). */
@@ -126,7 +122,7 @@ export class Institution extends BaseEntityExtended {
 
   /** User ID of the verifier. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   verifiedByUserId: string;
 
   /** Verification notes. */
@@ -150,13 +146,13 @@ export class Institution extends BaseEntityExtended {
   hasBountyProgram: boolean;
 
   /** Minimum bounty amount (USD). */
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 50.00 })
-  @Check(`"minBountyAmount" >= 0`)
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 50.0 })
+  // @Check(`"minBountyAmount" >= 0`)
   minBountyAmount: number;
 
   /** Maximum bounty amount (USD). */
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 10000.00 })
-  @Check(`"maxBountyAmount" >= 0 AND "maxBountyAmount" >= "minBountyAmount"`)
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 10000.0 })
+  // @Check(`"maxBountyAmount" >= 0 AND "maxBountyAmount" >= "minBountyAmount"`)
   maxBountyAmount: number;
 
   /** Default bounty currency. */

@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -21,14 +20,12 @@ import { BaseEntityExtended } from '../base.entity';
 
 import { Webhook } from './webhook.entity';
 
-
-
 /**
  * History of webhook deliveries.
  */
 @Entity('webhook_deliveries')
-@Index(['webhookId'])
-@Index(['success'])
+// @Index(['webhookId'])
+// @Index(['success'])
 export class WebhookDelivery extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()

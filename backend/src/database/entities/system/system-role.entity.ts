@@ -75,7 +75,7 @@ export class SystemRole extends BaseEntityExtended {
     enum: ['GLOBAL', 'INSTITUTION', 'PROGRAM'],
   })
   allowedScopeTypes: string[];
-  
+
   /** Timestamp when role was deprecated (null if active). */
   @Column({ type: 'timestamptz', nullable: true })
   deprecatedAt: Date;

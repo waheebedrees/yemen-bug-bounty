@@ -637,7 +637,6 @@
 // }
 // */
 
-
 // ============================================================================
 // AUTHORIZATION SERVICE (TypeORM Implementation)
 // ============================================================================
@@ -657,4 +656,3 @@
 //   - TypeORM entities (Role, Permission, RolePermission, UserRole, UserPermission)
 //   - AuditService for logging
 // ============================================================================
-

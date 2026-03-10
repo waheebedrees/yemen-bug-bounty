@@ -1,4 +1,3 @@
-
 /**
  * Generates a unique report ID in format YBB-YYYY-XXXXX
  * @param createdAt Date of creation
@@ -9,5 +8,3 @@ export function generateReportId(createdAt: Date, sequence: number): string {
   const paddedSequence = sequence.toString().padStart(5, '0');
   return `YBB-${year}-${paddedSequence}`;
 }
-
-

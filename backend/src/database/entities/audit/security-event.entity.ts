@@ -18,18 +18,22 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-import { SecurityEventCategory, SecurityEventSeverity, SecurityEventStatus } from '../enums';
+import {
+  SecurityEventCategory,
+  SecurityEventSeverity,
+  SecurityEventStatus,
+} from '../../../common/enums';
 
 /**
  * Security events (suspicious activities, anomalies, etc.).
  */
 @Entity('security_events')
-@Index(['eventType'])
-@Index(['eventCategory'])
-@Index(['severity'])
-@Index(['userId'])
-@Index(['status'])
-@Index(['createdAt'])
+// @Index(['eventType'])
+// @Index(['eventCategory'])
+// @Index(['severity'])
+// @Index(['userId'])
+// @Index(['status'])
+// @Index(['createdAt'])
 export class SecurityEvent extends BaseEntityExtended {
   /** Type of event (e.g., 'BRUTE_FORCE', 'UNAUTHORIZED_ACCESS'). */
   @Column({ length: 100 })
@@ -44,12 +48,15 @@ export class SecurityEvent extends BaseEntityExtended {
   eventSubtype: string;
 
   /** Severity level. */
-  @Column({ enum: SecurityEventSeverity, default: SecurityEventSeverity.MEDIUM })
+  @Column({
+    enum: SecurityEventSeverity,
+    default: SecurityEventSeverity.MEDIUM,
+  })
   severity: SecurityEventSeverity;
 
   /** Confidence score (0-1) that this is a true positive. */
-  @Column({ type: 'decimal', precision: 3, scale: 2, default: 1.00 })
-  @Check(`"confidenceScore" >= 0 AND "confidenceScore" <= 1`)
+  @Column({ type: 'decimal', precision: 3, scale: 2, default: 1.0 })
+  // @Check(`"confidenceScore" >= 0 AND "confidenceScore" <= 1`)
   confidenceScore: number;
 
   /** Source IP address. */

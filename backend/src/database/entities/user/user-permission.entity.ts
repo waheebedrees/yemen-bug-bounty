@@ -10,19 +10,12 @@ import {
   OneToOne,
   JoinColumn,
   Index,
-  Unique,
-  Check,
-  ValueTransformer,
-  ColumnOptions,
-  PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 
 import { User } from './user.entity';
-import { ScopeType } from '../enums';
+import { ScopeType } from '../../../common/enums';
 import { Permission } from '../system/permission.entity';
-
-
 
 /**
  * Direct permission grants to users (overrides role-based permissions).
@@ -31,12 +24,10 @@ import { Permission } from '../system/permission.entity';
 @Index(['userId', 'permissionId'], { unique: true })
 @Index(['permissionId'])
 export class UserPermission extends BaseEntityExtended {
-  @Column({ type: 'uuid' })
-  @Index()
+  @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @Column({ type: 'uuid' })
-  @Index()
+  @Column({ name: 'permission_id', type: 'uuid' })
   permissionId: string;
 
   /** Timestamp when granted. */
@@ -45,7 +36,6 @@ export class UserPermission extends BaseEntityExtended {
 
   /** User ID of the granter. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
   grantedByUserId: string;
 
   /** Reason for grant. */
@@ -59,7 +49,7 @@ export class UserPermission extends BaseEntityExtended {
   /** Scope ID. */
   @Column({ type: 'uuid', nullable: true })
   @Index()
-  scopeId?: string| null;
+  scopeId?: string | null;
 
   /** Whether this is an ALLOW grant (true) or DENY (false). */
   @Column({ default: true })
@@ -75,7 +65,7 @@ export class UserPermission extends BaseEntityExtended {
 
   /** Expiration date. */
   @Column({ type: 'timestamptz', nullable: true })
-  expiresAt: Date| null;
+  expiresAt: Date | null;
 
   /** Whether the grant is active. */
   @Column({ default: true })

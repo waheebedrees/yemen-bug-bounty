@@ -11,6 +11,18 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { CsrfGuard } from './common/guards/csrf.guard';
 import { RbacModule } from './modules/rbac';
+import { AuditModule } from './shared/audit/audit.module';
+import { JobModule } from './shared/job/job.module';
+import { NotificationModule } from './shared/notification/notification.module';
+import { FileModule } from './shared/file/file.module';
+import { SystemModule } from './shared/system/system.module';
+import { VerificationModule } from './modules/verification/verification.module';
+import { InstitutionModule } from './modules/institution/institution.module';
+import { ProgramModule } from './modules/program/program.module';
+import { ReportModule } from './modules/report/report.module';
+import { BountyModule } from './modules/bounty/bounty.module';
+import { PaymentModule } from './modules/payment/payment.module';
+import { AuthorizationModule } from './modules/authorization/authorization.module';
 
 @Module({
   imports: [
@@ -23,6 +35,18 @@ import { RbacModule } from './modules/rbac';
     AuthModule,
     DatabaseModule,
     RbacModule,
+    AuditModule,
+    JobModule,
+    NotificationModule,
+    FileModule,
+    SystemModule,
+    VerificationModule,
+    InstitutionModule,
+    ProgramModule,
+    ReportModule,
+    BountyModule,
+    PaymentModule,
+    AuthorizationModule,
   ],
 
   providers: [

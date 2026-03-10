@@ -10,13 +10,11 @@ import {
   OneToOne,
   JoinColumn,
   Index,
-
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { Institution } from '../institution/institution.entity';
-import { ComplianceRecordStatus } from '../enums';
-
+import { ComplianceRecordStatus } from '../../../common/enums';
 
 // ============================================================================
 // COMPLIANCE & REGULATORY TABLES
@@ -26,10 +24,10 @@ import { ComplianceRecordStatus } from '../enums';
  * Records of compliance activities (GDPR requests, data retention, etc.).
  */
 @Entity('compliance_records')
-@Index(['recordType'])
-@Index(['userId'])
-@Index(['institutionId'])
-@Index(['status'])
+// @Index(['recordType'])
+// @Index(['userId'])
+// @Index(['institutionId'])
+// @Index(['status'])
 export class ComplianceRecord extends BaseEntityExtended {
   /** Type of record (GDPR_REQUEST, DATA_RETENTION, etc.). */
   @Column({ length: 50 })
@@ -72,7 +70,10 @@ export class ComplianceRecord extends BaseEntityExtended {
   metadata: any;
 
   /** Status of the record. */
-  @Column({ enum: ComplianceRecordStatus, default: ComplianceRecordStatus.PENDING })
+  @Column({
+    enum: ComplianceRecordStatus,
+    default: ComplianceRecordStatus.PENDING,
+  })
   status: ComplianceRecordStatus;
 
   /** Timestamp when requested. */

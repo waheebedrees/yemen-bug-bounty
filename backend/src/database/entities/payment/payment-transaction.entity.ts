@@ -1,7 +1,6 @@
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -17,18 +16,20 @@ import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { Bounty } from '../bounty/bounty.entity';
 import { Institution } from '../institution/institution.entity';
-import { PaymentGatewayProvider, PaymentTransactionStatus } from '../enums';
-
+import {
+  PaymentGatewayProvider,
+  PaymentTransactionStatus,
+} from '../../../common/enums';
 
 /**
  * Payment transactions (both incoming and outgoing).
  */
 @Entity('payment_transactions')
-@Index(['userId'])
-@Index(['bountyId'])
-@Index(['institutionId'])
-@Index(['status'])
-@Index(['providerTransactionId'])
+// @Index(['userId'])
+// @Index(['bountyId'])
+// @Index(['institutionId'])
+// @Index(['status'])
+// @Index(['providerTransactionId'])
 export class PaymentTransaction extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
@@ -44,7 +45,7 @@ export class PaymentTransaction extends BaseEntityExtended {
 
   /** Amount in the transaction currency. */
   @Column({ type: 'decimal', precision: 15, scale: 2 })
-  @Check(`"amount" >= 0`)
+  // @Check(`"amount" >= 0`)
   amount: number;
 
   /** Currency code (ISO 4217). */
@@ -64,7 +65,10 @@ export class PaymentTransaction extends BaseEntityExtended {
   provider: PaymentGatewayProvider;
 
   /** Status of the transaction. */
-  @Column({ enum: PaymentTransactionStatus, default: PaymentTransactionStatus.DRAFT })
+  @Column({
+    enum: PaymentTransactionStatus,
+    default: PaymentTransactionStatus.DRAFT,
+  })
   status: PaymentTransactionStatus;
 
   /** Internal reference (e.g., invoice number). */

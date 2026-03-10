@@ -22,7 +22,6 @@ import { User } from './user.entity';
 import { SessionActivity } from './session-activity.entity';
 import { Exclude } from 'class-transformer';
 
-
 /**
  * User sessions (refresh tokens, device info).
  */
@@ -98,9 +97,8 @@ import { Exclude } from 'class-transformer';
 //   revokedBy?: User;
 // }
 
-
 @Entity('user_sessions')
-@Index(['userId', 'isRevoked'])
+// @Index(['userId', 'isRevoked'])
 export class UserSession extends BaseEntityExtended {
   @Column()
   userId: string;

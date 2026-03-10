@@ -15,22 +15,16 @@ import { JwtService } from '@nestjs/jwt';
 
 import { MfaService } from './services/mfa.service';
 import { OtpServices } from './services/otp.service';
-import { RBACService } from '../modules/user/rbac.service';
 import { CryptoService } from 'src/security/crypto/crypto.service';
 import { CookieService } from './services/cookie.service';
 import { SessionService } from './services/session.service';
 import { DeviceFingerprintService } from './services/device-fingerprint.service';
 
-import {
-  User,
-  UserRole,
-  SystemRole,
-} from 'src/database/entities';
+import { User, UserRole, SystemRole } from 'src/database/entities';
 
-import { PasswordResetToken } from 'src/database/entities/PasswordResetToken';
+import { PasswordResetToken } from 'src/database/entities/user/PasswordResetToken';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { DisableMfaDto, EnableMfaDto, VerifyMfaDto } from './dto/mfa.dto';
-import { UserResponseDto } from './dto/user.response.dto';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -51,6 +45,7 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
+
     @InjectRepository(PasswordResetToken)
     private passwordRep: Repository<PasswordResetToken>,
 

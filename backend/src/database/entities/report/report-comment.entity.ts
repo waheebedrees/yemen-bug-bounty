@@ -17,11 +17,15 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { CommentType, InstitutionMembershipType, ModerationStatus, ProgramStatus, ProgramVisibility } from '../enums';
+import {
+  CommentType,
+  InstitutionMembershipType,
+  ModerationStatus,
+  ProgramStatus,
+  ProgramVisibility,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { VulnerabilityReport } from './vulnerability-report.entity';
-
-
 
 /**
  * Comments on vulnerability reports (public, internal, admin-only).
@@ -32,15 +36,15 @@ import { VulnerabilityReport } from './vulnerability-report.entity';
 @Index(['parentCommentId'])
 export class ReportComment extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   reportId: string;
 
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   userId: string;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   parentCommentId: string;
 
   /** Comment content (plain text or markdown). */
@@ -77,7 +81,7 @@ export class ReportComment extends BaseEntityExtended {
 
   /** User ID of moderator. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   moderatedByUserId: string;
 
   /** Timestamp of moderation. */

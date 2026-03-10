@@ -1,7 +1,6 @@
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -23,7 +22,7 @@ import { BaseEntityExtended } from '../base.entity';
  * Definitions of badges that users can earn.
  */
 @Entity('badge_definitions')
-@Index(['code'], { unique: true })
+// @Index(['code'], { unique: true })
 export class BadgeDefinition extends BaseEntityExtended {
   /** Unique code (e.g., 'FIRST_REPORT'). */
   @Column({ unique: true, length: 50 })

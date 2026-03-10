@@ -18,9 +18,8 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-import { BountyStatus } from '../enums';
+import { BountyStatus } from '../../../common/enums';
 import { VulnerabilityReport } from '../report/vulnerability-report.entity';
-
 
 // ============================================================================
 // BOUNTIES & PAYMENTS
@@ -30,26 +29,32 @@ import { VulnerabilityReport } from '../report/vulnerability-report.entity';
  * Bounty awarded for a vulnerability report.
  */
 @Entity('bounties')
-@Index(['reportId'], { unique: true })
-@Index(['bountyStatus'])
-@Index(['approvedByUserId'])
+// @Index(['reportId'], { unique: true })
+// @Index(['bountyStatus'])
+// @Index(['approvedByUserId'])
 export class Bounty extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   reportId: string;
 
   /** Base bounty amount (USD). */
   @Column({ type: 'decimal', precision: 15, scale: 2 })
-  @Check(`"baseAmount" >= 0`)
+  // @Check(`"baseAmount" >= 0`)
   baseAmount: number;
 
   /** Bonus amount (USD). */
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
-  @Check(`"bonusAmount" >= 0`)
+  // @Check(`"bonusAmount" >= 0`)
   bonusAmount: number;
 
   /** Total amount (base + bonus), generated column. */
-  @Column({ type: 'decimal', precision: 15, scale: 2, generatedType: 'STORED', asExpression: 'base_amount + bonus_amount' })
+  @Column({
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    generatedType: 'STORED',
+    asExpression: 'base_amount + bonus_amount',
+  })
   totalAmount: number;
 
   /** Currency of the bounty (usually USD). */
@@ -74,7 +79,7 @@ export class Bounty extends BaseEntityExtended {
 
   /** User ID who approved the bounty. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   approvedByUserId: string;
 
   /** Timestamp of approval. */
@@ -91,7 +96,7 @@ export class Bounty extends BaseEntityExtended {
 
   /** User ID of Yemeni compliance officer. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   yemeniComplianceOfficerId: string;
 
   /** Timestamp of Yemeni compliance approval. */
@@ -104,7 +109,7 @@ export class Bounty extends BaseEntityExtended {
 
   /** User ID who rejected the bounty. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   rejectedByUserId: string;
 
   /** Timestamp of rejection. */
@@ -125,7 +130,7 @@ export class Bounty extends BaseEntityExtended {
 
   /** User ID who processed the payment. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   paidByUserId: string;
 
   /** Timestamp of payment. */

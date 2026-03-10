@@ -19,7 +19,6 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { Institution } from './institution.entity';
 
-
 @Entity('groups')
 export class Group extends BaseEntityExtended {
   @Column({ length: 255 })

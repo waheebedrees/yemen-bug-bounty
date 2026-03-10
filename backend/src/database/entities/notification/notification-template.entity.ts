@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -18,10 +17,12 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { AnomalyRuleType, NotificationChannel, SecurityEventSeverity } from '../enums';
+import {
+  AnomalyRuleType,
+  NotificationChannel,
+  SecurityEventSeverity,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
-
-
 
 // ============================================================================
 // NOTIFICATION SYSTEM TABLES
@@ -31,7 +32,7 @@ import { User } from '../user/user.entity';
  * Templates for notifications (multi‑language, multi‑channel).
  */
 @Entity('notification_templates')
-@Index(['templateKey'], { unique: true })
+// @Index(['templateKey'], { unique: true })
 export class NotificationTemplate extends BaseEntityExtended {
   /** Unique template key (e.g., 'WELCOME_EMAIL'). */
   @Column({ unique: true, length: 100 })

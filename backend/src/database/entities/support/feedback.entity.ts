@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -24,7 +23,7 @@ import { User } from '../user/user.entity';
  * User feedback (ratings, comments).
  */
 @Entity('feedback')
-@Index(['userId'])
+// @Index(['userId'])
 export class Feedback extends BaseEntityExtended {
   @Column({ type: 'uuid', nullable: true })
   @Index()

@@ -18,13 +18,12 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 
-
 /**
  * Reference table of Yemeni banks for payment compliance.
  */
 @Entity('yemeni_banks')
-@Index(['bankCode'], { unique: true })
-@Index(['name'])
+// @Index(['bankCode'], { unique: true })
+// @Index(['name'])
 export class YemeniBank {
   /** Unique bank code (e.g., SWIFT-like or central bank code). */
   @PrimaryColumn({ length: 10 })

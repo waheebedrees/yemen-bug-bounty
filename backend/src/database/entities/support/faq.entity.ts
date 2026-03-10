@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -22,7 +21,7 @@ import { BaseEntityExtended } from '../base.entity';
  * Frequently Asked Questions.
  */
 @Entity('faq')
-@Index(['category'])
+// @Index(['category'])
 export class FAQ extends BaseEntityExtended {
   /** Question (English). */
   @Column({ length: 500 })
@@ -48,4 +47,3 @@ export class FAQ extends BaseEntityExtended {
   @Column({ default: 0 })
   order: number;
 }
-

@@ -49,7 +49,7 @@ export enum ReportStatus {
   OUT_OF_SCOPE = 'OUT_OF_SCOPE',
   DISPUTED = 'DISPUTED',
   RETRACTED = 'RETRACTED',
-  REJECTED = "REJECTED"
+  REJECTED = 'REJECTED',
 }
 
 export enum Severity {
@@ -152,8 +152,7 @@ export enum JobType {
   CLEANUP_FILES = 'CLEANUP_FILES',
   OTHER = 'OTHER',
   REINDEX_AUDIT = 'REINDEX_AUDIT',
-    SCAN_FILE = 'SCAN_FILE',
-
+  SCAN_FILE = 'SCAN_FILE',
 }
 
 export enum FileCategory {
@@ -528,4 +527,3 @@ export enum AttachmentAccessLevel {
   INTERNAL = 'INTERNAL',
   PUBLIC = 'PUBLIC',
 }
-

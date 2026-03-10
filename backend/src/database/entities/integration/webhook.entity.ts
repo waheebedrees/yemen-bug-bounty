@@ -1,8 +1,6 @@
-
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -13,8 +11,6 @@ import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { Institution } from '../institution/institution.entity';
 
-
-
 // ============================================================================
 // INTEGRATION TABLES (WEBHOOKS, API KEYS, OAUTH) (NEW)
 // ============================================================================
@@ -23,8 +19,8 @@ import { Institution } from '../institution/institution.entity';
  * Webhook endpoints registered by institutions.
  */
 @Entity('webhooks')
-@Index(['institutionId'])
-@Index(['createdByUserId'])
+// @Index(['institutionId'])
+// @Index(['createdByUserId'])
 export class Webhook extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()

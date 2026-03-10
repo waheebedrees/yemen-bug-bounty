@@ -2,10 +2,10 @@ import * as crypto from 'crypto';
 import { Column, ColumnOptions, ValueTransformer } from 'typeorm';
 
 /** Encryption key – in production, use a KMS or secure environment variable. */
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || '32_byte_key_for_data_encryption_change_me';
+const ENCRYPTION_KEY =
+  process.env.ENCRYPTION_KEY || '32_byte_key_for_data_encryption_change_me';
 const keyBuffer = crypto.createHash('sha256').update(ENCRYPTION_KEY).digest(); // always 32 bytes
 const ALGORITHM = 'aes-256-gcm';
-
 
 /**
  * Value transformer that encrypts data when stored and decrypts when retrieved.
@@ -19,7 +19,8 @@ export class EncryptionTransformer implements ValueTransformer {
    */
   to(value: any): Buffer | null {
     if (value === null || value === undefined) return null;
-    const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+    const stringValue =
+      typeof value === 'string' ? value : JSON.stringify(value);
     const iv = crypto.randomBytes(16);
     const cipher = crypto.createCipheriv(ALGORITHM, keyBuffer, iv);
     const encrypted = Buffer.concat([

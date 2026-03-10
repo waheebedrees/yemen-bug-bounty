@@ -11,11 +11,11 @@ import { RbacScope } from 'src/common/interfaces/rbac-scope.interface';
 import {
   Permission,
   RolePermission,
-  ScopeType,
   SystemRole,
   UserPermission,
   UserRole,
 } from 'src/database/entities';
+import { ScopeType } from 'src/common/enums';
 
 @Injectable()
 export class UserRoleService {
@@ -35,7 +35,7 @@ export class UserRoleService {
     return await this.rolePermissionRepo.find({
       where: {
         roleId: roleId,
-        scopeType:ScopeType. GLOBAL,
+        scopeType: ScopeType.GLOBAL,
         scopeId: IsNull(),
         isActive: true,
       },
@@ -60,7 +60,7 @@ export class UserRoleService {
         userId,
         roleId,
         scopeType: ScopeType.GLOBAL,
-        scopeId: scopeId ||  IsNull(),
+        scopeId: scopeId || IsNull(),
         isActive: true,
       },
     });
@@ -70,13 +70,13 @@ export class UserRoleService {
       );
 
     const userRole = this.userRoleRepo.create({
-      userId:userId,
+      userId: userId,
       roleId,
-      
+
       // assignedByUserId:assignedByUserId,
       assignmentReason,
-    
-      scopeType:ScopeType.GLOBAL,
+
+      scopeType: ScopeType.GLOBAL,
       scopeId,
       expiresAt,
       requiresApproval: requiresApproval || false,

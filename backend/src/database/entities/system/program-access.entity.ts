@@ -17,7 +17,11 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { InstitutionMembershipType, ProgramStatus, ProgramVisibility } from '../enums';
+import {
+  InstitutionMembershipType,
+  ProgramStatus,
+  ProgramVisibility,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { BountyProgram } from '../institution/bounty-program.entity';
 import { Group } from '../institution/group.entity';
@@ -32,19 +36,15 @@ import { Group } from '../institution/group.entity';
 @Index(['institutionId'])
 export class ProgramAccess extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
   programId: string;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
   userId: string;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
   groupId: string;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
   institutionId: string;
 
   /** Type of access (VIEW, SUBMIT, REVIEW, MANAGE, OWNER). */
@@ -100,5 +100,4 @@ export class ProgramAccess extends BaseEntityExtended {
   @ManyToOne(() => Group, { nullable: true })
   @JoinColumn({ name: 'groupId' })
   group?: Group;
-
 }

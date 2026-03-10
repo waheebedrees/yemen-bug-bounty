@@ -22,14 +22,13 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { KeyState } from '../enums';
-
+import { KeyState } from '../../../common/enums';
 
 @Entity('encryption_key_references')
-@Index(['kmsKeyId'], { unique: true })
-@Index(['keyAlias'])
-@Index(['keyState'])
-@Index(['nextRotationAt'])
+// @Index(['kmsKeyId'], { unique: true })
+// @Index(['keyAlias'])
+// @Index(['keyState'])
+// @Index(['nextRotationAt'])
 export class EncryptionKeyReference extends BaseEntityExtended {
   /** Unique identifier of the key in the KMS. */
   @Column({ unique: true, length: 255 })
@@ -44,7 +43,15 @@ export class EncryptionKeyReference extends BaseEntityExtended {
   keyDescription: string;
 
   /** Specifications of the key (algorithm, size, origin, Yemeni approval status). */
-  @Column({ type: 'jsonb', default: { algorithm: 'AES-256-GCM', keySize: 256, origin: 'KMS', yemeniApproved: true } })
+  @Column({
+    type: 'jsonb',
+    default: {
+      algorithm: 'AES-256-GCM',
+      keySize: 256,
+      origin: 'KMS',
+      yemeniApproved: true,
+    },
+  })
   keySpec: any;
 
   /** Current state of the key (active, rotating, inactive, etc.). */
@@ -64,7 +71,10 @@ export class EncryptionKeyReference extends BaseEntityExtended {
   lastRotatedAt: Date;
 
   /** Generated column indicating the next scheduled rotation date. */
-  @Column({ type: 'timestamptz', generatedType: 'STORED', asExpression: `COALESCE(last_rotated_at, activated_at) + (rotation_interval_days || ' days')::INTERVAL` })
+  // @Column({ type: 'timestamptz', generatedType: 'STORED', asExpression: `COALESCE(last_rotated_at, activated_at) + (rotation_interval_days || ' days')::INTERVAL` })
+  // nextRotationAt: Date;
+
+  @Column({ type: 'timestamptz', nullable: true })
   nextRotationAt: Date;
 
   /** List of database tables encrypted with this key. */

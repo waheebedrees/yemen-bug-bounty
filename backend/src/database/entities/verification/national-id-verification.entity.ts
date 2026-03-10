@@ -11,9 +11,11 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-import { AcademicVerificationStatus, NationalIdType } from '../enums';
+import {
+  AcademicVerificationStatus,
+  NationalIdType,
+} from '../../../common/enums';
 import { EncryptedColumn } from 'src/database/transformers/encryption.transformer';
-
 
 // ============================================================================
 // NATIONAL ID VERIFICATION (NEW)
@@ -23,9 +25,9 @@ import { EncryptedColumn } from 'src/database/transformers/encryption.transforme
  * Verification of national ID documents.
  */
 @Entity('national_id_verifications')
-@Index(['userId'])
-@Index(['idNumber']) // Note: encrypted, so index is useless – use idNumberHash
-@Index(['status'])
+// @Index(['userId'])
+// @Index(['idNumber']) // Note: encrypted, so index is useless – use idNumberHash
+// @Index(['status'])
 export class NationalIdVerification extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
@@ -36,7 +38,7 @@ export class NationalIdVerification extends BaseEntityExtended {
   idType: NationalIdType;
 
   /** Encrypted ID number. */
-  @EncryptedColumn({nullable:false})
+  @EncryptedColumn({ nullable: false })
   idNumber: string;
 
   /** Hash of ID number for lookups (SHA‑256). */
@@ -60,7 +62,10 @@ export class NationalIdVerification extends BaseEntityExtended {
   placeOfBirth: string;
 
   /** Verification status. */
-  @Column({ enum: AcademicVerificationStatus, default: AcademicVerificationStatus.PENDING })
+  @Column({
+    enum: AcademicVerificationStatus,
+    default: AcademicVerificationStatus.PENDING,
+  })
   status: AcademicVerificationStatus;
 
   /** References to uploaded documents. */

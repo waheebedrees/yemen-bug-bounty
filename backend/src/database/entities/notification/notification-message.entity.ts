@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -18,19 +17,20 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { AnomalyRuleType, NotificationChannel, SecurityEventSeverity } from '../enums';
+import {
+  AnomalyRuleType,
+  NotificationChannel,
+  SecurityEventSeverity,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
-
-
-
 
 /**
  * Outbound notification messages (for tracking delivery).
  */
 @Entity('notification_messages')
-@Index(['userId'])
-@Index(['status'])
-@Index(['createdAt'])
+// @Index(['userId'])
+// @Index(['status'])
+// @Index(['createdAt'])
 export class NotificationMessage extends BaseEntityExtended {
   /** Target user (null for system‑wide). */
   @Column({ type: 'uuid', nullable: true })

@@ -1,7 +1,6 @@
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -14,22 +13,18 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { BackupFrequency, BackupType } from '../enums';
+import { BackupFrequency, BackupType } from '../../../common/enums';
 import { User } from '../user/user.entity';
-
-
-
 
 // ============================================================================
 // SYSTEM MANAGEMENT TABLES
 // ============================================================================
 
-
 /**
  * Scheduled backup jobs.
  */
 @Entity('backup_schedules')
-@Index(['scheduleName'])
+// @Index(['scheduleName'])
 export class BackupSchedule extends BaseEntityExtended {
   /** Schedule name. */
   @Column({ length: 255 })

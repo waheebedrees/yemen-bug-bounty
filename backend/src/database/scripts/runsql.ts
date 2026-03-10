@@ -56,10 +56,7 @@ async function inspectPhoneNumber() {
 
     // 1. Check the column data type
     const typeResult = await client.query(`
--- Check user_roles
-SELECT * FROM user_roles WHERE user_id = 'd43ad0a2-e66c-4eed-8149-fbb6af60443a'::text;
-
-
+      DROP INDEX IF EXISTS "IDX_9522398c5fec1aed1dff20c725";
       `);
 
     console.log(typeResult);

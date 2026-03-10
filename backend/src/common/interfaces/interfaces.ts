@@ -1,7 +1,7 @@
 // ============================================================================
 // SERVICE INTERFACES - Enhanced with Security Best Practices
 // Version: 1.1
-// 
+//
 // This file defines the contract for all platform services.
 // Each method includes detailed JSDoc comments explaining:
 // - Purpose and business logic
@@ -183,7 +183,7 @@ import {
   SecurityConfiguration,
   SchemaMigration,
   SchemaVersion,
-    BackupSchedule,
+  BackupSchedule,
   BackupRecord,
   UserSession,
   EncryptionKeyReference,
@@ -315,7 +315,6 @@ import {
   ListPaymentsParams,
   CreateBackupScheduleRequest,
   UpdateBackupScheduleRequest,
-
   ListBackupSchedulesParams,
   ListBackupRecordsParams,
   TriggerBackupRequest,
@@ -927,7 +926,7 @@ export interface IUserService {
    * - Returns detailed information including email, phone (masked?).
    * - No special permissions needed beyond authentication.
    */
-  getCurrentUser(): Promise<ApiResponse<UserDetail>>;
+  getCurrentUser(userId: string): Promise<ApiResponse<UserDetail>>;
 
   /**
    * Update the profile of the current user.
@@ -4116,10 +4115,5 @@ export interface IMetricsService {
   /**
    * Set a gauge value.
    */
-  setGauge(
-    name: string,
-    value: number,
-    labels?: Record<string, string>,
-  ): void;
+  setGauge(name: string, value: number, labels?: Record<string, string>): void;
 }
-

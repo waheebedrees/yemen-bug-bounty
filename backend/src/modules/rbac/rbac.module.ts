@@ -12,14 +12,17 @@ import {
   Permission,
   RolePermission,
   SystemRole,
+  User,
   UserPermission,
   UserRole,
 } from 'src/database/entities';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Global()
 @Module({
   imports: [
     TypeOrmModule.forFeature([
+      User,
       SystemRole,
       Permission,
       InstitutionMemberEntity,
@@ -27,6 +30,10 @@ import {
       UserRole,
       UserPermission,
     ]),
+    CacheModule.register({
+      ttl: 300, // seconds
+      max: 100, // maximum number of items in cache
+    }),
   ],
   providers: [
     RoleService,
@@ -36,8 +43,10 @@ import {
     RolesGuard,
     PermissionsGuard,
     CombinedGuard,
+    CacheModule,
   ],
   exports: [
+    CacheModule,
     RoleService,
     PermissionService,
     UserRoleService,

@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -18,18 +17,17 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import {  MessageType} from '../enums';
+import { MessageType } from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { Conversation } from './conversation.entity';
-
-
+import { FileEntity } from '../file/file.entity';
 
 /**
  * Messages within a conversation.
  */
 @Entity('messages')
-@Index(['conversationId'])
-@Index(['senderId'])
+// @Index(['conversationId'])
+// @Index(['senderId'])
 export class Message extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
@@ -63,7 +61,7 @@ export class Message extends BaseEntityExtended {
   @JoinColumn({ name: 'senderId' })
   sender: User;
 
-  @ManyToOne(() => File, { nullable: true })
+  @ManyToOne(() => FileEntity, { nullable: true })
   @JoinColumn({ name: 'attachmentId' })
-  attachment?: File;
+  attachment?: FileEntity;
 }

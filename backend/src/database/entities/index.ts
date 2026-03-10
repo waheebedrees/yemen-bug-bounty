@@ -68,7 +68,6 @@
 // export { YemeniRegulatoryReport } from './compliance/yemeni-regulatory-report.entity';
 // export { YemeniUniversity } from './compliance/yemeni-university.entity';
 
-
 // ============================================================================
 // Entities Barrel Export
 // ============================================================================
@@ -169,14 +168,9 @@
 // export * from './verification/national-id-verification.entity';
 // export * from './verification/phone-verification.entity';
 
-
-
 // ============================================================================
 // Entities Barrel Export
 // ============================================================================
-
-// Enums – keep them separately (they are not entity classes)
-export * from './enums';
 
 // Base entity
 export { BaseEntityExtended } from './base.entity';
@@ -196,6 +190,7 @@ export { UserNotificationSettings } from './user/user-notification-settings.enti
 // Institution domain
 export { Institution } from './institution/institution.entity';
 export { InstitutionMemberEntity } from './institution/institution-member.entity';
+export { Group } from './institution/group.entity';
 export { BountyProgram } from './institution/bounty-program.entity';
 
 // Report domain
@@ -245,7 +240,7 @@ export { NotificationMessage } from './notification/notification-message.entity'
 export { Notification } from './notification/notification.entity';
 
 // File domain
-export { FileEntity} from './file/file.entity';
+export { FileEntity } from './file/file.entity';
 
 // Job domain
 export { Job } from './job/job.entity';
@@ -276,6 +271,7 @@ export { LevelConfig } from './gamification/level-config.entity';
 // Verification domain
 export { NationalIdVerification } from './verification/national-id-verification.entity';
 export { PhoneVerification } from './verification/phone-verification.entity';
+export { PasswordResetToken } from './user/PasswordResetToken';
 
 // ============================================================================
 // Convenience array of all entity classes (for TypeORM)
@@ -283,6 +279,8 @@ export { PhoneVerification } from './verification/phone-verification.entity';
 
 import { BaseEntityExtended } from './base.entity';
 import { User } from './user/user.entity';
+import { UserToken } from './user/user-token.entity';
+import { UserWebAuthnCredential } from './user/user-webauthn-credential.entity';
 import { UserSession } from './user/user-session.entity';
 import { SessionActivity } from './user/session-activity.entity';
 import { UserRole } from './user/user-role.entity';
@@ -290,6 +288,7 @@ import { UserPermission } from './user/user-permission.entity';
 import { UserNotificationSettings } from './user/user-notification-settings.entity';
 import { Institution } from './institution/institution.entity';
 import { InstitutionMemberEntity } from './institution/institution-member.entity';
+import { Group } from './institution/group.entity';
 import { BountyProgram } from './institution/bounty-program.entity';
 import { VulnerabilityReport } from './report/vulnerability-report.entity';
 import { ReportComment } from './report/report-comment.entity';
@@ -342,10 +341,14 @@ import { UserStreak } from './gamification/user-streak.entity';
 import { LevelConfig } from './gamification/level-config.entity';
 import { NationalIdVerification } from './verification/national-id-verification.entity';
 import { PhoneVerification } from './verification/phone-verification.entity';
+import { PasswordResetToken } from './user/PasswordResetToken';
 
 export const entityClasses = [
+  PasswordResetToken,
   BaseEntityExtended,
   User,
+  UserWebAuthnCredential,
+  UserToken,
   UserSession,
   SessionActivity,
   UserRole,
@@ -353,6 +356,7 @@ export const entityClasses = [
   UserNotificationSettings,
   Institution,
   InstitutionMemberEntity,
+  Group,
   BountyProgram,
   VulnerabilityReport,
   ReportComment,

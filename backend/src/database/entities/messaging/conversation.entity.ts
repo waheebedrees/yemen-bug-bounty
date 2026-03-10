@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -13,12 +12,9 @@ import {
   Index,
   Unique,
   Check,
-
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-
-
 
 // ============================================================================
 // MESSAGING TABLES (NEW)
@@ -28,17 +24,17 @@ import { User } from '../user/user.entity';
  * Conversations between two users.
  */
 @Entity('conversations')
-@Unique(['participant1Id', 'participant2Id'])
-@Check(`"participant1Id" < "participant2Id"`)
-@Index(['participant1Id'])
-@Index(['participant2Id'])
+// @Unique(['participant1Id', 'participant2Id'])
+// @Check(`"participant1Id" < "participant2Id"`)
+// @Index(['participant1Id'])
+// @Index(['participant2Id'])
 export class Conversation extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   participant1Id: string;
 
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   participant2Id: string;
 
   /** Timestamp of last message in the conversation. */

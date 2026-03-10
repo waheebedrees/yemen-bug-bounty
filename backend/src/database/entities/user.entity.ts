@@ -220,8 +220,6 @@
 //    @OneToMany(() => VulnerabilityReport, (report) => report.reporter)
 //   submittedReports: VulnerabilityReport[];
 
-
-  
 //   @BeforeInsert()
 //   @BeforeUpdate()
 //   async hashPassword(): Promise<void> {

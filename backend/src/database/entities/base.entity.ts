@@ -6,7 +6,6 @@ import {
   DeleteDateColumn,
 } from 'typeorm';
 
-
 /**
  * Abstract base entity that provides common fields for all tables.
  * Includes UUID primary key, creation/update timestamps, and soft delete.
@@ -25,6 +24,6 @@ export abstract class BaseEntityExtended extends BaseEntity {
   updatedAt: Date;
 
   /** Soft delete timestamp (null if not deleted). */
-  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
-  deletedAt?: Date;
+  @DeleteDateColumn({default:null, type: 'timestamptz', nullable: true })
+  deletedAt?: Date| null;
 }

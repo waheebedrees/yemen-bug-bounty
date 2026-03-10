@@ -1,22 +1,13 @@
-import {
-  Entity,
-  Column,
-
-  ManyToOne,
-  JoinColumn,
-  Index,
-
-} from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-
 
 /**
  * History of reputation changes.
  */
 @Entity('reputation_history')
-@Index(['userId'])
-@Index(['createdAt'])
+// @Index(['userId'])
+// @Index(['createdAt'])
 export class ReputationHistory extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()

@@ -1,7 +1,6 @@
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -14,11 +13,9 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { PaymentMethodType } from '../enums';
+import { PaymentMethodType } from '../../../common/enums';
 import { EncryptedColumn } from 'src/database/transformers/encryption.transformer';
 import { User } from '../user/user.entity';
-
-
 
 // ============================================================================
 // PAYMENT & TRANSACTION TABLES (NEW)
@@ -28,11 +25,11 @@ import { User } from '../user/user.entity';
  * User‑saved payment methods (bank accounts, wallets, etc.).
  */
 @Entity('payment_methods')
-@Index(['userId'])
-@Index(['type'])
+// @Index(['userId'])
+// @Index(['type'])
 export class PaymentMethod extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   userId: string;
 
   /** Type of payment method. */
@@ -44,7 +41,7 @@ export class PaymentMethod extends BaseEntityExtended {
   label: string;
 
   /** Encrypted details (account number, wallet address, etc.). */
-  @EncryptedColumn({nullable:false})
+  @EncryptedColumn({ nullable: false })
   encryptedDetails: any;
 
   /** Whether this is the default payment method. */

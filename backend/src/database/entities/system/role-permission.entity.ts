@@ -19,25 +19,18 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { Permission } from './permission.entity';
-import { ScopeType } from '../enums';
+import { ScopeType } from '../../../common/enums';
 import { SystemRole } from './system-role.entity';
-
-
-
 
 /**
  * Many-to-many relationship between roles and permissions.
  */
 @Entity('role_permissions')
-@Index(['role_id', 'permission_id'], { unique: true })
-@Index(['permission_id'])
 export class RolePermission extends BaseEntityExtended {
-  @Column({ type: 'uuid' })
-  @Index()
+  @PrimaryColumn({ name: 'role_id', type: 'uuid' })
   roleId: string;
 
-  @Column({ type: 'uuid' })
-  @Index()
+  @PrimaryColumn({ name: 'permission_id', type: 'uuid' })
   permissionId: string;
 
   /** Timestamp when the permission was granted to the role. */
@@ -60,7 +53,7 @@ export class RolePermission extends BaseEntityExtended {
   /** Scope ID (if scopeType is not GLOBAL). */
   @Column({ type: 'uuid', nullable: true })
   @Index()
-  scopeId: string| null;
+  scopeId: string | null;
 
   /** Whether this permission is inherited from another role. */
   @Column({ default: false })

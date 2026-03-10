@@ -1,4 +1,4 @@
-import { InstitutionMemberEntity} from 'src/database/entities';
+import { InstitutionMemberEntity } from 'src/database/entities';
 /**
  * Maps permission codes to InstitutionMember boolean fields.
  */

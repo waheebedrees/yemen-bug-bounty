@@ -1,4 +1,3 @@
-
 export const ROLES = {
   PLATFORM_ADMIN: 'PLATFORM_ADMIN',
   SECURITY_ANALYST: 'SECURITY_ANALYST',
@@ -14,4 +13,4 @@ export const ROLES = {
   YEMENI_BANKING_OFFICER: 'YEMENI_BANKING_OFFICER',
 } as const;
 
-export type RoleCode = typeof ROLES[keyof typeof ROLES];
+export type RoleCode = (typeof ROLES)[keyof typeof ROLES];

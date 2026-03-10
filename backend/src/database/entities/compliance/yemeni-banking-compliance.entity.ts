@@ -17,20 +17,18 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { KycLevel } from '../enums';
+import { KycLevel } from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { YemeniBank } from './yemeni-bank.entity';
-
-
 
 /**
  * Compliance records for users/institutions regarding Yemeni banking regulations.
  * Tracks KYC/AML status, transaction limits, and sanctions screening.
  */
 @Entity('yemeni_banking_compliance')
-@Index(['userId'])
-@Index(['bankCode'])
-@Index(['complianceStatus'])
+// @Index(['userId'])
+// @Index(['bankCode'])
+// @Index(['complianceStatus'])
 export class YemeniBankingCompliance extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
@@ -121,18 +119,18 @@ export class YemeniBankingCompliance extends BaseEntityExtended {
   sanctionsCheckDate: Date;
 
   /** Monthly payment limit in USD. */
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 5000.00 })
-  @Check(`"monthlyPaymentLimitUsd" >= 0`)
+  @Column({ type: 'decimal', precision: 12, scale: 2, default: 5000.0 })
+  // @Check(`"monthlyPaymentLimitUsd" >= 0`)
   monthlyPaymentLimitUsd: number;
 
   /** Single transaction limit in USD. */
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 1000.00 })
-  @Check(`"singleTransactionLimitUsd" >= 0`)
+  @Column({ type: 'decimal', precision: 12, scale: 2, default: 1000.0 })
+  // @Check(`"singleTransactionLimitUsd" >= 0`)
   singleTransactionLimitUsd: number;
 
   /** Annual payment limit in USD. */
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 50000.00 })
-  @Check(`"annualPaymentLimitUsd" >= 0`)
+  @Column({ type: 'decimal', precision: 12, scale: 2, default: 50000.0 })
+  // @Check(`"annualPaymentLimitUsd" >= 0`)
   annualPaymentLimitUsd: number;
 
   /** Overall compliance status (e.g., PENDING, APPROVED, REJECTED). */

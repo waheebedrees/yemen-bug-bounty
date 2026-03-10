@@ -1,4 +1,3 @@
-
 import {
   Entity,
   Column,
@@ -18,9 +17,8 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import {  JobStatus, JobType} from '../enums';
+import { JobStatus, JobType } from '../../../common/enums';
 import { User } from '../user/user.entity';
-
 
 // ============================================================================
 // JOB TABLES (NEW)
@@ -51,7 +49,7 @@ export class Job extends BaseEntityExtended {
 
   /** Error message if failed. */
   @Column({ type: 'text', nullable: true })
-  error?: string | null;
+  error: string | null;
 
   /** Priority (higher = more urgent). */
   @Column({ default: 0 })
@@ -59,7 +57,7 @@ export class Job extends BaseEntityExtended {
 
   /** Scheduled execution time (null = asap). */
   @Column({ type: 'timestamptz', nullable: true })
-  scheduledAt: Date;
+  scheduledAt: Date | null;
 
   /** Start timestamp. */
   @Column({ type: 'timestamptz', nullable: true })
@@ -67,15 +65,15 @@ export class Job extends BaseEntityExtended {
 
   /** Completion timestamp. */
   @Column({ type: 'timestamptz', nullable: true })
-  completedAt: Date;
+  completedAt: Date | null;
 
   /** Failure timestamp. */
   @Column({ type: 'timestamptz', nullable: true })
-  failedAt?: Date| null;
+  failedAt?: Date | null;
 
   /** Cancellation timestamp. */
   @Column({ type: 'timestamptz', nullable: true })
-  cancelledAt: Date;
+  cancelledAt: Date | null;
 
   /** Number of retries so far. */
   @Column({ default: 0 })
@@ -94,4 +92,3 @@ export class Job extends BaseEntityExtended {
   @JoinColumn({ name: 'createdByUserId' })
   createdBy?: User;
 }
-

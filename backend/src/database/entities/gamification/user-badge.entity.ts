@@ -1,7 +1,6 @@
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -17,21 +16,20 @@ import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 import { BadgeDefinition } from './badge-definition.entity';
 
-
 /**
  * Badges earned by users.
  */
 @Entity('user_badges')
 @Unique(['userId', 'badgeId'])
-@Index(['userId'])
-@Index(['badgeId'])
+// @Index(['userId'])
+// @Index(['badgeId'])
 export class UserBadge extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   userId: string;
 
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   badgeId: string;
 
   /** Context in which the badge was earned (e.g., report ID). */

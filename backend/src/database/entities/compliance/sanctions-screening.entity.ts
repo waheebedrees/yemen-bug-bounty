@@ -21,9 +21,9 @@ import { Institution } from '../institution/institution.entity';
  * Records of sanctions screening for users/institutions.
  */
 @Entity('sanctions_screenings')
-@Index(['userId'])
-@Index(['institutionId'])
-@Index(['status'])
+// @Index(['userId'])
+// @Index(['institutionId'])
+// @Index(['status'])
 export class SanctionsScreening extends BaseEntityExtended {
   @Column({ type: 'uuid', nullable: true })
   @Index()

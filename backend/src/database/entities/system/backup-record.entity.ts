@@ -13,19 +13,16 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { BackupStatus, BackupType } from '../enums';
+import { BackupStatus, BackupType } from '../../../common/enums';
 import { BackupSchedule } from './backup-schedule.entity';
 import { User } from '../user/user.entity';
-
-
-
 
 /**
  * Records of completed backups.
  */
 @Entity('backup_records')
-@Index(['scheduleId'])
-@Index(['status'])
+// @Index(['scheduleId'])
+// @Index(['status'])
 export class BackupRecord extends BaseEntityExtended {
   @Column({ type: 'uuid', nullable: true })
   @Index()
@@ -104,5 +101,3 @@ export class BackupRecord extends BaseEntityExtended {
   @JoinColumn({ name: 'restoredByUserId' })
   restoredBy?: User;
 }
-
-

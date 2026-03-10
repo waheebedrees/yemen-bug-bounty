@@ -19,9 +19,6 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 
-
-
-
 // ============================================================================
 // MIGRATION & VERSION HISTORY TABLES
 // ============================================================================
@@ -30,7 +27,7 @@ import { User } from '../user/user.entity';
  * Records of executed database migrations.
  */
 @Entity('schema_migrations')
-@Index(['migrationName'], { unique: true })
+// @Index(['migrationName'], { unique: true })
 export class SchemaMigration extends BaseEntityExtended {
   /** Name of the migration file. */
   @Column({ unique: true, length: 255 })

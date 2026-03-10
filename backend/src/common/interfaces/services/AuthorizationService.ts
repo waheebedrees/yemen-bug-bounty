@@ -1013,8 +1013,6 @@
 //   }
 // }
 
-
-
 // authorization.service.ts
 import {
   Injectable,
@@ -1051,9 +1049,7 @@ import {
 } from 'src/database/entities'; // adjust path
 
 // Import the interface and its supporting types
-import {
-  IAuthorizationService,
-} from '../interfaces'; // adjust path
+import { IAuthorizationService } from '../interfaces'; // adjust path
 import {
   AuthorizationScope,
   RoleAssignmentOptions,
@@ -1101,14 +1097,13 @@ export class AuthorizationService implements IAuthorizationService {
     @InjectRepository(VulnerabilityReport)
     private reportRepo: Repository<VulnerabilityReport>,
 
-      @InjectRepository(BountyProgram)
+    @InjectRepository(BountyProgram)
     private programRepo: Repository<BountyProgram>,
   ) {}
 
   // --------------------------------------------------------------------
   // Permission Checks (Core)
   // --------------------------------------------------------------------
-
 
   async checkPermission(
     userId: string,
@@ -1213,7 +1208,7 @@ export class AuthorizationService implements IAuthorizationService {
           ? [
               {
                 userId,
-                scopeType:ScopeType.PROGRAM,
+                scopeType: ScopeType.PROGRAM,
                 scopeId: scope.programId,
                 isActive: true,
               },
@@ -1255,7 +1250,10 @@ export class AuthorizationService implements IAuthorizationService {
   // --------------------------------------------------------------------
   // Role Management
   // --------------------------------------------------------------------
-  private async hasRoles(userId: string, roleCodes: string[]): Promise<boolean> {
+  private async hasRoles(
+    userId: string,
+    roleCodes: string[],
+  ): Promise<boolean> {
     const count = await this.userRoleRepo
       .createQueryBuilder('ur')
       .innerJoin('ur.role', 'role')
@@ -1266,18 +1264,17 @@ export class AuthorizationService implements IAuthorizationService {
     return count > 0;
   }
 
-   async isAdmin(userId: string): Promise<boolean> {
+  async isAdmin(userId: string): Promise<boolean> {
     return this.hasRoles(userId, [ROLES.PLATFORM_ADMIN]);
   }
 
-    async isComplianceOfficer(userId: string): Promise<boolean> {
+  async isComplianceOfficer(userId: string): Promise<boolean> {
     return this.hasRoles(userId, [
       ROLES.COMPLIANCE_OFFICER,
       ROLES.YEMENI_AUDITOR,
       ROLES.YEMENI_COMPLIANCE_MANAGER,
     ]);
   }
-
 
   /**
    * Check if user can view a specific vulnerability report.
@@ -1295,8 +1292,7 @@ export class AuthorizationService implements IAuthorizationService {
     if (report.reporterId === userId) return true;
 
     // Assigned user can view
-    if(report.assignedTo){
-
+    if (report.assignedTo) {
       if (report.assignedTo.id === userId) return true;
     }
 
@@ -1561,7 +1557,8 @@ export class AuthorizationService implements IAuthorizationService {
     const canGrant = await this.checkPermission(grantorId, 'permission:grant', {
       institutionId:
         options?.scopeType === 'INSTITUTION' ? options.scopeId : undefined,
-      programId: options?.scopeType === ScopeType.PROGRAM ? options.scopeId : undefined,
+      programId:
+        options?.scopeType === ScopeType.PROGRAM ? options.scopeId : undefined,
     });
     if (!canGrant) {
       throw new ForbiddenException(

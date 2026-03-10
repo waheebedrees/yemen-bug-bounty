@@ -21,8 +21,6 @@ import { BaseEntityExtended } from '../base.entity';
 import { User } from './user.entity';
 import { UserSession } from './user-session.entity';
 
-
-
 /**
  * Granular activity logs per session (for audit and analytics).
  */
@@ -33,11 +31,9 @@ import { UserSession } from './user-session.entity';
 @Index(['occurredAt'])
 export class SessionActivity extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
   sessionId: string;
 
   @Column({ type: 'uuid' })
-  @Index()
   userId: string;
 
   /** Type of activity (e.g., 'API_CALL', 'PAGE_VIEW'). */

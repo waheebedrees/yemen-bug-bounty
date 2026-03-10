@@ -1,4 +1,3 @@
-
 export const YEMENI_HOLIDAYS_2025 = [
   '2025-04-10', // Eid al-Fitr
   '2025-04-11',
@@ -14,4 +13,4 @@ export const YEMENI_HOLIDAYS_2025 = [
   '2025-11-30', // Independence Day
 ];
 
-export const YEMENI_HOLIDAYS = [...YEMENI_HOLIDAYS_2025]
+export const YEMENI_HOLIDAYS = [...YEMENI_HOLIDAYS_2025];

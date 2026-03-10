@@ -18,20 +18,19 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-import { PaymentTransactionStatus } from '../enums';
+import { PaymentTransactionStatus } from '../../../common/enums';
 import { Bounty } from './bounty.entity';
 import { Institution } from '../institution/institution.entity';
 import { YemeniRegulatoryReport } from '../compliance/yemeni-regulatory-report.entity';
 
-
 /**
  * Detailed payment transaction for a bounty.
  */
-@Entity('bounty_payments')
-@Index(['bountyId'])
-@Index(['hackerId'])
-@Index(['institutionId'])
-@Index(['paymentStatus'])
+// @Entity('bounty_payments')
+// @Index(['bountyId'])
+// @Index(['hackerId'])
+// @Index(['institutionId'])
+// @Index(['paymentStatus'])
 export class BountyPayment extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
@@ -147,7 +146,10 @@ export class BountyPayment extends BaseEntityExtended {
   yemeniAmlCheckPassed: boolean;
 
   /** Payment transaction status. */
-  @Column({ enum: PaymentTransactionStatus, default: PaymentTransactionStatus.DRAFT })
+  @Column({
+    enum: PaymentTransactionStatus,
+    default: PaymentTransactionStatus.DRAFT,
+  })
   paymentStatus: PaymentTransactionStatus;
 
   /** Reason for hold (if status = ON_HOLD). */

@@ -17,11 +17,9 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { InstitutionMembershipType } from '../enums';
+import { InstitutionMembershipType } from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { Institution } from './institution.entity';
-
-
 
 /**
  * Members of an institution (staff, security team, etc.).
@@ -33,15 +31,16 @@ import { Institution } from './institution.entity';
 @Index(['membershipType'])
 export class InstitutionMemberEntity extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
   institutionId: string;
 
   @Column({ type: 'uuid' })
-  @Index()
   userId: string;
 
   /** Membership type (role within the institution). */
-  @Column({ enum: InstitutionMembershipType, default: InstitutionMembershipType.MEMBER })
+  @Column({
+    enum: InstitutionMembershipType,
+    default: InstitutionMembershipType.MEMBER,
+  })
   membershipType: InstitutionMembershipType;
 
   /** Job title (English). */
@@ -85,7 +84,7 @@ export class InstitutionMemberEntity extends BaseEntityExtended {
 
   /** User ID of Yemeni approver. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   yemeniApprovedByUserId: string;
 
   /** Timestamp of Yemeni approval. */
@@ -110,7 +109,7 @@ export class InstitutionMemberEntity extends BaseEntityExtended {
 
   /** User ID of the inviter. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   invitedByUserId: string;
 
   /** Email address to which invitation was sent. */

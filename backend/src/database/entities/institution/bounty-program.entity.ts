@@ -17,7 +17,11 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { InstitutionMembershipType, ProgramStatus, ProgramVisibility } from '../enums';
+import {
+  InstitutionMembershipType,
+  ProgramStatus,
+  ProgramVisibility,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { Institution } from './institution.entity';
 
@@ -35,7 +39,7 @@ import { Institution } from './institution.entity';
 @Index(['visibility'])
 export class BountyProgram extends BaseEntityExtended {
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   institutionId: string;
 
   /** Program name (English). */
@@ -152,7 +156,7 @@ export class BountyProgram extends BaseEntityExtended {
 
   /** Exchange rate between USD and YER (if applicable). */
   @Column({ type: 'decimal', precision: 10, scale: 4, nullable: true })
-  @Check(`"rialExchangeRate" > 0`)
+  // @Check(`"rialExchangeRate" > 0`)
   rialExchangeRate: number;
 
   /** Accepted payment methods for this program. */
@@ -169,7 +173,7 @@ export class BountyProgram extends BaseEntityExtended {
 
   /** Threshold above which tax documentation is required (USD). */
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
-  @Check(`"taxDocumentThresholdUsd" >= 0`)
+  // @Check(`"taxDocumentThresholdUsd" >= 0`)
   taxDocumentThresholdUsd: number;
 
   /** Whether anonymous reports are allowed. */
@@ -257,11 +261,11 @@ export class BountyProgram extends BaseEntityExtended {
   yemeniAcceptanceRate: number;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   createdByUserId: string;
 
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   lastModifiedByUserId: string;
 
   @ManyToOne(() => Institution)

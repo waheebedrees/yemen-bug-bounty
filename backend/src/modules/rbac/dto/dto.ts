@@ -9,7 +9,7 @@ import {
   IsUUID,
   IsDateString,
 } from 'class-validator';
-import { PermissionRiskLevel, ScopeType } from 'src/database/entities';
+import { ScopeType, PermissionRiskLevel } from 'src/common/enums';
 
 // src/modules/rbac/dto/assign-user-permission.dto.ts
 
@@ -29,7 +29,7 @@ export class AssignUserPermissionDto {
   grantReason?: string;
 
   @IsOptional()
-  scopeType?:ScopeType 
+  scopeType?: ScopeType;
 
   @IsOptional()
   @IsUUID()
@@ -108,7 +108,7 @@ export class AssignRoleDto {
 
   @IsOptional()
   @IsUUID()
-  scopeId?: string| null;
+  scopeId?: string | null;
 
   @IsOptional()
   @IsDateString()

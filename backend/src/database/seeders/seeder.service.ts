@@ -11,10 +11,10 @@ import {
   YemeniBank,
   YemeniUniversity,
   YemeniHoliday,
-  ScopeType,
 } from 'src/database/entities';
 import { AccountStatus, SecurityLevel } from '../../common/enums/enums';
 
+import { ScopeType } from 'src/common/enums';
 import {
   ROLES_DATA,
   PERMISSIONS_DATA,

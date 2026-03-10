@@ -18,14 +18,13 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
-import { DataRetentionAction } from '../enums';
-
+import { DataRetentionAction } from '../../../common/enums';
 
 /**
  * Data retention policies for each table.
  */
 @Entity('data_retention_policies')
-@Index(['tableName'])
+// @Index(['tableName'])
 export class DataRetentionPolicy extends BaseEntityExtended {
   /** Policy name (English). */
   @Column({ length: 255 })

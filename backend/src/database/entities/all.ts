@@ -3153,9 +3153,7 @@
 //   // verifier: User;
 // }
 
-
 // ======================================================
-
 
 // /**
 //  * ============================================================================
@@ -3958,7 +3956,6 @@
 //   @Column({ default: true })
 //   isActive: boolean;
 
-
 //   @Column({ default: false })
 //   yemeniApproved: boolean;
 
@@ -3985,8 +3982,6 @@
 //   @JoinColumn({ name: 'updatedByUserId' })
 //   updatedBy?: User;
 // }
-
-
 
 // /**
 //  * Tracks encryption keys managed by a Key Management Service (KMS).
@@ -6111,7 +6106,6 @@
 //   lastModifiedBy?: User;
 // }
 
-
 // @Entity('groups')
 // export class Group extends BaseEntityExtended {
 //   @Column({ length: 255 })
@@ -6759,7 +6753,6 @@
 //   /** Soft delete flag. */
 //   @Column({ default: false })
 //   isDeleted: boolean;
-
 
 //   @Check(`("reportId" IS NOT NULL AND "commentId" IS NULL) OR ("reportId" IS NULL AND "commentId" IS NOT NULL)`)
 //   @ManyToOne(() => VulnerabilityReport, { onDelete: 'CASCADE' })
@@ -8001,7 +7994,6 @@
 // // SYSTEM MANAGEMENT TABLES
 // // ============================================================================
 
-
 // /**
 //  * Scheduled backup jobs.
 //  */
@@ -8732,13 +8724,9 @@
 //   @Column({ default: false })
 //   isDeleted: boolean;
 
-
-
-
 //   @ManyToOne(() => User)
 //   @JoinColumn({ name: 'uploadedBy' })
 //   uploader: User;
-
 
 // }
 
@@ -8996,7 +8984,7 @@
 //   /** Verification code (encrypted). Consider hashing instead for better security. */
 //   @EncryptedColumn()
 //   code: string;
-  
+
 //   @Column({ length: 64 }) // SHA-256 hash
 //   codeHash: string;
 
@@ -9011,7 +8999,6 @@
 //   /** Whether the code has been used. */
 //   @Column({ default: false })
 //   used: boolean;
-
 
 //   @ManyToOne(() => User, { onDelete: 'CASCADE' })
 //   @JoinColumn({ name: 'userId' })

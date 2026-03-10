@@ -19,15 +19,13 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import { User } from '../user/user.entity';
 
-
-
 /**
  * Regulatory reports submitted to Yemeni authorities.
  * Used for compliance with Central Bank and other regulators.
  */
 @Entity('yemeni_regulatory_reports')
-@Index(['reportType', 'reportingPeriodStart', 'reportingPeriodEnd'])
-@Index(['submissionStatus'])
+// @Index(['reportType', 'reportingPeriodStart', 'reportingPeriodEnd'])
+// @Index(['submissionStatus'])
 export class YemeniRegulatoryReport extends BaseEntityExtended {
   /** Type of report (e.g., MONTHLY_TRANSACTIONS, SUSPICIOUS_ACTIVITY). */
   @Column({ length: 100 })
@@ -103,7 +101,7 @@ export class YemeniRegulatoryReport extends BaseEntityExtended {
 
   /** ID of the original report if this is a resubmission. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   originalReportId: string;
 
   /** Reason for resubmission. */
@@ -112,12 +110,12 @@ export class YemeniRegulatoryReport extends BaseEntityExtended {
 
   /** User ID of the person who generated the report. */
   @Column({ type: 'uuid' })
-  @Index()
+  // @Index()
   generatedByUserId: string;
 
   /** User ID of the person who reviewed the report before submission. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   reviewedByUserId: string;
 
   /** Timestamp of review. */
@@ -126,7 +124,7 @@ export class YemeniRegulatoryReport extends BaseEntityExtended {
 
   /** User ID of the person who submitted the report. */
   @Column({ type: 'uuid', nullable: true })
-  @Index()
+  // @Index()
   submittedByUserId: string;
 
   /** Retention period in years (regulatory requirement). */

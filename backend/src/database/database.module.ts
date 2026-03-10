@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { databaseConfig, DatabaseConfig } from './config/database.config';
-import { entityClasses } from './entities';  // <-- import the array
+import { entityClasses } from './entities';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 @Global()
@@ -24,7 +24,10 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
           entities: entityClasses, // <-- use the array
           migrationsTableName: config.migrationsTableName,
           migrationsRun: config.migrationsRun,
-          synchronize: process.env.NODE_ENV === 'production' ? config.synchronize : true,
+          synchronize:
+            process.env.NODE_ENV === 'production' ? config.synchronize : true,
+          // logging: true, // or ['query', 'error']
+          // synchronize: true, // keep true for now, but we'll see the queries
           poolSize: config.maxConnections,
         };
       },

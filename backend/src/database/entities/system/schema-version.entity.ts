@@ -1,7 +1,6 @@
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -19,7 +18,7 @@ import { BaseEntityExtended } from '../base.entity';
  * Version information for the database schema.
  */
 @Entity('schema_versions')
-export class SchemaVersion  extends BaseEntityExtended {
+export class SchemaVersion extends BaseEntityExtended {
   /** Version string (e.g., '1.0.0'). */
   @PrimaryColumn({ length: 50 })
   version: string;
@@ -47,5 +46,4 @@ export class SchemaVersion  extends BaseEntityExtended {
   /** Deprecation reason. */
   @Column({ type: 'text', nullable: true })
   deprecationReason: string;
-
 }

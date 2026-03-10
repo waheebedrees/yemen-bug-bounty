@@ -69,6 +69,7 @@ export const getMasterDatabaseConfig = (): TypeOrmModuleOptions => {
 import { DataSourceOptions } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { entityClasses } from '../entities';
+
 export function getDataSourceOptions(): DataSourceOptions {
   return {
     type: 'postgres',

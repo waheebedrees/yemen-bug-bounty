@@ -10,7 +10,8 @@ import {
   UpdateRoleDto,
   AssignPermissionsToRoleDto,
 } from './dto/dto';
-import { Permission, RolePermission, ScopeType, SystemRole } from 'src/database/entities';
+import { Permission, RolePermission, SystemRole } from 'src/database/entities';
+import { ScopeType } from 'src/common/enums';
 
 @Injectable()
 export class RoleService {

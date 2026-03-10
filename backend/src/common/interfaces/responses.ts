@@ -1794,9 +1794,6 @@
 //   updatedAt: string;
 // }
 
-
-
-
 import {
   AnomalyRuleType,
   BackupFrequency,
@@ -1835,11 +1832,6 @@ import {
   SupportTicketStatus,
   YemeniVerificationLevel,
 } from '../enums/enums';
-
-
-
-
-
 
 export interface UserProfile {
   id: string;
@@ -1898,7 +1890,6 @@ export interface UserNotification {
   actionUrl?: string;
   type?: string;
 }
-
 
 export interface PaymentMethod {
   id: string;
@@ -2593,15 +2584,35 @@ export interface SystemStats {
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
-  userId?: string| null;
-  username?: string| null;
+  userId?: string | null;
+  username?: string | null;
   action: string;
   entityType: string;
-  entityId?: string| null;
-  oldValues?: any| null; // Only when decrypted and authorized
-  newValues?: any| null;
-  ipAddress?: string| null;
-  userAgent?: string| null;
+  entityId?: string | null;
+  oldValues?: any | null; // Only when decrypted and authorized
+  newValues?: any | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+}
+
+export interface AuditHashData {
+  userId?: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  oldValues?: any;
+  newValues?: any;
+  userAgent?: string | null;
+}
+export interface CreateAuditLogDto {
+  userId?: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  oldValues?: any;
+  newValues?: any;
+  ipAddress?: string | null;
+  userAgent?: string | null;
 }
 
 export interface SystemConfig {
@@ -3431,10 +3442,10 @@ export interface UserRoleAssignment {
   roleCode: string;
   roleName: string;
   scopeType: string;
-  scopeId?: string| null;
+  scopeId?: string | null;
   assignedAt: Date;
   expiresAt?: Date | null;
-  assignedBy?: string| null;
+  assignedBy?: string | null;
 }
 
 export interface PermissionInterface {
@@ -3566,7 +3577,6 @@ export interface SanctionsScreeningResult {
 // API RESPONSE (repeated for completeness)
 // ============================================================================
 
-
 export interface SecurityConfiguration {
   id: string;
   configKey: string;
@@ -3598,7 +3608,6 @@ export interface SchemaVersion {
   isActive: boolean;
 }
 
-
 export interface Message {
   id: string;
   senderId: string;
@@ -3620,7 +3629,6 @@ export interface MessageAttachment {
   url: string;
 }
 
-
 export interface PaymentTransactionDetail {
   id: string;
   userId: string;
@@ -3639,8 +3647,6 @@ export interface PaymentTransactionDetail {
   failedAt?: string;
   refundedAt?: string;
 }
-
-
 
 export interface Country {
   code: string;
@@ -3670,7 +3676,6 @@ export interface CweItem {
   description?: string;
 }
 
-
 export interface Conversation {
   otherUserId: string;
   otherUsername: string;
@@ -3679,7 +3684,6 @@ export interface Conversation {
   unreadCount: number;
   updatedAt: string;
 }
-
 
 export class ApiResponse<T = any> {
   success: boolean;
@@ -3715,4 +3719,3 @@ export class ApiResponse<T = any> {
     return new ApiResponse<never>(false, undefined, { code, message, details });
   }
 }
-

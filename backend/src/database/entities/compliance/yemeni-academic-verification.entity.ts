@@ -13,7 +13,7 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import { AcademicVerificationStatus } from '../enums';
+import { AcademicVerificationStatus } from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { YemeniUniversity } from './yemeni-university.entity';
 
@@ -21,10 +21,10 @@ import { YemeniUniversity } from './yemeni-university.entity';
  * Records academic verification attempts for Yemeni students/researchers.
  */
 @Entity('yemeni_academic_verification')
-@Index(['userId'])
-@Index(['universityId'])
-@Index(['verificationStatus'])
-@Unique(['userId', 'universityId'])
+// @Index(['userId'])
+// @Index(['universityId'])
+// @Index(['verificationStatus'])
+// @Unique(['userId', 'universityId'])
 export class YemeniAcademicVerification extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
@@ -59,7 +59,10 @@ export class YemeniAcademicVerification extends BaseEntityExtended {
   verificationMethod: string;
 
   /** Current status of the verification. */
-  @Column({ enum: AcademicVerificationStatus, default: AcademicVerificationStatus.PENDING })
+  @Column({
+    enum: AcademicVerificationStatus,
+    default: AcademicVerificationStatus.PENDING,
+  })
   verificationStatus: AcademicVerificationStatus;
 
   /** Hashed verification token (if email verification used). */

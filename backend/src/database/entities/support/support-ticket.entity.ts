@@ -1,8 +1,6 @@
-
 import {
   Entity,
   Column,
-
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -10,10 +8,13 @@ import {
   Index,
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
-import {  DisputePriority , SecurityEventSeverity, SupportTicketCategory, SupportTicketStatus } from '../enums';
+import {
+  DisputePriority,
+  SecurityEventSeverity,
+  SupportTicketCategory,
+  SupportTicketStatus,
+} from '../../../common/enums';
 import { User } from '../user/user.entity';
-
-
 
 // ============================================================================
 // SUPPORT & FEEDBACK TABLES (NEW)
@@ -23,10 +24,10 @@ import { User } from '../user/user.entity';
  * Support tickets (user inquiries, issues).
  */
 @Entity('support_tickets')
-@Index(['ticketNumber'], { unique: true })
-@Index(['createdByUserId'])
-@Index(['assignedToUserId'])
-@Index(['status'])
+// @Index(['ticketNumber'], { unique: true })
+// @Index(['createdByUserId'])
+// @Index(['assignedToUserId'])
+// @Index(['status'])
 export class SupportTicket extends BaseEntityExtended {
   /** Human‑readable ticket number (e.g., 'SUP-2025-0001'). */
   @Column({ length: 20, unique: true })

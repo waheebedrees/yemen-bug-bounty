@@ -18,14 +18,12 @@ import {
 } from 'typeorm';
 import { BaseEntityExtended } from '../base.entity';
 
-
-
 /**
  * Yemeni public holidays and their impact on business/banking operations.
  */
 @Entity('yemeni_holidays')
-@Index(['holidayDate'])
-@Index(['gregorianYear'])
+// @Index(['holidayDate'])
+// @Index(['gregorianYear'])
 export class YemeniHoliday extends BaseEntityExtended {
   /** Holiday name in English. */
   @Column({ length: 255 })
