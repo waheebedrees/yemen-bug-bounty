@@ -18,58 +18,12 @@
 import {
   // Enums (imported from your enum file)
   AuditEntityType,
-  BackupFrequency,
-  BackupStatus,
-  BackupType,
-  BountyStatus,
-  BulkOperationStatus,
-  ComplianceRecordStatus,
-  ComplianceRecordType,
-  DisputePriority,
-  DisputeStatus,
-  ExportFormat,
-  FileCategory,
   FileScanStatus,
-  JobStatus,
-  JobType,
   NotificationChannel,
   PaymentGatewayProvider,
-  PaymentMethodType,
-  PaymentTransactionStatus,
-  PermissionRiskLevel,
-  ProgramStatus,
-  ProgramVisibility,
-  ReportStatus,
   SearchEntityType,
-  SecurityEventCategory,
-  SecurityEventSeverity,
-  SecurityEventStatus,
-  Severity,
-  SupportTicketCategory,
-  SupportTicketStatus,
-  YemeniVerificationLevel,
-  AnomalyRuleType,
   KeyState,
-  InstitutionType,
-  AssetType,
-  VerificationMethod,
-  // Additional enums from the updated file
-  InstitutionVerificationStatus,
-  InstitutionMembershipType,
-  DisclosureStatus,
-  SensitivityLevel,
-  BankAccountType,
-  NationalIdType,
-  KycLevel,
-  AcademicVerificationStatus,
-  RegulatoryReportType,
-  RegulatoryReportStatus,
-  SecurityLevel,
-  ReportSource,
-  CommentType,
-  ModerationStatus,
-  AttachmentAccessLevel,
-} from '../enums/enum';
+} from '../enums';
 
 import {
   // Response interfaces
@@ -190,6 +144,7 @@ import {
   EncryptedData,
   IpGeolocation,
   SanctionsScreeningResult,
+  MulterFile,
 } from './responses';
 
 import {
@@ -419,7 +374,7 @@ export interface IAuthorizationService {
   assignRoleToUser(
     userId: string,
     roleId: string,
-    assignorId: string,
+    // assignorId: string,
     options?: RoleAssignmentOptions,
   ): Promise<void>;
 
@@ -738,8 +693,8 @@ export interface IAuthService {
    */
   register(
     data: RegisterRequest,
-    ip?: string,
-    userAgent?: string,
+    request: any,
+    response: any,
   ): Promise<ApiResponse<AuthResponse>>;
 
   /**
@@ -753,7 +708,11 @@ export interface IAuthService {
    * - On success, create a session and return tokens.
    * - Log the login attempt.
    */
-  login(data: LoginRequest): Promise<ApiResponse<AuthResponse>>;
+  login(
+    data: LoginRequest,
+    request: any,
+    response: any,
+  ): Promise<ApiResponse<AuthResponse>>;
 
   /**
    * Refresh an access token using a refresh token.
@@ -936,7 +895,10 @@ export interface IUserService {
    * - Validate input (already in DTO).
    * - Log changes.
    */
-  updateProfile(data: UpdateProfileRequest): Promise<ApiResponse<UserProfile>>;
+  updateProfile(
+    userId: string,
+    data: UpdateProfileRequest,
+  ): Promise<ApiResponse<UserProfile>>;
 
   /**
    * Upload a new avatar image.
@@ -947,12 +909,15 @@ export interface IUserService {
    * - Scan for malware.
    * - Store with a random filename to prevent path traversal.
    */
-  uploadAvatar(file: File): Promise<ApiResponse<{ avatarUrl: string }>>;
+  uploadAvatar(
+    userId: string,
+    file: MulterFile,
+  ): Promise<ApiResponse<{ avatarUrl: string | null }>>;
 
   /**
    * Delete the current user's avatar.
    */
-  deleteAvatar(): Promise<ApiResponse<void>>;
+  deleteAvatar(userId: string): Promise<ApiResponse<void>>;
 
   /**
    * Get a public profile of another user.
@@ -981,6 +946,7 @@ export interface IUserService {
    * - Only return notifications belonging to the user.
    */
   getNotifications(
+    userId: string,
     params: PaginationParams & { unreadOnly?: boolean },
   ): Promise<
     ApiResponse<{
@@ -993,22 +959,28 @@ export interface IUserService {
   /**
    * Mark a specific notification as read.
    */
-  markNotificationRead(notificationId: string): Promise<ApiResponse<void>>;
+  markNotificationRead(
+    userId: string,
+    notificationId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Mark all notifications as read for the current user.
    */
-  markAllNotificationsRead(): Promise<ApiResponse<void>>;
+  markAllNotificationsRead(userId: string): Promise<ApiResponse<void>>;
 
   /**
    * Get notification settings for the current user.
    */
-  getNotificationSettings(): Promise<ApiResponse<NotificationSettings>>;
+  getNotificationSettings(
+    userId: string,
+  ): Promise<ApiResponse<NotificationSettings>>;
 
   /**
    * Update notification settings.
    */
   updateNotificationSettings(
+    userId: string,
     settings: UpdateNotificationSettingsRequest,
   ): Promise<ApiResponse<NotificationSettings>>;
 
@@ -1018,7 +990,7 @@ export interface IUserService {
    * SECURITY:
    * - Mask sensitive data (return only last 4 digits, etc.).
    */
-  getPaymentMethods(): Promise<ApiResponse<PaymentMethod[]>>;
+  getPaymentMethods(userId: string): Promise<ApiResponse<PaymentMethod[]>>;
 
   /**
    * Add a new payment method.
@@ -1028,28 +1000,36 @@ export interface IUserService {
    * - Validate the details (e.g., bank account number format).
    */
   addPaymentMethod(
+    userId: string,
     data: AddPaymentMethodRequest,
   ): Promise<ApiResponse<PaymentMethod>>;
 
   /**
    * Set a payment method as default.
    */
-  setDefaultPaymentMethod(methodId: string): Promise<ApiResponse<void>>;
+  setDefaultPaymentMethod(
+    userId: string,
+    methodId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Delete a payment method.
    */
-  deletePaymentMethod(methodId: string): Promise<ApiResponse<void>>;
+  deletePaymentMethod(
+    userId: string,
+    methodId: string,
+  ): Promise<ApiResponse<void>>;
 
   /**
    * Get statistics for the current user (reports, bounties, reputation).
    */
-  getUserStats(): Promise<ApiResponse<UserStats>>;
+  getUserStats(userId: string): Promise<ApiResponse<UserStats>>;
 
   /**
    * Get activity log for the current user.
    */
   getActivityLog(
+    userId: string,
     params: PaginationParams & { types?: string[] },
   ): Promise<ApiResponse<ActivityItem[]>>;
 
@@ -1061,6 +1041,7 @@ export interface IUserService {
    * - Generate a secure code and send via SMS.
    */
   requestPhoneVerification(
+    userId: string,
     data: RequestPhoneVerificationRequest,
   ): Promise<ApiResponse<void>>;
 
@@ -1072,6 +1053,7 @@ export interface IUserService {
    * - Mark phone as verified.
    */
   confirmPhoneVerification(
+    userId: string,
     data: ConfirmPhoneVerificationRequest,
   ): Promise<ApiResponse<void>>;
 
@@ -1081,7 +1063,9 @@ export interface IUserService {
    * SECURITY:
    * - Only the user themselves or compliance officers can view this.
    */
-  getYemeniComplianceStatus(): Promise<ApiResponse<YemeniComplianceStatus>>;
+  getYemeniComplianceStatus(
+    userId: string,
+  ): Promise<ApiResponse<YemeniComplianceStatus>>;
 }
 
 // ============================================================================
@@ -1107,6 +1091,7 @@ export interface IInstitutionService {
    * - Log the creation.
    */
   createInstitution(
+    userId: string,
     data: CreateInstitutionRequest,
   ): Promise<ApiResponse<InstitutionDetail>>;
 
@@ -1138,7 +1123,7 @@ export interface IInstitutionService {
    * - Requires that the user is a member of the institution or an admin.
    * - Return detailed data including member list (if permitted).
    */
-  getInstitutionDetail(id: string): Promise<ApiResponse<InstitutionDetail>>;
+  getInstitutionDetail(id: string, userId: string): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * Update institution details.

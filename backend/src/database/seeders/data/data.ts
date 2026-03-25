@@ -1,3 +1,44 @@
+/**
+ * ============================================================================
+ * SEED DATA FOR ACCESS CONTROL AND YEMENI‑SPECIFIC ENTITIES
+ * ============================================================================
+ *
+ * This file contains all seed data required to bootstrap the system with:
+ * - System roles (platform administrators, compliance officers, researchers, etc.)
+ * - Permissions (fine‑grained access rights)
+ * - Role‑permission assignments (which permissions each role possesses)
+ * - Role‑allowed‑scope assignments (which scope types each role can be used in)
+ * - Yemeni universities, banks, and holidays (for compliance and regional context)
+ *
+ * SECURITY BEST PRACTICES EMBEDDED:
+ * 1. **Principle of Least Privilege** – Permissions are granted only as needed.
+ * 2. **Separation of Duties** – Roles like COMPLIANCE_OFFICER and YEMENI_AUDITOR
+ *    have distinct permissions to prevent conflict of interest.
+ * 3. **Audit Readiness** – All assignments can be traced via `granted_by_user_id`,
+ *    `assigned_by_user_id`, etc. (system‑assigned seeds use null; in production
+ *    you may use a dedicated system user ID).
+ * 4. **Yemeni Compliance** – Roles that require Yemeni verification
+ *    (`requiresYemeniVerification: true`) enforce regulatory alignment.
+ * 5. **Risk‑Aware Permissions** – Each permission has a `riskLevel` (LOW, MEDIUM,
+ *    HIGH, CRITICAL) to drive approval workflows.
+ * 6. **Explicit Scoping** – RoleAllowedScope ensures roles cannot be abused
+ *    outside their intended context (e.g., INSTITUTION_OWNER cannot be assigned
+ *    at GLOBAL scope).
+ *
+ *  USAGE:
+ *   Import these arrays into your seeder script and insert them in the correct
+ *   order (roles → permissions → role‑permissions → role‑allowed‑scopes → others).
+ *   Use the `ROLE_PERMISSIONS_MAP` and `ROLE_ALLOWED_SCOPES_MAP` to link after
+ *   retrieving generated UUIDs.
+ *
+ *  DEPENDENCIES:
+ *   - Enums (ScopeType, PermissionRiskLevel) must be defined in `common/enums`.
+ *   - Entities: SystemRole, Permission, RolePermission, RoleAllowedScope,
+ *     YemeniUniversity, YemeniBank, YemeniHoliday.
+ *
+ * ============================================================================
+ */
+
 import {
   SystemRole,
   Permission,
@@ -5,8 +46,22 @@ import {
   YemeniUniversity,
   YemeniHoliday,
 } from 'src/database/entities';
-import { PermissionRiskLevel } from 'src/common/enums';
+import { PermissionRiskLevel, ScopeType } from 'src/common/enums';
 
+// ----------------------------------------------------------------------------
+// SYSTEM ROLES
+// ----------------------------------------------------------------------------
+
+/**
+ * Seed data for system roles.
+ *
+ * Security notes:
+ * - `isSystemRole: true` marks built‑in roles that cannot be deleted.
+ * - `requiresYemeniVerification` and `verificationLevelRequired` enforce
+ *   Yemeni regulatory checks before assignment.
+ * - `precedenceLevel` helps resolve permission conflicts (lower number = higher precedence).
+ * - Soft deletion is supported via `deleted_at` (not set here).
+ */
 export const ROLES_DATA: Partial<SystemRole>[] = [
   {
     roleCode: 'PLATFORM_ADMIN',
@@ -154,6 +209,18 @@ export const ROLES_DATA: Partial<SystemRole>[] = [
   },
 ];
 
+// ----------------------------------------------------------------------------
+// PERMISSIONS
+// ----------------------------------------------------------------------------
+
+/**
+ * Seed data for permissions.
+ *
+ * Security notes:
+ * - `riskLevel` now includes `CRITICAL` for the most sensitive operations.
+ * - `requiresYemeniApproval` can be added later if needed (defaults to false).
+ * - `permissionCategory` groups permissions for easier management.
+ */
 export const PERMISSIONS_DATA: Partial<Permission>[] = [
   // Yemeni Compliance
   {
@@ -360,9 +427,112 @@ export const PERMISSIONS_DATA: Partial<Permission>[] = [
     description: 'View bounty information',
     isActive: true,
   },
+  {
+    permissionCode: 'notification:send',
+    permissionName: 'Send Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:email',
+    permissionName: 'Send Email Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:sms',
+    permissionName: 'Send SMS Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:push',
+    permissionName: 'Send Push Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:in-app',
+    permissionName: 'Send In-App Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:send:webhook',
+    permissionName: 'Send Webhook Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:list',
+    permissionName: 'List Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:read',
+    permissionName: 'Read Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:retry',
+    permissionName: 'Retry Failed Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:delete',
+    permissionName: 'Delete Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  // Template permissions
+  {
+    permissionCode: 'notification:template:list',
+    permissionName: 'List Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:template:read',
+    permissionName: 'Read Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:template:create',
+    permissionName: 'Create Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.HIGH,
+  },
+  {
+    permissionCode: 'notification:template:update',
+    permissionName: 'Update Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.HIGH,
+  },
+  {
+    permissionCode: 'notification:template:delete',
+    permissionName: 'Delete Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.HIGH,
+  },
 ];
+// ----------------------------------------------------------------------------
+// ROLE ↔ PERMISSION MAPPING (used to populate role_permissions)
+// ----------------------------------------------------------------------------
 
-// Mapping roleCode -> array of permissionCodes
+/**
+ * Maps each role code to an array of permission codes that the role should have.
+ *
+ * Security notes:
+ * - Permissions are granted only where necessary for the role's function.
+ * - The mapping will be used to insert records into `role_permissions` after
+ *   roles and permissions have been persisted (with their generated UUIDs).
+ * - All role-permission grants are system-assigned (`granted_by_user_id = null`)
+ *   and scoped globally by default (scope_type = GLOBAL, scope_id = sentinel).
+ */
 export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
   PLATFORM_ADMIN: [
     'yemeni:view_compliance',
@@ -468,6 +638,44 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
   ],
 };
 
+// ----------------------------------------------------------------------------
+// ROLE ↔ ALLOWED SCOPE MAPPING (populates role_allowed_scopes)
+// ----------------------------------------------------------------------------
+
+/**
+ * Defines which scope types each role is permitted to be assigned in.
+ * This enforces the principle of least privilege at the role-assignment level.
+ *
+ * Security notes:
+ * - Platform‑wide roles (e.g., PLATFORM_ADMIN) are restricted to GLOBAL scope.
+ * - Institution roles are limited to INSTITUTION and/or PROGRAM scopes.
+ * - Researchers may operate globally or per‑institution – here they are global.
+ *
+ * These entries will be inserted into the `role_allowed_scopes` junction table.
+ */
+export const ROLE_ALLOWED_SCOPES_MAP: Record<string, ScopeType[]> = {
+  PLATFORM_ADMIN: [ScopeType.GLOBAL],
+  SECURITY_ANALYST: [ScopeType.GLOBAL],
+  COMPLIANCE_OFFICER: [ScopeType.GLOBAL],
+  YEMENI_AUDITOR: [ScopeType.GLOBAL],
+  INSTITUTION_OWNER: [ScopeType.INSTITUTION, ScopeType.PROGRAM],
+  INSTITUTION_ADMIN: [ScopeType.INSTITUTION, ScopeType.PROGRAM],
+  INSTITUTION_SECURITY: [ScopeType.INSTITUTION],
+  INSTITUTION_VIEWER: [ScopeType.INSTITUTION],
+  YEMENI_RESEARCHER: [ScopeType.GLOBAL],
+  ACADEMIC_RESEARCHER: [ScopeType.GLOBAL],
+  YEMENI_COMPLIANCE_MANAGER: [ScopeType.GLOBAL],
+  YEMENI_BANKING_OFFICER: [ScopeType.GLOBAL],
+};
+
+// ----------------------------------------------------------------------------
+// YEMENI UNIVERSITIES
+// ----------------------------------------------------------------------------
+
+/**
+ * Seed data for Yemeni universities.
+ * Used for researcher verification and academic partnerships.
+ */
 export const UNIVERSITIES_DATA: Partial<YemeniUniversity>[] = [
   {
     id: 'UOS01',
@@ -611,6 +819,14 @@ export const UNIVERSITIES_DATA: Partial<YemeniUniversity>[] = [
   },
 ];
 
+// ----------------------------------------------------------------------------
+// YEMENI BANKS
+// ----------------------------------------------------------------------------
+
+/**
+ * Seed data for Yemeni banks.
+ * Used for bounty payments and compliance tracking.
+ */
 export const BANKS_DATA: Partial<YemeniBank>[] = [
   {
     bankCode: 'YCB',
@@ -705,6 +921,14 @@ export const BANKS_DATA: Partial<YemeniBank>[] = [
   },
 ];
 
+// ----------------------------------------------------------------------------
+// YEMENI HOLIDAYS
+// ----------------------------------------------------------------------------
+
+/**
+ * Seed data for Yemeni public holidays.
+ * Used to calculate expected delays in bounty processing and compliance deadlines.
+ */
 export const HOLIDAYS_DATA: Partial<YemeniHoliday>[] = [
   {
     holidayName: 'Eid al-Fitr',

@@ -5,8 +5,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
+import { SessionService } from 'src/modules/session/session.service';
 import { UAParser } from 'ua-parser-js';
-import { SessionService } from 'src/auth/services/session.service';
 
 @Injectable()
 export class SessionMiddleware implements NestMiddleware {

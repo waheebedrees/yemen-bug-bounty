@@ -20,12 +20,13 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
           port: config.port,
           username: config.username,
           password: config.password,
+
           database: config.database,
-          entities: entityClasses, // <-- use the array
+          entities: entityClasses,
           migrationsTableName: config.migrationsTableName,
           migrationsRun: config.migrationsRun,
-          synchronize:
-            process.env.NODE_ENV === 'production' ? config.synchronize : true,
+          // synchronize:
+          //   process.env.NODE_ENV === 'production' ? config.synchronize : true,
           // logging: true, // or ['query', 'error']
           // synchronize: true, // keep true for now, but we'll see the queries
           poolSize: config.maxConnections,

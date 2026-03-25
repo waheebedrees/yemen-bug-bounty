@@ -117,6 +117,7 @@ export class EncryptionService {
       const ivBuffer = this.encodingService.decode(iv, 'base64');
 
       // Create decipher
+
       const decipher = crypto.createDecipheriv(algorithm, key, ivBuffer);
 
       // Set auth tag for authenticated algorithms

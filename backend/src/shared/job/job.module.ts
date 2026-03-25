@@ -5,6 +5,7 @@ import { JobService } from './job.service';
 import { JobProcessor } from './job.processor';
 import { Job } from 'src/database/entities';
 import { AuditModule } from '../audit/audit.module';
+import { NotificationModule } from '../notification/notification.module';
 
 @Global()
 @Module({
@@ -25,6 +26,7 @@ import { AuditModule } from '../audit/audit.module';
       },
     }),
     forwardRef(() => AuditModule),
+    forwardRef(() => NotificationModule),
   ],
   providers: [JobService, JobProcessor],
   exports: [JobService],

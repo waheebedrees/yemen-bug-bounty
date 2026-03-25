@@ -24,6 +24,6 @@ export abstract class BaseEntityExtended extends BaseEntity {
   updatedAt: Date;
 
   /** Soft delete timestamp (null if not deleted). */
-  @DeleteDateColumn({default:null, type: 'timestamptz', nullable: true })
-  deletedAt?: Date| null;
+  @DeleteDateColumn({ default: null, type: 'timestamptz', nullable: true })
+  deletedAt: Date | null;
 }

@@ -7,10 +7,10 @@ export class RequestLoggerMiddleware implements NestMiddleware {
     const { method, originalUrl, ip } = req;
     const userAgent = req.get('user-agent') || '';
     const start = Date.now();
-    // console.log(`[${req.method}] ${req.url}`);
-    // console.log('Headers:', req.headers);
-    // console.log('Body:', req.body);
-    // console.log('Request...', req.method, req.url);
+    console.log(`[${req.method}] ${req.url}`);
+    console.log('Headers:', req.headers);
+    console.log('Body:', req.body);
+    console.log('Request...', req.method, req.url);
     // res.on('finish', () => {
     //   const { statusCode } = res;
     //   const duration = Date.now() - start;

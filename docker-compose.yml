@@ -46,5 +46,24 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  redis:
+    image: redis:7-alpine
+    container_name: yemen_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    # command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-yourpassword}
+    environment:
+      - REDIS_PASSWORD=
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "your_secure_password_here", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+      
 volumes:
   postgres_data:
+  redis_data:  # Add Redis volume
+

@@ -13,6 +13,7 @@ import { BaseEntityExtended } from '../base.entity';
 import {
   InstitutionType,
   InstitutionVerificationStatus,
+  PaymentMethodType,
 } from '../../../common/enums';
 import { User } from '../user/user.entity';
 import { YemeniBank } from '../compliance/yemeni-bank.entity';
@@ -26,84 +27,84 @@ import { YemeniBank } from '../compliance/yemeni-bank.entity';
 @Index(['verificationStatus'])
 export class Institution extends BaseEntityExtended {
   /** Institution name (English). */
-  @Column({ length: 200 })
+  @Column({ type: 'varchar', length: 200 })
   name: string;
 
   /** Institution name (Arabic). */
-  @Column({ length: 200, nullable: true })
-  nameArabic: string;
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  nameArabic: string | null;
 
   /** Legal name (English). */
-  @Column({ length: 200, nullable: true })
-  legalName: string;
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  legalName: string | null;
 
   /** Legal name (Arabic). */
-  @Column({ length: 200, nullable: true })
-  legalNameArabic: string;
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  legalNameArabic: string | null;
 
   /** Description (English). */
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description: string | null;
 
   /** Description (Arabic). */
   @Column({ type: 'text', nullable: true })
-  descriptionArabic: string;
+  descriptionArabic: string | null;
 
   /** General contact email. */
-  @Column({ nullable: true, length: 255 })
-  contactEmail: string;
+  @Column({ type: 'varchar', nullable: true, length: 255 })
+  contactEmail: string | null;
 
   /** Dedicated security contact email. */
-  @Column({ nullable: true, length: 255 })
-  securityEmail: string;
+  @Column({ type: 'varchar', nullable: true, length: 255 })
+  securityEmail: string | null;
 
   /** Website URL. */
-  @Column({ nullable: true, length: 500 })
-  websiteUrl: string;
+  @Column({ type: 'varchar', nullable: true, length: 500 })
+  websiteUrl: string | null;
 
   /** Country code (default YE). */
   @Column({ length: 2, default: 'YE' })
   countryCode: string;
 
   /** Governorate (if in Yemen). */
-  @Column({ nullable: true, length: 100 })
-  governorate: string;
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  governorate: string | null;
 
   /** City. */
-  @Column({ nullable: true, length: 100 })
-  city: string;
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  city: string | null;
 
   /** Physical address (English). */
   @Column({ type: 'text', nullable: true })
-  address: string;
+  address: string | null;
 
   /** Physical address (Arabic). */
   @Column({ type: 'text', nullable: true })
-  addressArabic: string;
+  addressArabic: string | null;
 
   /** Type of institution. */
   @Column({ enum: InstitutionType })
   institutionType: InstitutionType;
 
   /** Industry sector (e.g., 'Banking', 'Telecom'). */
-  @Column({ nullable: true, length: 100 })
-  sector: string;
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  sector: string | null;
 
   /** Sub‑sector. */
-  @Column({ nullable: true, length: 100 })
-  subSector: string;
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  subSector: string | null;
 
   /** Yemeni commercial registration number. */
-  @Column({ nullable: true, length: 50 })
-  yemeniRegistrationNumber: string;
+  @Column({ type: 'varchar', nullable: true, length: 50 })
+  yemeniRegistrationNumber: string | null;
 
   /** Yemeni tax number. */
-  @Column({ nullable: true, length: 50 })
+  @Column({ type: 'varchar', nullable: true, length: 50 })
   yemeniTaxNumber: string;
 
   /** Ministry affiliation (e.g., 'Ministry of Telecommunications'). */
-  @Column({ nullable: true, length: 100 })
-  yemeniMinistryAffiliation: string;
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  yemeniMinistryAffiliation: string | null;
 
   /** Verification status by platform. */
   @Column({
@@ -114,16 +115,16 @@ export class Institution extends BaseEntityExtended {
 
   /** Additional verification data (JSON). */
   @Column({ type: 'jsonb', nullable: true })
-  verificationData: any;
+  verificationData: any | null;
 
   /** Timestamp of verification. */
   @Column({ type: 'timestamptz', nullable: true })
-  verifiedAt: Date;
+  verifiedAt: Date | null;
 
   /** User ID of the verifier. */
   @Column({ type: 'uuid', nullable: true })
   // @Index()
-  verifiedByUserId: string;
+  verifiedByUserId: string | null;
 
   /** Verification notes. */
   @Column({ type: 'text', nullable: true })
@@ -160,8 +161,12 @@ export class Institution extends BaseEntityExtended {
   bountyCurrency: string;
 
   /** Accepted payment methods (array). */
-  @Column({ type: 'jsonb', default: ['BANK_TRANSFER_YEMEN'] })
-  acceptedPaymentMethods: string[];
+
+  @Column({
+    enum: PaymentMethodType,
+    default: PaymentMethodType.BANK_TRANSFER_YEMEN,
+  })
+  acceptedPaymentMethods: PaymentMethodType;
 
   /** Standard payment terms in days (e.g., 30 days after report acceptance). */
   @Column({ default: 30 })

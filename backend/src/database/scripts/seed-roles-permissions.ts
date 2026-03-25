@@ -6,7 +6,15 @@ import * as dotenv from 'dotenv';
 import * as entities from '../entities'; // adjust path to your entities index
 import { entityClasses } from '../entities';
 dotenv.config();
-import { ScopeType, PermissionRiskLevel } from 'src/common/enums';
+import {
+  ScopeType,
+  PermissionRiskLevel,
+  NotificationChannel,
+  AccountStatus,
+  SecurityLevel,
+} from 'src/common/enums';
+
+import * as bcrypt from 'bcrypt';
 
 /**
  * Define roles with their properties.
@@ -160,7 +168,7 @@ export const ROLES_DATA: Partial<entities.SystemRole>[] = [
     isDefaultRole: false,
     precedenceLevel: 35,
     requiresYemeniVerification: true,
-    verificationLevelRequired: 'FULL',
+    // verificationLevelRequired: 'FULL',
     isActive: true,
   },
 ];
@@ -174,336 +182,6 @@ export const ROLES_DATA: Partial<entities.SystemRole>[] = [
  * - requiresYemenClearance: whether this permission needs Yemen clearance
  * - minimumClearanceLevel: required clearance level
  */
-
-const permissions = [
-  // User Management
-  {
-    code: 'user:create',
-    name: 'create user',
-    category: 'user_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'user:read',
-    name: 'View User',
-    category: 'user_management',
-    riskLevel: 'low',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 1,
-  },
-  {
-    code: 'user:update',
-    name: 'Update User',
-    category: 'user_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'user:delete',
-    name: 'Delete User',
-    category: 'user_management',
-    riskLevel: 'high',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 4,
-  },
-  {
-    code: 'user:manage-roles',
-    name: 'Manage User Roles',
-    category: 'user_management',
-    riskLevel: 'high',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 4,
-  },
-
-  // Report Management
-  {
-    code: 'report:submit',
-    name: 'Submit Report',
-    category: 'report_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 1,
-  },
-  {
-    code: 'report:view',
-    name: 'View Report',
-    category: 'report_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 2,
-  },
-  {
-    code: 'report:update',
-    name: 'Update Report',
-    category: 'report_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 2,
-  },
-  {
-    code: 'report:delete',
-    name: 'Delete Report',
-    category: 'report_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'report:triage',
-    name: 'Triage Report',
-    category: 'report_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'report:validate',
-    name: 'Validate Report',
-    category: 'report_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'report:assign',
-    name: 'Assign Report',
-    category: 'report_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'report:change-status',
-    name: 'Change Report Status',
-    category: 'report_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 2,
-  },
-  {
-    code: 'report:comment',
-    name: 'Comment on Report',
-    category: 'report_management',
-    riskLevel: 'low',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 1,
-  },
-  {
-    code: 'report:attach',
-    name: 'Attach Files',
-    category: 'report_management',
-    riskLevel: 'low',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 1,
-  },
-
-  // Institution Management
-  {
-    code: 'institution:create',
-    name: 'Create Institution',
-    category: 'institution_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-  {
-    code: 'institution:read',
-    name: 'View Institution',
-    category: 'institution_management',
-    riskLevel: 'low',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 1,
-  },
-  {
-    code: 'institution:update',
-    name: 'Update Institution',
-    category: 'institution_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'institution:delete',
-    name: 'Delete Institution',
-    category: 'institution_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 5,
-  },
-  {
-    code: 'institution:manage-members',
-    name: 'Manage Institution Members',
-    category: 'institution_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'institution:manage-programs',
-    name: 'Manage Bounty Programs',
-    category: 'institution_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-
-  // Bounty Management
-  {
-    code: 'bounty:create',
-    name: 'Create Bounty',
-    category: 'bounty_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 2,
-  },
-  {
-    code: 'bounty:read',
-    name: 'View Bounty',
-    category: 'bounty_management',
-    riskLevel: 'low',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 1,
-  },
-  {
-    code: 'bounty:update',
-    name: 'Update Bounty',
-    category: 'bounty_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 2,
-  },
-  {
-    code: 'bounty:delete',
-    name: 'Delete Bounty',
-    category: 'bounty_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'bounty:approve',
-    name: 'Approve Bounty',
-    category: 'bounty_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'bounty:pay',
-    name: 'Pay Bounty',
-    category: 'bounty_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-
-  // System Management
-  {
-    code: 'system:view-config',
-    name: 'View System Configuration',
-    category: 'system_management',
-    riskLevel: 'medium',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'system:update-config',
-    name: 'Update System Configuration',
-    category: 'system_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: false,
-    minimumClearanceLevel: 5,
-  },
-  {
-    code: 'system:view-logs',
-    name: 'View Audit Logs',
-    category: 'system_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-  {
-    code: 'system:manage-backups',
-    name: 'Manage Backups',
-    category: 'system_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-
-  // Audit Management
-  {
-    code: 'audit:view',
-    name: 'View Audit Trails',
-    category: 'audit_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-  {
-    code: 'audit:export',
-    name: 'Export Audit Data',
-    category: 'audit_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-
-  // Security Management
-  {
-    code: 'security:view-events',
-    name: 'View Security Events',
-    category: 'security_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-  {
-    code: 'security:manage-rules',
-    name: 'Manage Anomaly Rules',
-    category: 'security_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 5,
-  },
-  {
-    code: 'security:respond',
-    name: 'Respond to Security Incidents',
-    category: 'security_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 5,
-  },
-
-  // Compliance Management
-  {
-    code: 'compliance:view',
-    name: 'View Compliance Records',
-    category: 'compliance_management',
-    riskLevel: 'high',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 3,
-  },
-  {
-    code: 'compliance:manage',
-    name: 'Manage Compliance',
-    category: 'compliance_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 4,
-  },
-  {
-    code: 'compliance:approve-payment',
-    name: 'Approve CB Payments',
-    category: 'compliance_management',
-    riskLevel: 'critical',
-    requiresYemenClearance: true,
-    minimumClearanceLevel: 5,
-  },
-];
 
 export const PERMISSIONS_DATA: Partial<entities.Permission>[] = [
   // Yemeni Compliance
@@ -647,6 +325,30 @@ export const PERMISSIONS_DATA: Partial<entities.Permission>[] = [
     isActive: true,
   },
   {
+    permissionCode: 'institution:read:any',
+    permissionName: 'Create Institution',
+    permissionCategory: 'INSTITUTION_MANAGEMENT',
+    riskLevel: PermissionRiskLevel.HIGH,
+    description: 'Register new institutions',
+    isActive: true,
+  },
+  {
+    permissionCode: 'institution:read:own',
+    permissionName: 'own Institution',
+    permissionCategory: 'INSTITUTION_MANAGEMENT',
+    riskLevel: PermissionRiskLevel.HIGH,
+    description: 'Register new institutions',
+    isActive: true,
+  },
+  {
+    permissionCode: 'institution:any',
+    permissionName: 'Create Institution',
+    permissionCategory: 'INSTITUTION_MANAGEMENT',
+    riskLevel: PermissionRiskLevel.HIGH,
+    description: 'Register new institutions',
+    isActive: true,
+  },
+  {
     permissionCode: 'institution:read',
     permissionName: 'View Institutions',
     permissionCategory: 'INSTITUTION_MANAGEMENT',
@@ -711,89 +413,106 @@ export const PERMISSIONS_DATA: Partial<entities.Permission>[] = [
     description: 'View bounty information',
     isActive: true,
   },
+
+  {
+    permissionCode: 'notification:send',
+    permissionName: 'Send Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:email',
+    permissionName: 'Send Email Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:sms',
+    permissionName: 'Send SMS Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:push',
+    permissionName: 'Send Push Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:send:in-app',
+    permissionName: 'Send In-App Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:send:webhook',
+    permissionName: 'Send Webhook Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:list',
+    permissionName: 'List Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:read',
+    permissionName: 'Read Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:retry',
+    permissionName: 'Retry Failed Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  {
+    permissionCode: 'notification:delete',
+    permissionName: 'Delete Notifications',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.MEDIUM,
+  },
+  // Template permissions
+  {
+    permissionCode: 'notification:template:list',
+    permissionName: 'List Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:template:read',
+    permissionName: 'Read Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.LOW,
+  },
+  {
+    permissionCode: 'notification:template:create',
+    permissionName: 'Create Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.HIGH,
+  },
+  {
+    permissionCode: 'notification:template:update',
+    permissionName: 'Update Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.HIGH,
+  },
+  {
+    permissionCode: 'notification:template:delete',
+    permissionName: 'Delete Templates',
+    permissionCategory: 'NOTIFICATION',
+    riskLevel: PermissionRiskLevel.HIGH,
+  },
 ];
+
 /**
  * Define which permissions belong to which roles.
  * For each role, list permission codes that should be granted.
  * This is a simple mapping; we can expand it later via admin UI.
  */
 
-const rolePermissionsMap = {
-  SUPER_ADMIN: permissions.map((p) => p.code), // all permissions
-
-  ADMIN: [
-    'user:create',
-    'user:read',
-    'user:update',
-    'user:delete',
-    'user:manage-roles',
-    'report:view',
-    'report:update',
-    'report:delete',
-    'report:assign',
-    'report:change-status',
-    'institution:create',
-    'institution:read',
-    'institution:update',
-    'institution:delete',
-    'institution:manage-members',
-    'bounty:read',
-    'bounty:update',
-    'bounty:delete',
-    'bounty:approve',
-    'system:view-config',
-    'system:view-logs',
-    'system:manage-backups',
-    'audit:view',
-    'audit:export',
-    'security:view-events',
-    'compliance:view',
-    'compliance:manage',
-  ],
-
-  INSTITUTION_ADMIN: [
-    'user:read', // view members
-    'report:view',
-    'report:update',
-    'report:delete',
-    'report:triage',
-    'report:assign',
-    'report:change-status',
-    'report:comment',
-    'institution:read',
-    'institution:update',
-    'institution:manage-members',
-    'institution:manage-programs',
-    'bounty:create',
-    'bounty:read',
-    'bounty:update',
-    'bounty:delete',
-    'bounty:approve',
-    'bounty:pay',
-    'compliance:view',
-  ],
-
-  INSTITUTION_MEMBER: [
-    'report:view',
-    'report:update',
-    'report:triage',
-    'report:comment',
-    'report:assign',
-    'institution:read',
-    'bounty:read',
-  ],
-
-  RESEARCHER: [
-    'report:submit',
-    'report:view',
-    'report:update',
-    'report:comment',
-    'report:attach',
-    'bounty:read',
-  ],
-
-  VIEWER: ['report:view', 'institution:read', 'bounty:read'],
-};
 export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
   PLATFORM_ADMIN: [
     'yemeni:view_compliance',
@@ -812,6 +531,10 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'report:update',
     'report:triage',
     'report:assign',
+    
+    'institution:any',
+    'institution:read:any',
+    'institution:read:own',
     'institution:create',
     'institution:read',
     'institution:update',
@@ -821,7 +544,24 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'bounty:approve',
     'bounty:pay',
     'bounty:view',
+    // Notification permissions
+    'notification:send',
+    'notification:send:email',
+    'notification:send:sms',
+    'notification:send:push',
+    'notification:send:in-app',
+    'notification:send:webhook',
+    'notification:list',
+    'notification:read',
+    'notification:retry',
+    'notification:delete',
+    'notification:template:list',
+    'notification:template:read',
+    'notification:template:create',
+    'notification:template:update',
+    'notification:template:delete',
   ],
+
   COMPLIANCE_OFFICER: [
     'yemeni:view_compliance',
     'yemeni:manage_compliance',
@@ -832,13 +572,24 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'user:verify_yemeni',
     'report:read',
     'bounty:view',
+    // Add notification permissions for compliance officers
+    'notification:send',
+    'notification:send:email',
+    'notification:send:sms',
+    'notification:list',
+    'notification:read',
   ],
+
   YEMENI_AUDITOR: [
     'yemeni:view_compliance',
     'yemeni:generate_reports',
     'user:read',
     'report:read',
+    // Add notification permissions for auditors
+    'notification:list',
+    'notification:read',
   ],
+
   INSTITUTION_OWNER: [
     'institution:read',
     'institution:update',
@@ -852,7 +603,14 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'bounty:pay',
     'bounty:view',
     'user:read',
+    // Institution owners need to send notifications to their team
+    'notification:send',
+    'notification:send:email',
+    'notification:send:in-app',
+    'notification:list',
+    'notification:read',
   ],
+
   INSTITUTION_ADMIN: [
     'institution:read',
     'institution:update',
@@ -866,7 +624,14 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'bounty:pay',
     'bounty:view',
     'user:read',
+    // Institution admins also need notification permissions
+    'notification:send',
+    'notification:send:email',
+    'notification:send:in-app',
+    'notification:list',
+    'notification:read',
   ],
+
   INSTITUTION_SECURITY: [
     'institution:read',
     'program:read',
@@ -874,15 +639,55 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'report:triage',
     'report:assign',
     'bounty:view',
+    // Security team might need to send alerts
+    'notification:send',
+    'notification:send:in-app',
+    'notification:list',
+    'notification:read',
   ],
+
   INSTITUTION_VIEWER: [
     'institution:read',
     'program:read',
     'report:read',
     'bounty:view',
+    // Viewers can only read notifications
+    'notification:list',
+    'notification:read',
   ],
-  YEMENI_RESEARCHER: ['report:create', 'report:read', 'bounty:view'],
-  ACADEMIC_RESEARCHER: ['report:create', 'report:read', 'bounty:view'],
+
+  YEMENI_RESEARCHER: [
+    'report:create',
+    'report:read',
+    'bounty:view',
+    // Researchers need to receive notifications
+    'notification:list',
+    'notification:read',
+    'notification:list',
+    'notification:read',
+    'notification:send',
+    'notification:send:email',
+    'notification:send:sms',
+    'notification:send:push',
+    'notification:send:in-app',
+    'notification:send:webhook',
+  ],
+
+  ACADEMIC_RESEARCHER: [
+    'report:create',
+    'report:read',
+    'bounty:view',
+    // Academic researchers also need to receive notifications
+    'notification:list',
+    'notification:read',
+    'notification:send',
+    'notification:send:email',
+    'notification:send:sms',
+    'notification:send:push',
+    'notification:send:in-app',
+    'notification:send:webhook',
+  ],
+
   YEMENI_COMPLIANCE_MANAGER: [
     'yemeni:view_compliance',
     'yemeni:manage_compliance',
@@ -890,14 +695,229 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'yemeni:view_banking',
     'yemeni:generate_reports',
     'user:read',
+    // Compliance managers need notification permissions
+    'notification:send',
+    'notification:send:email',
+    'notification:send:sms',
+    'notification:list',
+    'notification:read',
   ],
+
   YEMENI_BANKING_OFFICER: [
     'yemeni:view_compliance',
     'yemeni:view_banking',
     'yemeni:generate_reports',
     'user:read',
+    // Banking officers need notification permissions
+    'notification:send',
+    'notification:send:sms',
+    'notification:list',
+    'notification:read',
   ],
 };
+// Add to your seed-roles-permissions.ts file or create a new seed file
+
+export const NOTIFICATION_TEMPLATES_DATA: Partial<entities.NotificationTemplateEntity>[] =
+  [
+    {
+      templateKey: 'WELCOME_EMAIL',
+      templateName: 'Welcome Email',
+      templateNameArabic: 'بريد الترحيب',
+      description: 'Sent to new users upon registration',
+      descriptionArabic: 'يُرسل إلى المستخدمين الجدد عند التسجيل',
+      subjectTemplate: 'Welcome to {{appName}}, {{username}}!',
+      subjectTemplateArabic: 'مرحباً بك في {{appName}}، {{username}}!',
+      bodyTemplate:
+        'Hi {{username}},\n\nWelcome to {{appName}}! We are excited to have you on board.\n\nBest regards,\nThe Team',
+      bodyTemplateArabic:
+        'مرحباً {{username}}،\n\nمرحباً بك في {{appName}}! نحن متحمسون لانضمامك إلينا.\n\nمع تحيات،\nالفريق',
+      bodyHtmlTemplate:
+        '<h1>Welcome, {{username}}!</h1><p>We are excited to have you on board.</p>',
+      bodyHtmlTemplateArabic:
+        '<h1>مرحباً {{username}}!</h1><p>نحن متحمسون لانضمامك إلينا.</p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'auth',
+      isActive: true,
+    },
+    {
+      templateKey: 'EMAIL_VERIFICATION',
+      templateName: 'Email Verification',
+      templateNameArabic: 'التحقق من البريد الإلكتروني',
+      description: 'Sent to verify email address',
+      descriptionArabic: 'يُرسل للتحقق من عنوان البريد الإلكتروني',
+      subjectTemplate: 'Verify your email for {{appName}}',
+      subjectTemplateArabic: 'تحقق من بريدك الإلكتروني في {{appName}}',
+      bodyTemplate:
+        'Hi {{username}},\n\nPlease verify your email by clicking the link below:\n\n{{verificationLink}}\n\nThis link expires in 24 hours.\n\nThanks,\nThe Team',
+      bodyTemplateArabic:
+        'مرحباً {{username}}،\n\nيرجى التحقق من بريدك الإلكتروني بالضغط على الرابط أدناه:\n\n{{verificationLink}}\n\nتنتهي صلاحية هذا الرابط بعد ٢٤ ساعة.\n\nشكراً،\nالفريق',
+      bodyHtmlTemplate:
+        '<p>Hi {{username}},</p><p>Please verify your email by clicking <a href="{{verificationLink}}">this link</a>.</p>',
+      bodyHtmlTemplateArabic:
+        '<p>مرحباً {{username}}،</p><p>يرجى التحقق من بريدك الإلكتروني بالضغط على <a href="{{verificationLink}}">هذا الرابط</a>.</p>',
+      channels: [NotificationChannel.EMAIL],
+      category: 'auth',
+      isActive: true,
+    },
+    {
+      templateKey: 'PASSWORD_RESET',
+      templateName: 'Password Reset',
+      templateNameArabic: 'إعادة تعيين كلمة المرور',
+      description: 'Sent for password reset requests',
+      descriptionArabic: 'يُرسل لطلبات إعادة تعيين كلمة المرور',
+      subjectTemplate: 'Reset your {{appName}} password',
+      subjectTemplateArabic: 'إعادة تعيين كلمة المرور في {{appName}}',
+      bodyTemplate:
+        'Hi {{username}},\n\nWe received a request to reset your password. Click the link below:\n\n{{resetLink}}\n\nThis link expires in 1 hour.\n\nIf you did not request this, please ignore this email.\n\nThanks,\nThe Team',
+      bodyTemplateArabic:
+        'مرحباً {{username}}،\n\nلقد تلقينا طلباً لإعادة تعيين كلمة المرور. انقر على الرابط أدناه:\n\n{{resetLink}}\n\nتنتهي صلاحية هذا الرابط بعد ساعة واحدة.\n\nإذا لم تطلب ذلك، يرجى تجاهل هذا البريد.\n\nشكراً،\nالفريق',
+      bodyHtmlTemplate:
+        '<p>Hi {{username}},</p><p>We received a request to reset your password. Click <a href="{{resetLink}}">here</a> to reset it.</p>',
+      bodyHtmlTemplateArabic:
+        '<p>مرحباً {{username}}،</p><p>لقد تلقينا طلباً لإعادة تعيين كلمة المرور. انقر <a href="{{resetLink}}">هنا</a> لإعادة تعيينها.</p>',
+      channels: [NotificationChannel.EMAIL],
+      category: 'auth',
+      isActive: true,
+    },
+    {
+      templateKey: 'REPORT_SUBMITTED',
+      templateName: 'Report Submitted Notification',
+      templateNameArabic: 'إشعار تقديم تقرير',
+      description: 'Sent when a new report is submitted',
+      descriptionArabic: 'يُرسل عند تقديم تقرير جديد',
+      subjectTemplate: 'New report submitted: {{reportTitle}}',
+      subjectTemplateArabic: 'تقرير جديد مقدم: {{reportTitle}}',
+      bodyTemplate:
+        'A new vulnerability report has been submitted to your institution: {{reportTitle}}.\n\nView it here: {{reportUrl}}',
+      bodyTemplateArabic:
+        'تم تقديم تقرير ثغرة جديد لمؤسستك: {{reportTitle}}.\n\nعرضه هنا: {{reportUrl}}',
+      bodyHtmlTemplate:
+        '<p>A new vulnerability report has been submitted to your institution: <strong>{{reportTitle}}</strong>.</p><p><a href="{{reportUrl}}">View it here</a></p>',
+      bodyHtmlTemplateArabic:
+        '<p>تم تقديم تقرير ثغرة جديد لمؤسستك: <strong>{{reportTitle}}</strong>.</p><p><a href="{{reportUrl}}">عرضه هنا</a></p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'reports',
+      isActive: true,
+    },
+    {
+      templateKey: 'REPORT_STATUS_CHANGED',
+      templateName: 'Report Status Changed',
+      templateNameArabic: 'تغيير حالة التقرير',
+      description: 'Sent when report status changes',
+      descriptionArabic: 'يُرسل عندما تتغير حالة التقرير',
+      subjectTemplate: 'Report status updated: {{reportTitle}}',
+      subjectTemplateArabic: 'تحديث حالة التقرير: {{reportTitle}}',
+      bodyTemplate:
+        'The status of your report "{{reportTitle}}" has changed to {{newStatus}}.\n\nView it here: {{reportUrl}}',
+      bodyTemplateArabic:
+        'تغيرت حالة تقريرك "{{reportTitle}}" إلى {{newStatus}}.\n\nعرضه هنا: {{reportUrl}}',
+      bodyHtmlTemplate:
+        '<p>The status of your report "{{reportTitle}}" has changed to <strong>{{newStatus}}</strong>.</p><p><a href="{{reportUrl}}">View it here</a></p>',
+      bodyHtmlTemplateArabic:
+        '<p>تغيرت حالة تقريرك "{{reportTitle}}" إلى <strong>{{newStatus}}</strong>.</p><p><a href="{{reportUrl}}">عرضه هنا</a></p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'reports',
+      isActive: true,
+    },
+    {
+      templateKey: 'BOUNTY_AWARDED',
+      templateName: 'Bounty Awarded',
+      templateNameArabic: 'مكافأة ممنوحة',
+      description: 'Sent when a bounty is awarded',
+      descriptionArabic: 'يُرسل عند منح مكافأة',
+      subjectTemplate: 'Bounty awarded for report: {{reportTitle}}',
+      subjectTemplateArabic: 'مكافأة للتقرير: {{reportTitle}}',
+      bodyTemplate:
+        'Congratulations! You have been awarded a bounty of {{amount}} {{currency}} for your report.\n\nView details: {{bountyUrl}}',
+      bodyTemplateArabic:
+        'تهانينا! لقد حصلت على مكافأة قدرها {{amount}} {{currency}} لتقريرك.\n\nعرض التفاصيل: {{bountyUrl}}',
+      bodyHtmlTemplate:
+        '<p>Congratulations!</p><p>You have been awarded a bounty of <strong>{{amount}} {{currency}}</strong> for your report.</p><p><a href="{{bountyUrl}}">View details</a></p>',
+      bodyHtmlTemplateArabic:
+        '<p>تهانينا!</p><p>لقد حصلت على مكافأة قدرها <strong>{{amount}} {{currency}}</strong> لتقريرك.</p><p><a href="{{bountyUrl}}">عرض التفاصيل</a></p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'bounties',
+      isActive: true,
+    },
+    {
+      templateKey: 'PAYMENT_RECEIVED',
+      templateName: 'Payment Received',
+      templateNameArabic: 'تم استلام الدفع',
+      description: 'Sent when payment is received',
+      descriptionArabic: 'يُرسل عند استلام الدفع',
+      subjectTemplate: 'Payment received: {{amount}} {{currency}}',
+      subjectTemplateArabic: 'تم استلام الدفع: {{amount}} {{currency}}',
+      bodyTemplate:
+        'Your payment of {{amount}} {{currency}} has been successfully processed.\n\nTransaction ID: {{transactionId}}',
+      bodyTemplateArabic:
+        'تمت معالجة دفعتك بقيمة {{amount}} {{currency}} بنجاح.\n\nمعرف المعاملة: {{transactionId}}',
+      bodyHtmlTemplate:
+        '<p>Your payment of <strong>{{amount}} {{currency}}</strong> has been successfully processed.</p><p>Transaction ID: {{transactionId}}</p>',
+      bodyHtmlTemplateArabic:
+        '<p>تمت معالجة دفعتك بقيمة <strong>{{amount}} {{currency}}</strong> بنجاح.</p><p>معرف المعاملة: {{transactionId}}</p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'payments',
+      isActive: true,
+    },
+    {
+      templateKey: 'INSTITUTION_INVITE',
+      templateName: 'Institution Invitation',
+      templateNameArabic: 'دعوة مؤسسة',
+      description: 'Sent when a user is invited to join an institution',
+      descriptionArabic: 'يُرسل عند دعوة مستخدم للانضمام إلى مؤسسة',
+      subjectTemplate:
+        'You have been invited to join {{institutionName}} on {{appName}}',
+      subjectTemplateArabic:
+        'لقد تلقيت دعوة للانضمام إلى {{institutionName}} على {{appName}}',
+      bodyTemplate:
+        'Hi,\n\nYou have been invited to join {{institutionName}} on {{appName}}. Click the link below to accept the invitation:\n\n{{inviteLink}}\n\nThis invitation expires in 7 days.\n\nBest regards,\nThe Team',
+      bodyTemplateArabic:
+        'مرحباً،\n\nلقد تلقيت دعوة للانضمام إلى {{institutionName}} على {{appName}}. انقر على الرابط أدناه لقبول الدعوة:\n\n{{inviteLink}}\n\nتنتهي صلاحية هذه الدعوة بعد 7 أيام.\n\nمع تحيات،\nالفريق',
+      bodyHtmlTemplate:
+        '<p>Hi,</p><p>You have been invited to join <strong>{{institutionName}}</strong> on {{appName}}. Click the link below to accept the invitation:</p><p><a href="{{inviteLink}}">{{inviteLink}}</a></p><p>This invitation expires in 7 days.</p><p>Best regards,<br>The Team</p>',
+      bodyHtmlTemplateArabic:
+        '<p>مرحباً،</p><p>لقد تلقيت دعوة للانضمام إلى <strong>{{institutionName}}</strong> على {{appName}}. انقر على الرابط أدناه لقبول الدعوة:</p><p><a href="{{inviteLink}}">{{inviteLink}}</a></p><p>تنتهي صلاحية هذه الدعوة بعد 7 أيام.</p><p>مع تحيات،<br>الفريق</p>',
+      channels: [NotificationChannel.EMAIL],
+      category: 'institutions',
+      isActive: true,
+    },
+    {
+      templateKey: 'YEMENI_COMPLIANCE_UPDATE',
+      templateName: 'Yemeni Compliance Update',
+      templateNameArabic: 'تحديث الامتثال اليمني',
+      description: 'Sent when Yemeni compliance status changes',
+      descriptionArabic: 'يُرسل عندما تتغير حالة الامتثال اليمني',
+      subjectTemplate: 'Your Yemeni compliance status has been updated',
+      subjectTemplateArabic: 'تم تحديث حالة الامتثال اليمني الخاصة بك',
+      bodyTemplate:
+        'Your Yemeni compliance verification status is now: {{status}}.\n\n{{message}}',
+      bodyTemplateArabic:
+        'حالة التحقق من الامتثال اليمني الخاصة بك الآن: {{status}}.\n\n{{message}}',
+      bodyHtmlTemplate:
+        '<p>Your Yemeni compliance verification status is now: <strong>{{status}}</strong>.</p><p>{{message}}</p>',
+      bodyHtmlTemplateArabic:
+        '<p>حالة التحقق من الامتثال اليمني الخاصة بك الآن: <strong>{{status}}</strong>.</p><p>{{message}}</p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'compliance',
+      isActive: true,
+    },
+    {
+      templateKey: 'SYSTEM_ALERT',
+      templateName: 'System Alert',
+      templateNameArabic: 'تنبيه النظام',
+      description: 'Sent for system alerts',
+      descriptionArabic: 'يُرسل لتنبيهات النظام',
+      subjectTemplate: 'System Alert: {{alertType}}',
+      subjectTemplateArabic: 'تنبيه النظام: {{alertType}}',
+      bodyTemplate: '{{message}}',
+      bodyTemplateArabic: '{{message}}',
+      bodyHtmlTemplate: '<p>{{message}}</p>',
+      bodyHtmlTemplateArabic: '<p>{{message}}</p>',
+      channels: [NotificationChannel.EMAIL, NotificationChannel.IN_APP],
+      category: 'system',
+      isActive: true,
+    },
+  ];
 
 /**
  * Seed function that inserts roles, permissions, and their associations.
@@ -907,6 +927,8 @@ export async function seedRolesAndPermissions(dataSource: DataSource) {
   const roleRepo = dataSource.getRepository(entities.SystemRole);
   const permissionRepo = dataSource.getRepository(entities.Permission);
   const rolePermissionRepo = dataSource.getRepository(entities.RolePermission);
+  const userRepo = dataSource.getRepository(entities.User);
+  const userRoleRepo = dataSource.getRepository(entities.UserRole);
 
   // Insert roles (skip if code already exists)
   for (const roleData of ROLES_DATA) {
@@ -945,7 +967,7 @@ export async function seedRolesAndPermissions(dataSource: DataSource) {
   );
 
   // Assign permissions to roles
-  for (const [roleCode, permCodes] of Object.entries(rolePermissionsMap)) {
+  for (const [roleCode, permCodes] of Object.entries(ROLE_PERMISSIONS_MAP)) {
     const roleId = roleMap[roleCode];
     if (!roleId) {
       console.warn(`Role ${roleCode} not found, skipping assignments.`);
@@ -982,6 +1004,125 @@ export async function seedRolesAndPermissions(dataSource: DataSource) {
     }
   }
 
+  const templateRepo = dataSource.getRepository(
+    entities.NotificationTemplateEntity,
+  );
+
+  for (const templateData of NOTIFICATION_TEMPLATES_DATA) {
+    const existing = await templateRepo.findOneBy({
+      templateKey: templateData.templateKey,
+    });
+
+    if (!existing) {
+      const template = templateRepo.create(templateData);
+      await templateRepo.save(template);
+      console.log(
+        `✅ Created notification template: ${templateData.templateKey}`,
+      );
+    } else {
+      console.log(
+        `⏩ Notification template ${templateData.templateKey} already exists, skipping.`,
+      );
+    }
+  }
+  // ========== Insert allowed scopes for roles ==========
+  const roleAllowedScopeRepo = dataSource.getRepository(
+    entities.RoleAllowedScope,
+  );
+
+  // Define which scope types each role is allowed to be assigned in
+  const roleAllowedScopes: Record<string, ScopeType[]> = {
+    PLATFORM_ADMIN: [ScopeType.GLOBAL],
+    SECURITY_ANALYST: [ScopeType.GLOBAL, ScopeType.INSTITUTION],
+    COMPLIANCE_OFFICER: [ScopeType.GLOBAL, ScopeType.INSTITUTION],
+    YEMENI_AUDITOR: [ScopeType.GLOBAL],
+    INSTITUTION_OWNER: [ScopeType.INSTITUTION],
+    INSTITUTION_ADMIN: [ScopeType.INSTITUTION],
+    INSTITUTION_SECURITY: [ScopeType.INSTITUTION, ScopeType.PROGRAM],
+    INSTITUTION_VIEWER: [ScopeType.INSTITUTION, ScopeType.PROGRAM],
+    YEMENI_RESEARCHER: [ScopeType.GLOBAL, ScopeType.PROGRAM], // allow GLOBAL and PROGRAM
+    ACADEMIC_RESEARCHER: [ScopeType.GLOBAL, ScopeType.PROGRAM],
+    YEMENI_COMPLIANCE_MANAGER: [ScopeType.GLOBAL],
+    YEMENI_BANKING_OFFICER: [ScopeType.GLOBAL],
+  };
+
+  for (const [roleCode, scopes] of Object.entries(roleAllowedScopes)) {
+    const roleId = roleMap[roleCode];
+    if (!roleId) {
+      console.warn(`Role ${roleCode} not found, skipping allowed scopes.`);
+      continue;
+    }
+    for (const scopeType of scopes) {
+      const existing = await roleAllowedScopeRepo.findOneBy({
+        roleId,
+        scopeType,
+      });
+      if (!existing) {
+        const allowed = roleAllowedScopeRepo.create({
+          roleId,
+          scopeType,
+        });
+        await roleAllowedScopeRepo.save(allowed);
+        console.log(`✅ Allowed ${roleCode} in scope ${scopeType}`);
+      } else {
+        console.log(
+          `⏩ ${roleCode} already allowed in scope ${scopeType}, skipping.`,
+        );
+      }
+    }
+  }
+
+
+  const adminEmail = 'admin@yemen-bug-bounty.ye'
+  let adminUser = await userRepo.findOne({ where: { email: adminEmail } });
+  const hashedPassword = await bcrypt.hash('admin', 10);
+
+     if (!adminUser) {
+     const admin = userRepo.create({
+        username: 'admin',
+        email: 'admin@yemen-bug-bounty.ye',
+        passwordHash: hashedPassword,
+        passwordVersion: 1,
+        emailHash:"",
+        passwordChangedAt: new Date(),
+        passwordExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+        phoneNumberHash: 'encrypted_phone', // Placeholder
+        phoneVerified: true,
+        accountStatus: AccountStatus.ACTIVE,
+        securityLevel: SecurityLevel.CRITICAL,
+        acceptedYemeniTerms: true,
+        yemeniTermsVersion: 1,
+        yemeniTermsAcceptedAt: new Date(),
+        reputationScore: 1000,
+      });
+      const savedAdmin = await userRepo.save(admin);
+
+      console.debug('Created admin user');
+    } else {
+    console.debug('Admin user already exists');
+    }
+
+
+
+
+   const platformAdminRole = await roleRepo.findOne({ where: { roleCode: 'PLATFORM_ADMIN' } });
+
+    const complianceOfficerRole = await roleRepo.findOne({ where: { roleCode: 'COMPLIANCE_OFFICER' } });
+    const yemeniAuditorRole = await roleRepo.findOne({ where: { roleCode: 'YEMENI_AUDITOR' } });
+    const yemeniComplianceManagerRole = await roleRepo.findOne({ where: { roleCode: 'YEMENI_COMPLIANCE_MANAGER' } });
+
+    if(platformAdminRole&& adminUser){
+
+      await userRoleRepo.save({
+           userId: adminUser.id,
+           roleId: platformAdminRole.id,
+           scopeType: ScopeType.GLOBAL,
+        
+           isActive: true,
+         });
+         console.debug('Assigned PLATFORM_ADMIN role to admin user');
+       
+    }
   console.log('Seeding completed.');
 }
 

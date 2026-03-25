@@ -10,7 +10,7 @@ import { User } from '../user/user.entity';
 // @Index(['isRead'])
 // @Index(['userId', 'isRead', 'createdAt'])
 // @Index(['createdAt'])
-export class Notification extends BaseEntityExtended {
+export class NotificationEntity extends BaseEntityExtended {
   @Column({ type: 'uuid' })
   @Index()
   userId: string;

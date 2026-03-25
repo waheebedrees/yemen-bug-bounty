@@ -279,7 +279,7 @@ export interface Governorate {
 }
 
 export interface LoginCredentials {
-  userEmail: string;
+  identifier: string;
   password: string;
   rememberMe: boolean
   mfaCode?: string;

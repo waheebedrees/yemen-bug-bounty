@@ -1,14 +1,6 @@
 // src/modules/user/dto/create-user.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsEmail,
-  IsString,
-  MinLength,
-  IsOptional,
-  IsEnum,
-  IsBoolean,
-} from 'class-validator';
-import { AccountStatus, SecurityLevel } from '../../../common/enums/enums';
+import { IsEmail, IsString, MinLength, IsOptional } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty()

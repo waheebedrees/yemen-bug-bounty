@@ -14,6 +14,19 @@ export enum AccountStatus {
   BANNED = 'BANNED',
 }
 
+export enum NotificationStatus {
+  PENDING = 'PENDING',
+  SENT = 'SENT',
+  DELIVERED = 'DELIVERED',
+  FAILED = 'FAILED',
+  OPENED = 'OPENED',
+}
+export enum MfaType {
+  TOTP = 'totp',
+  SMS = 'sms',
+  EMAIL = 'email',
+}
+
 /** Level of Yemeni identity verification. */
 export enum YemeniVerificationLevel {
   NONE = 'NONE',
@@ -55,6 +68,7 @@ export enum ReportStatus {
   OUT_OF_SCOPE = 'OUT_OF_SCOPE',
   DISPUTED = 'DISPUTED',
   RETRACTED = 'RETRACTED',
+  REJECTED = 'REJECTED',
 }
 
 export enum TokenType {
@@ -178,6 +192,12 @@ export enum JobType {
   EXPORT_SECURITY_EVENTS = 'EXPORT_SECURITY_EVENTS',
   RUN_MIGRATION = 'RUN_MIGRATION',
   ROLLBACK_MIGRATION = 'ROLLBACK_MIGRATION',
+  SEND_OTP = 'send-otp', // <-- new
+
+  SEND_EMAIL = 'SEND_EMAIL',
+  SEND_SMS = 'SEND_SMS',
+  SEND_WEBHOOK = 'SEND_WEBHOOK',
+  SEND_PUSH = 'SEND_PUSH',
 }
 
 /** Categories for file uploads. */

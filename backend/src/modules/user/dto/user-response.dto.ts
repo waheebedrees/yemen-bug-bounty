@@ -1,7 +1,7 @@
 // src/modules/user/dto/user-response.dto.ts
 import { Exclude, Expose } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
-import { AccountStatus, SecurityLevel } from '../../../common/enums/enums';
+import { AccountStatus, SecurityLevel } from '../../../common/enums';
 
 @Exclude()
 export class UserResponseDto {

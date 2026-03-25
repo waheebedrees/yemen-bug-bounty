@@ -52,6 +52,7 @@ export class KeyManagementService {
       // Load or generate JWT signing key
       const jwtKey = await this.loadOrGenerateKeyPair('jwt-signing', 'rsa');
       this.keys.set('jwt-signing', jwtKey);
+      // console.log("jwtkey", jwtKey)
     } catch (error) {
       this.logger.error('Failed to initialize encryption keys', error);
       throw error;

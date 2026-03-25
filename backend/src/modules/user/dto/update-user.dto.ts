@@ -1,7 +1,7 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsBoolean } from 'class-validator';
 import { CreateUserDto } from './create-user.dto';
-import { AccountStatus, SecurityLevel } from '../../../common/enums/enums';
+import { AccountStatus, SecurityLevel } from '../../../common/enums';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional({ enum: AccountStatus })

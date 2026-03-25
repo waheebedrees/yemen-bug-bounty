@@ -20,14 +20,27 @@ import { BaseEntityExtended } from '../base.entity';
 import { User } from './user.entity';
 import { SystemRole } from '../system/system-role.entity';
 import { ScopeType } from '../../../common/enums';
+import { GLOBAL_SCOPE_SENTINEL } from 'src/common/constants';
 
 /**
- * Assignment of roles to users (with optional scope).
+ * Assignment of roles to users with optional scope, expiration, and multi‑level approval.
+ *
+ * Security:
+ * - Unique constraint prevents duplicate role assignments in the same scope.
+ * - Check constraint enforces sentinel usage for GLOBAL scope.
+ * - `assignedByUserId`, `approvedByUserId`, `yemeniApprovedByUserId` provide full audit trail.
+ * - `requiresApproval` and `yemeniApprovalRequired` support multi‑step approval workflows.
+ * - `expiresAt` enforces temporary assignments.
  */
 @Entity('user_roles')
-@Index(['userId', 'roleId'], { unique: true })
-@Unique(['userId', 'roleId', 'scopeType', 'scopeId'])
-@Index(['userId'])
+@Unique(['userId', 'roleId', 'scopeType', 'scopeId']) // One assignment per user+role+scope
+@Check(`(
+  scope_type = 'GLOBAL' AND scope_id = '${GLOBAL_SCOPE_SENTINEL}'
+) OR (
+  scope_type != 'GLOBAL' AND scope_id != '${GLOBAL_SCOPE_SENTINEL}'
+)`) // Ensure sentinel is only used for GLOBAL scope
+@Index(['userId']) // Optimize lookups by user
+@Index(['roleId']) // Optimize lookups by role
 export class UserRole extends BaseEntityExtended {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
@@ -39,79 +52,83 @@ export class UserRole extends BaseEntityExtended {
   @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   assignedAt: Date;
 
-  /** User ID of the assigner. */
-  @Column({ type: 'uuid', nullable: true })
+  /** User ID of the assigner (nullable if system‑assigned). */
+  @Column({ name: 'assigned_by_user_id', type: 'uuid', nullable: true })
   @Index()
-  assignedByUserId: string;
+  assignedByUserId: string | null;
 
   /** Reason for assignment. */
   @Column({ type: 'text', nullable: true })
-  assignmentReason: string;
+  assignmentReason: string | null;
 
-  /** Scope type. */
-  @Column({ enum: ScopeType, default: ScopeType.GLOBAL })
+  /** Scope type (GLOBAL, INSTITUTION, PROGRAM). */
+  @Column({ name: 'scope_type', enum: ScopeType, default: ScopeType.GLOBAL })
   scopeType: ScopeType;
 
-  /** Scope ID. */
-  @Column({ type: 'uuid', nullable: true })
+  /**
+   * Scope ID – uses a sentinel UUID for GLOBAL scope.
+   * Must be explicitly set; never null.
+   */
+  @Column({ name: 'scope_id', type: 'uuid', default: GLOBAL_SCOPE_SENTINEL })
   @Index()
-  scopeId?: string | null;
+  scopeId: string;
 
-  /** Expiration date of the role assignment. */
-  @Column({ type: 'timestamptz', nullable: true })
-  expiresAt: Date;
+  /** Expiration date of the role assignment (null = never expires). */
+  @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
+  expiresAt: Date | null;
 
-  /** Whether the assignment is active. */
-  @Column({ default: true })
+  /** Whether the assignment is currently active. */
+  @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
   /** Whether this assignment requires approval before becoming active. */
-  @Column({ default: false })
+  @Column({ name: 'requires_approval', default: false })
   requiresApproval: boolean;
 
   /** User ID of the approver. */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'approved_by_user_id', type: 'uuid', nullable: true })
   @Index()
-  approvedByUserId: string;
+  approvedByUserId: string | null;
 
   /** Timestamp of approval. */
-  @Column({ type: 'timestamptz', nullable: true })
-  approvedAt: Date;
+  @Column({ name: 'approved_at', type: 'timestamptz', nullable: true })
+  approvedAt: Date | null;
 
   /** Approval notes. */
-  @Column({ type: 'text', nullable: true })
-  approvalNotes: string;
+  @Column({ name: 'approval_notes', type: 'text', nullable: true })
+  approvalNotes: string | null;
 
   /** Whether Yemeni approval is required for this assignment. */
-  @Column({ default: false })
+  @Column({ name: 'yemeni_approval_required', default: false })
   yemeniApprovalRequired: boolean;
 
   /** User ID of Yemeni approver. */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'yemeni_approved_by_user_id', type: 'uuid', nullable: true })
   @Index()
-  yemeniApprovedByUserId: string;
+  yemeniApprovedByUserId: string | null;
 
   /** Timestamp of Yemeni approval. */
-  @Column({ type: 'timestamptz', nullable: true })
-  yemeniApprovedAt: Date;
+  @Column({ name: 'yemeni_approved_at', type: 'timestamptz', nullable: true })
+  yemeniApprovedAt: Date | null;
 
+  // Relations
   @ManyToOne(() => User)
-  @JoinColumn({ name: 'userId' })
+  @JoinColumn({ name: 'user_id' })
   user: User;
 
   @ManyToOne(() => SystemRole)
-  @JoinColumn({ name: 'roleId' })
+  @JoinColumn({ name: 'role_id' })
   role: SystemRole;
 
   @ManyToOne(() => User, { nullable: true })
-  @JoinColumn({ name: 'assignedByUserId' })
+  @JoinColumn({ name: 'assigned_by_user_id' })
   assignedBy?: User;
 
   @ManyToOne(() => User, { nullable: true })
-  @JoinColumn({ name: 'approvedByUserId' })
+  @JoinColumn({ name: 'approved_by_user_id' })
   approvedBy?: User;
 
   @ManyToOne(() => User, { nullable: true })
-  @JoinColumn({ name: 'yemeniApprovedByUserId' })
+  @JoinColumn({ name: 'yemeni_approved_by_user_id' })
   yemeniApprovedBy?: User;
 }

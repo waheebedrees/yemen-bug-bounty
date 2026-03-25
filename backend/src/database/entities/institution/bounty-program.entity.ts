@@ -19,6 +19,7 @@ import {
 import { BaseEntityExtended } from '../base.entity';
 import {
   InstitutionMembershipType,
+  PaymentMethodType,
   ProgramStatus,
   ProgramVisibility,
 } from '../../../common/enums';
@@ -160,8 +161,11 @@ export class BountyProgram extends BaseEntityExtended {
   rialExchangeRate: number;
 
   /** Accepted payment methods for this program. */
-  @Column({ type: 'jsonb', default: ['BANK_TRANSFER_YEMEN'] })
-  acceptedPaymentMethods: string[];
+  @Column({
+    enum: PaymentMethodType,
+    default: PaymentMethodType.BANK_TRANSFER_YEMEN,
+  })
+  acceptedPaymentMethods: PaymentMethodType;
 
   /** Whether a Yemeni bank account is required for payout. */
   @Column({ default: true })

@@ -1,59 +1,78 @@
-import { Module, Global } from '@nestjs/common';
+// rbac.module.ts
+import { Module, forwardRef } from '@nestjs/common';
+import { SystemRoleService } from './services/system-role/system-role.service';
+import { PermissionService } from './services/permission/permission.service';
+import { RolePermissionService } from './services/role-permission/role-permission.service';
+import { RoleAllowedScopeService } from './services/role-allowed-scope/role-allowed-scope.service';
+import { UserRoleService } from './services/user-role/user-role.service';
+import { UserPermissionService } from './services/user-permission/user-permission.service';
+import { AuthorizationService } from './services/authorization/authorization.service';
+import { ProgramAccessService } from './services/program-access/program-access.service';
+import { RoleController } from './controllers/role/role.controller';
+import { PermissionController } from './controllers/permission-grant/permission.controller';
+import { RolePermissionController } from './controllers/permission-grant/role-permission.controller';
+import { UserRoleController } from './controllers/permission-grant/user-role.controller';
+import { UserPermissionController } from './controllers/permission-grant/user-permission.controller';
+import { AuthorizationController } from './controllers/permission-grant/authorization.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RoleService } from './role.service';
-import { PermissionService } from './permission.service';
-import { UserRoleService } from './user-role.service';
-import { AuthorizationService } from './authorization.service';
-import { RolesGuard } from './guards/roles.guard';
-import { PermissionsGuard } from './guards/permissions.guard';
-import { CombinedGuard } from './guards/combined.guard';
 import {
-  InstitutionMemberEntity,
+  SystemRole,
+  RoleAllowedScope,
   Permission,
   RolePermission,
-  SystemRole,
-  User,
-  UserPermission,
   UserRole,
+  UserPermission,
+  ProgramAccess,
 } from 'src/database/entities';
 import { CacheModule } from '@nestjs/cache-manager';
+import { ResourcePermissionService } from './services/resource-permission.service';
 
-@Global()
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      User,
       SystemRole,
+      RoleAllowedScope,
       Permission,
-      InstitutionMemberEntity,
       RolePermission,
       UserRole,
       UserPermission,
+      ProgramAccess,
     ]),
+
     CacheModule.register({
       ttl: 300, // seconds
       max: 100, // maximum number of items in cache
     }),
   ],
   providers: [
-    RoleService,
+    SystemRoleService,
     PermissionService,
+    RolePermissionService,
+    RoleAllowedScopeService,
     UserRoleService,
+        ResourcePermissionService,
+    UserPermissionService,
     AuthorizationService,
-    RolesGuard,
-    PermissionsGuard,
-    CombinedGuard,
-    CacheModule,
+    ProgramAccessService,
+  ],
+  controllers: [
+    RoleController,
+    PermissionController,
+    RolePermissionController,
+    UserRoleController,
+    UserPermissionController,
+    AuthorizationController,
   ],
   exports: [
-    CacheModule,
-    RoleService,
-    PermissionService,
-    UserRoleService,
     AuthorizationService,
-    RolesGuard,
-    PermissionsGuard,
-    CombinedGuard,
+    UserRoleService,
+    UserPermissionService,
+    SystemRoleService,
+    PermissionService,
+    RolePermissionService,
+    RoleAllowedScopeService,
+    ProgramAccessService,
+    ResourcePermissionService
   ],
 })
 export class RbacModule {}

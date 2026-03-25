@@ -1814,7 +1814,9 @@ import {
   JobStatus,
   JobType,
   KeyState,
+  MfaType,
   NotificationChannel,
+  NotificationStatus,
   PaymentGatewayProvider,
   PaymentMethodType,
   PaymentTransactionStatus,
@@ -1831,13 +1833,25 @@ import {
   SupportTicketCategory,
   SupportTicketStatus,
   YemeniVerificationLevel,
-} from '../enums/enums';
+} from '../enums';
+
+export interface MulterFile {
+  fieldname: string;
+  originalname: string;
+  encoding: string;
+  mimetype: string;
+  size: number;
+  destination?: string;
+  filename?: string;
+  path?: string;
+  buffer?: Buffer;
+}
 
 export interface UserProfile {
   id: string;
   username: string;
   email?: string; // masked unless owner or admin
-  profileImageUrl?: string;
+  profileImageUrl?: string | null;
   bio?: string;
   bioArabic?: string;
   countryCode: string;
@@ -1863,6 +1877,8 @@ export interface UserProfile {
   securityLevel?: string;
   riskScore?: number;
   lastSeenAt?: string;
+  role: any;
+  permissions: any;
 }
 
 export interface UserDetail extends UserProfile {
@@ -1929,7 +1945,7 @@ export interface InstitutionProfile {
   nameArabic?: string;
   description?: string;
   descriptionArabic?: string;
-  logoUrl?: string;
+  // logoUrl?: string;
   websiteUrl?: string;
   institutionType: string;
   countryCode: string;
@@ -1957,12 +1973,14 @@ export interface InstitutionDetail extends InstitutionProfile {
   securityMaturityLevel: string;
   complianceFrameworks: string[];
   securityCertifications: string[];
-  acceptedPaymentMethods: PaymentMethodType[];
+  acceptedPaymentMethods: PaymentMethodType;
   paymentTermsDays: number;
   autoPaymentEnabled: boolean;
   yemeniBankCode?: string;
   yemeniBankAccountLast4?: string;
   status: string;
+  programs: any;
+  stats: any;
   members?: InstitutionMember[];
 }
 
@@ -1993,12 +2011,12 @@ export interface BountyProgramSummary {
   slug: string;
   shortDescription?: string;
   shortDescriptionArabic?: string;
-  logoUrl?: string;
+  // logoUrl?: string;
   programStatus: ProgramStatus;
   visibility: ProgramVisibility;
   currency: string;
-  minBounty: number;
-  maxBounty: number;
+  // minBounty: number;
+  // maxBounty: number;
   totalReports: number;
   totalBountiesPaid: number;
   averageSeverity?: string;
@@ -2038,7 +2056,7 @@ export interface BountyProgramDetail extends BountyProgramSummary {
   bountyTable?: any; // BountyTable
   acceptYemeniRial: boolean;
   rialExchangeRate?: number;
-  acceptedPaymentMethods: PaymentMethodType[];
+  acceptedPaymentMethods: PaymentMethodType;
   targetYemeniStudents: boolean;
   targetYemeniUniversities?: string[];
   yemeniGovernorateTarget?: string[];
@@ -2101,8 +2119,8 @@ export interface ReportDetail extends ReportSummary {
   suggestedFix?: string;
   referencesUrl?: string[];
   reporterNotes?: string;
-  triageNotes?: string;
-  internalNotes?: string; // only for authorized
+  // triageNotes?: string;
+  // internalNotes?: string; // only for authorized
   assignedTo?: {
     id: string;
     username: string;
@@ -2271,13 +2289,17 @@ export interface Notification {
   expiresAt?: string;
 }
 
+export interface MFAMethod {
+  methodId: string;
+  methodType: MfaType;
+}
+
 export interface AuthResponse {
   user: UserProfile;
-  token: string;
-  refreshToken: string;
-  expiresIn: number;
-  mfaRequired?: boolean;
-  mfaMethod?: string;
+  token?: string | null;
+  expiresIn?: number | null;
+  mfaRequired?: boolean | null;
+  mfaMethod?: MFAMethod;
 }
 
 export interface MfaSetupResponse {
@@ -2900,13 +2922,19 @@ export interface NotificationMessage {
   id: string;
   userId: string;
   channel: NotificationChannel;
-  status: 'PENDING' | 'SENT' | 'DELIVERED' | 'FAILED' | 'OPENED';
+  status: NotificationStatus;
+  recipient?: string | null;
+  htmlContent: string | null;
   subject?: string;
   content?: string;
   sentAt?: string;
   deliveredAt?: string;
   openedAt?: string;
-  error?: string;
+  data: any;
+  providerMessageId: string;
+  retryCount: number;
+
+  error?: string | null;
   metadata?: Record<string, any>;
   createdAt: string;
 }

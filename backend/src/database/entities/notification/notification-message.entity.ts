@@ -20,6 +20,7 @@ import { BaseEntityExtended } from '../base.entity';
 import {
   AnomalyRuleType,
   NotificationChannel,
+  NotificationStatus,
   SecurityEventSeverity,
 } from '../../../common/enums';
 import { User } from '../user/user.entity';
@@ -31,7 +32,7 @@ import { User } from '../user/user.entity';
 // @Index(['userId'])
 // @Index(['status'])
 // @Index(['createdAt'])
-export class NotificationMessage extends BaseEntityExtended {
+export class NotificationMessageEntity extends BaseEntityExtended {
   /** Target user (null for system‑wide). */
   @Column({ type: 'uuid', nullable: true })
   @Index()
@@ -66,8 +67,12 @@ export class NotificationMessage extends BaseEntityExtended {
   metadata: any;
 
   /** Delivery status (PENDING, SENT, DELIVERED, FAILED). */
-  @Column({ default: 'PENDING', length: 20 })
-  status: string;
+  @Column({
+    enum: NotificationStatus,
+    default: NotificationStatus.PENDING,
+    length: 20,
+  })
+  status: NotificationStatus;
 
   /** Provider's message ID. */
   @Column({ nullable: true, length: 255 })
@@ -87,7 +92,7 @@ export class NotificationMessage extends BaseEntityExtended {
 
   /** Error message if failed. */
   @Column({ type: 'text', nullable: true })
-  error: string;
+  error: string | null;
 
   /** Retry count. */
   @Column({ default: 0 })

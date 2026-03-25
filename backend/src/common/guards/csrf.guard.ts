@@ -7,7 +7,7 @@ import {
 import { Request } from 'express';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { SessionService } from 'src/auth/services/session.service';
+import { SessionService } from 'src/modules/session/session.service';
 @Injectable()
 export class CsrfGuard implements CanActivate {
   constructor(

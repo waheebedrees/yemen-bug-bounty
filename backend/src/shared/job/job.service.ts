@@ -6,14 +6,6 @@ import type { Queue } from 'bull';
 import { Job as BullJob } from 'bull';
 import { v4 as uuidv4 } from 'uuid';
 
-// import {
-//   IBackgroundJobService,
-//   EnqueueJobRequest,
-//   ListJobsParams,
-//   CancelJobRequest,
-//   ,
-// } from './interfaces'; // adjust path
-// import { ApiResponse } from './dto';
 import { Job } from 'src/database/entities';
 import { IBackgroundJobService } from 'src/common/interfaces/interfaces';
 import { ApiResponse, JobInfo } from 'src/common/interfaces/responses';

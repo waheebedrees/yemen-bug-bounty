@@ -5,6 +5,9 @@ declare global {
     export interface Request {
       user?: any; // Replace 'any' with your User type
       session?: any; // Replace 'any' with your Session type
+      mfaPayload: {
+        sup: string;
+      };
     }
   }
 }

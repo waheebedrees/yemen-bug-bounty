@@ -1,41 +1,3 @@
-// import { Client } from 'pg';
-// import * as fs from 'fs';
-// import * as path from 'path';
-// import * as dotenv from 'dotenv';
-
-// dotenv.config();
-
-// async function runSql() {
-
-//     const client = new Client({
-//         host: process.env.DB_HOST || 'localhost',
-//         port: parseInt(process.env.DB_PORT || '5432', 10),
-//         user: process.env.DB_USER || 'postgres',
-//         password: process.env.DB_PASSWORD || 'postgres',
-//         database: process.env.DB_NAME || 'my_new_database',
-//     });
-
-//     try {
-//         await client.connect();
-//         console.log('Connected to database');
-//         const sql = "SELECT phoneNumber FROM users WHERE email = 'admin@3zerostrike.com';"
-
-//         // Execute the SQL
-//         const result  =  await client.query(sql);
-
-//         console.log("result", result);
-//         console.log(' SQL execution complete!');
-//     } catch (error: any) {
-//         console.error('❌ SQL execution failed:', error.message);
-//         // Also print the full error object for debugging
-//         console.error('\nFull error details:', error);
-//     } finally {
-//         await client.end();
-//     }
-// }
-
-// runSql();
-
 import { Client } from 'pg';
 import * as dotenv from 'dotenv';
 
@@ -56,7 +18,9 @@ async function inspectPhoneNumber() {
 
     // 1. Check the column data type
     const typeResult = await client.query(`
-      DROP INDEX IF EXISTS "IDX_9522398c5fec1aed1dff20c725";
+  UPDATE "role_permissions"
+  SET "scope_id" = '00000000-0000-0000-0000-000000000000'
+  WHERE "scope_id" IS NULL
       `);
 
     console.log(typeResult);

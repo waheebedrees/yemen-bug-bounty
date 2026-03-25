@@ -24,6 +24,7 @@ import {
   JobStatus,
   JobType,
   NotificationChannel,
+  NotificationStatus,
   NotificationTemplateKey,
   PaymentGatewayProvider,
   PaymentMethodType,
@@ -45,7 +46,7 @@ import {
   SupportTicketStatus,
   VerificationMethod,
   YemeniVerificationLevel,
-} from '../enums/enums';
+} from '../enums';
 
 import {
   IsString,
@@ -78,7 +79,7 @@ import {
   IsIP,
   Length,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class PaginationParams {
   @IsOptional()
@@ -131,20 +132,20 @@ export class RegisterRequest {
   email: string;
 
   @IsString()
-  @MinLength(12)
+  // @MinLength(12)
   @MaxLength(100)
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{12,}$/,
-    {
-      message:
-        'Password must contain at least one uppercase, one lowercase, one number, and one special character',
-    },
-  )
+  // @Matches(
+  //   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{12,}$/,
+  //   {
+  //     message:
+  //       'Password must contain at least one uppercase, one lowercase, one number, and one special character',
+  //   },
+  // )
   password: string;
 
-  @IsString()
-  @MinLength(12)
-  confirmPassword: string;
+  // @IsString()
+  // @MinLength(12)
+  // confirmPassword: string;
 
   // Password confirmation is validated at service/controller level
   // Remove the hacky ValidateIf
@@ -156,7 +157,8 @@ export class RegisterRequest {
   @IsString()
   @MinLength(2)
   @MaxLength(2)
-  countryCode: string;
+  @IsOptional()
+  countryCode?: string;
 
   @IsOptional()
   @IsString()
@@ -181,11 +183,13 @@ export class RegisterRequest {
   isYemeniProfessional?: boolean;
 
   @IsBoolean()
+  @IsOptional()
   @IsIn([true], { message: 'You must accept the terms' })
-  acceptedTerms: boolean;
+  acceptedTerms?: boolean;
 
   @IsBoolean()
-  dataLocalizationConsent: boolean;
+  @IsOptional()
+  dataLocalizationConsent?: boolean;
 
   @IsOptional()
   @IsString()
@@ -194,12 +198,17 @@ export class RegisterRequest {
   @IsOptional()
   @IsEnum(ReportSource)
   registrationMethod?: ReportSource = ReportSource.WEB;
+
+  @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => value === 'true' || value === true)
+  rememberMe?: boolean;
 }
 
 export class LoginRequest {
   @IsString()
   @MinLength(3)
-  identifier: string; // email or username
+  email: string; // email or username
 
   @IsString()
   password: string;
@@ -2918,7 +2927,112 @@ export class ListFilesParams extends PaginationParams {
 // NOTIFICATION DTOs
 // ============================================================================
 
+export enum WebhookMethod {
+  GET = 'GET',
+  POST = 'POST',
+  PUT = 'PUT',
+  PATCH = 'PATCH',
+  DELETE = 'DELETE',
+}
+
+export class WebhookHeader {
+  @IsString()
+  key: string;
+
+  @IsString()
+  value: string;
+}
+
+export class WebhookRetryConfig {
+  @IsNumber()
+  @Min(0)
+  @Max(10)
+  maxAttempts: number = 3;
+
+  @IsNumber()
+  @Min(100)
+  @Max(300000)
+  backoffMs: number = 1000;
+
+  @IsIn(['constant', 'exponential'])
+  backoffStrategy: 'constant' | 'exponential' = 'exponential';
+}
+
+export class SendWebhookRequest {
+  @IsUrl({
+    protocols: ['http', 'https'],
+    require_protocol: true,
+    require_tld: process.env.NODE_ENV === 'production', // enforce TLD in production
+  })
+  url: string;
+
+  @IsIn(['POST', 'PUT', 'PATCH', 'GET', 'DELETE'])
+  @IsOptional()
+  method: WebhookMethod = WebhookMethod.POST;
+
+  @IsObject()
+  @IsOptional()
+  payload?: Record<string, any>;
+
+  @ValidateNested({ each: true })
+  @Type(() => WebhookHeader)
+  @IsOptional()
+  headers?: WebhookHeader[];
+
+  @IsString()
+  @IsOptional()
+  secret?: string; // for HMAC signature
+
+  @IsString()
+  @IsOptional()
+  idempotencyKey?: string; // to prevent duplicate deliveries
+
+  @ValidateNested()
+  @Type(() => WebhookRetryConfig)
+  @IsOptional()
+  retryConfig?: WebhookRetryConfig;
+
+  @IsNumber()
+  @Min(1000)
+  @Max(30000)
+  @IsOptional()
+  timeoutMs?: number = 10000; // default 10 seconds
+
+  // Metadata for tracking
+  @IsString()
+  @IsOptional()
+  eventType?: string; // e.g., 'report.created'
+
+  @IsString()
+  @IsOptional()
+  sourceId?: string; // e.g., webhook ID or job ID
+
+  @IsObject()
+  @IsOptional()
+  metadata?: Record<string, any>;
+}
+
+export class WebhookResponse {
+  success: boolean;
+  statusCode?: number;
+  responseBody?: string;
+  durationMs: number;
+  attempt: number;
+  error?: string;
+}
+
+export class WebhookDeliveryResult {
+  webhookId?: string;
+  request: SendWebhookRequest;
+  responses: WebhookResponse[];
+  finalSuccess: boolean;
+  completedAt: Date;
+}
+
 export class SendEmailRequest {
+  @IsString()
+  userId: string;
+
   @IsEmail()
   to: string;
 
@@ -2956,6 +3070,10 @@ export class SendEmailRequest {
 }
 
 export class SendSmsRequest {
+  @IsString()
+  @MaxLength(1600)
+  userId: string;
+
   @IsPhoneNumber('YE')
   to: string;
 
@@ -2979,6 +3097,9 @@ export class SendPushRequest {
   @IsString()
   @MaxLength(500)
   body: string;
+  @IsString()
+  @MaxLength(500)
+  token: string;
 
   @IsOptional()
   @IsObject()
@@ -3033,9 +3154,13 @@ export class ListNotificationsParams extends PaginationParams {
   channels?: NotificationChannel[];
 
   @IsOptional()
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
   @IsArray()
-  @IsEnum(JobStatus, { each: true }) // maybe NotificationStatus?
-  status?: string[];
+  @IsEnum(NotificationStatus, {
+    each: true,
+    message: 'status must be a valid NotificationStatus value',
+  })
+  status?: NotificationStatus[];
 
   @IsOptional()
   @IsDateString()
@@ -4129,7 +4254,16 @@ export class UpdateKeyReferenceRequest {
 // ============================================================================
 // NOTIFICATION TEMPLATE MANAGEMENT DTOs
 // ============================================================================
+export class BulkMarkReadRequest {
+  @IsArray()
+  @IsUUID(undefined, { each: true })
+  @IsOptional()
+  notificationIds: string[];
+}
 
+export class UnreadCountResponse {
+  unreadCount: number;
+}
 export class CreateNotificationTemplateRequest {
   @IsString()
   @MinLength(3)

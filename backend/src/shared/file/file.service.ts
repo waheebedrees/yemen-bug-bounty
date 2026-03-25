@@ -25,7 +25,7 @@ import {
   ListFilesParams,
 } from '../../common/dto/dto'; // adjust path
 import { ApiResponse, FileInfo } from '../../common/interfaces/responses';
-import { FileCategory, FileScanStatus, JobType } from '../../common/enums/enum';
+import { FileCategory, FileScanStatus, JobType } from '../../common/enums';
 import { FileEntity } from 'src/database/entities';
 import { JobService } from 'src/shared/job/job.service';
 

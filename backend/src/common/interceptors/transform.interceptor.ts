@@ -8,8 +8,6 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export interface Response<T> {
-  success: boolean;
-  data: T;
   timestamp: string;
   path: string;
 }
@@ -27,8 +25,7 @@ export class TransformInterceptor<T> implements NestInterceptor<
 
     return next.handle().pipe(
       map((data) => ({
-        success: true,
-        data,
+        ...data,
         timestamp: new Date().toISOString(),
         path: request.url,
       })),

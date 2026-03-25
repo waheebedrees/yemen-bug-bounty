@@ -33,7 +33,7 @@ import { User } from '../user/user.entity';
  */
 @Entity('notification_templates')
 // @Index(['templateKey'], { unique: true })
-export class NotificationTemplate extends BaseEntityExtended {
+export class NotificationTemplateEntity extends BaseEntityExtended {
   /** Unique template key (e.g., 'WELCOME_EMAIL'). */
   @Column({ unique: true, length: 100 })
   templateKey: string;

@@ -36,7 +36,7 @@ interface AuthStore {
   initialize: () => Promise<void>;
 
   // Auth actions
-  login: (userEmail: string, password: string, rememberMe: boolean) => Promise<{ success: boolean; requiresMfa?: boolean }>;
+  login: (identifier: string, password: string, rememberMe: boolean) => Promise<{ success: boolean; requiresMfa?: boolean }>;
   verifyMfaLogin: (code: string) => Promise<boolean>;
   register: (data: RegisterCredentials) => Promise<void>;
   logout: (user: User) => Promise<void>;
@@ -116,7 +116,7 @@ export const useAuthStore = create<AuthStore>()(
       login: async (userEmail: string, password: string, rememberMe: boolean) => {
         set({ isLoading: true, error: null });
         try {
-          const response = await api.login({ userEmail, password, rememberMe });
+          const response = await api.login({ identifier:userEmail, password, rememberMe });
 
           if (response.requiresMfa) {
             set({

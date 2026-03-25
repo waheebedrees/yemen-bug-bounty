@@ -183,10 +183,10 @@ export { BaseEntityExtended } from './base.entity';
 export { User } from './user/user.entity';
 export { UserSession } from './user/user-session.entity';
 export { SessionActivity } from './user/session-activity.entity';
+export { UserMfaMethod } from './user/user-mfa-method.entity';
 export { UserRole } from './user/user-role.entity';
 export { UserPermission } from './user/user-permission.entity';
 export { UserNotificationSettings } from './user/user-notification-settings.entity';
-
 // Institution domain
 export { Institution } from './institution/institution.entity';
 export { InstitutionMemberEntity } from './institution/institution-member.entity';
@@ -235,9 +235,9 @@ export { SchemaMigration } from './system/schema-migration.entity';
 export { SchemaVersion } from './system/schema-version.entity';
 
 // Notification domain
-export { NotificationTemplate } from './notification/notification-template.entity';
-export { NotificationMessage } from './notification/notification-message.entity';
-export { Notification } from './notification/notification.entity';
+export { NotificationTemplateEntity } from './notification/notification-template.entity';
+export { NotificationMessageEntity } from './notification/notification-message.entity';
+export { NotificationEntity } from './notification/notification.entity';
 
 // File domain
 export { FileEntity } from './file/file.entity';
@@ -260,7 +260,7 @@ export { Webhook } from './integration/webhook.entity';
 export { WebhookDelivery } from './integration/webhook-delivery.entity';
 export { ApiKey } from './integration/api-key.entity';
 export { OAuthClient } from './integration/oauth-client.entity';
-
+export { EncryptionTransformer } from '../transformers/encryption.transformer';
 // Gamification domain
 export { BadgeDefinition } from './gamification/badge-definition.entity';
 export { UserBadge } from './gamification/user-badge.entity';
@@ -272,13 +272,19 @@ export { LevelConfig } from './gamification/level-config.entity';
 export { NationalIdVerification } from './verification/national-id-verification.entity';
 export { PhoneVerification } from './verification/phone-verification.entity';
 export { PasswordResetToken } from './user/PasswordResetToken';
+export { RoleAllowedScope } from './system/role-allowed-scope';
+export { UserToken } from './user/user-token.entity';
+export { UserBackupCode } from './user/user-backup-code.entity';
+export { ReportAttachment } from './report/report-attachments.entity';
 
 // ============================================================================
 // Convenience array of all entity classes (for TypeORM)
 // ============================================================================
+import { UserMfaMethod } from './user/user-mfa-method.entity';
 
 import { BaseEntityExtended } from './base.entity';
 import { User } from './user/user.entity';
+import { RoleAllowedScope } from './system/role-allowed-scope';
 import { UserToken } from './user/user-token.entity';
 import { UserWebAuthnCredential } from './user/user-webauthn-credential.entity';
 import { UserSession } from './user/user-session.entity';
@@ -319,9 +325,9 @@ import { BackupSchedule } from './system/backup-schedule.entity';
 import { BackupRecord } from './system/backup-record.entity';
 import { SchemaMigration } from './system/schema-migration.entity';
 import { SchemaVersion } from './system/schema-version.entity';
-import { NotificationTemplate } from './notification/notification-template.entity';
-import { NotificationMessage } from './notification/notification-message.entity';
-import { Notification } from './notification/notification.entity';
+import { NotificationTemplateEntity } from './notification/notification-template.entity';
+import { NotificationMessageEntity } from './notification/notification-message.entity';
+import { NotificationEntity } from './notification/notification.entity';
 import { FileEntity } from './file/file.entity';
 import { Job } from './job/job.entity';
 import { SupportTicket } from './support/support-ticket.entity';
@@ -342,8 +348,14 @@ import { LevelConfig } from './gamification/level-config.entity';
 import { NationalIdVerification } from './verification/national-id-verification.entity';
 import { PhoneVerification } from './verification/phone-verification.entity';
 import { PasswordResetToken } from './user/PasswordResetToken';
+import { EncryptionTransformer } from '../transformers/encryption.transformer';
+import { UserBackupCode } from './user/user-backup-code.entity';
+import { ReportAttachment } from './report/report-attachments.entity';
 
 export const entityClasses = [
+  UserMfaMethod,
+  UserBackupCode,
+  UserToken,
   PasswordResetToken,
   BaseEntityExtended,
   User,
@@ -352,10 +364,12 @@ export const entityClasses = [
   UserSession,
   SessionActivity,
   UserRole,
+  RoleAllowedScope,
   UserPermission,
   UserNotificationSettings,
   Institution,
   InstitutionMemberEntity,
+  ReportAttachment,
   Group,
   BountyProgram,
   VulnerabilityReport,
@@ -387,9 +401,9 @@ export const entityClasses = [
   BackupRecord,
   SchemaMigration,
   SchemaVersion,
-  NotificationTemplate,
-  NotificationMessage,
-  Notification,
+  NotificationTemplateEntity,
+  NotificationMessageEntity,
+  NotificationEntity,
   FileEntity,
   Job,
   SupportTicket,

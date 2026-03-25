@@ -62,6 +62,8 @@ export class ReportComment extends BaseEntityExtended {
   /** Whether the content is markdown. */
   @Column({ default: true })
   isMarkdown: boolean;
+  @Column({ default: true })
+  isSystem: boolean;
 
   /** Attachments (JSON array). */
   @Column({ type: 'jsonb', nullable: true })

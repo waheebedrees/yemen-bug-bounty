@@ -12,7 +12,7 @@ import {
   YemeniUniversity,
   YemeniHoliday,
 } from 'src/database/entities';
-import { AccountStatus, SecurityLevel } from '../../common/enums/enums';
+import { AccountStatus, SecurityLevel } from '../../common/enums';
 
 import { ScopeType } from 'src/common/enums';
 import {
@@ -23,7 +23,6 @@ import {
   BANKS_DATA,
   HOLIDAYS_DATA,
 } from './data/data';
-
 @Injectable()
 export class SeederService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SeederService.name);

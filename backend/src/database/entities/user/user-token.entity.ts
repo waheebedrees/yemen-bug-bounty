@@ -17,7 +17,7 @@ export class UserToken extends BaseEntityExtended {
   @Column({ enum: TokenType })
   type: TokenType;
 
-  @Column({ length: 64 })
+  @Column({ type: 'varchar', length: 64 })
   tokenHash: string;
 
   @Column({ type: 'timestamptz' })
@@ -25,6 +25,9 @@ export class UserToken extends BaseEntityExtended {
 
   @Column({ default: false })
   used: boolean;
+
+  @Column({ length: 32, unique: true })
+  lookupKey: string; // first 16 chars of sha256 of raw token
 
   @Column({ type: 'timestamptz', nullable: true })
   usedAt: Date;

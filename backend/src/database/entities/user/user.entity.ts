@@ -25,7 +25,6 @@ import {
   SecurityLevel,
   YemeniVerificationLevel,
 } from '../../../common/enums';
-import { EncryptedColumn } from 'src/database/transformers/encryption.transformer';
 import { UserSession } from './user-session.entity';
 import { UserRole } from './user-role.entity';
 import { UserPermission } from './user-permission.entity';
@@ -35,29 +34,32 @@ import { VulnerabilityReport } from '../report/vulnerability-report.entity';
 import * as bcrypt from 'bcrypt';
 import { Exclude } from 'class-transformer';
 import { UserWebAuthnCredential } from './user-webauthn-credential.entity';
+import { UserMfaMethod } from './user-mfa-method.entity';
+import { UserBackupCode } from './user-backup-code.entity';
+import { EncryptedColumn } from 'src/common/decorators/encrypted-column.decorator';
 
 /**
  * Platform users – researchers, institution staff, admins, etc.
  * Contains both standard and Yemeni-specific fields.
  */
 @Entity('users')
-@Index(['username'], { unique: true })
 @Index(['email'], { unique: true })
 @Index(['accountStatus'])
 @Index(['yemeniVerificationLevel'])
 @Index(['lastLoginAt'])
 export class User extends BaseEntityExtended {
   /** Unique username (alphanumeric, max 50 chars). */
-  @Column({ type: 'varchar', unique: true, length: 50 })
+  @Column({ type: 'varchar', length: 50 })
   username: string;
 
-  /** Encrypted email address. Use emailHash for lookups. */
-  @EncryptedColumn()
+  @Column({ unique: true, length: 255 })
   email: string;
 
+  // @Column({ unique: true, length: 255 })
+  // email: string;
   /** SHA‑256 hash of the lowercase email – for fast unique lookups. */
-  @Column({ type: 'varchar', unique: true, length: 64 })
-  emailHash?: string;
+  @Column({ type: 'varchar', unique: true, length: 255 })
+  emailHash: string;
 
   /** Bcrypt hash of the user's password. */
   @Column({ type: 'varchar', length: 255 })
@@ -87,30 +89,27 @@ export class User extends BaseEntityExtended {
   @Column({ type: 'timestamptz', nullable: true })
   emailVerifiedAt: Date;
 
+  @Column({ default: false })
+  webauthnEnabled: boolean;
+
   /** Whether multi-factor authentication is enabled. */
   @Column({ default: false })
   mfaEnabled: boolean;
 
   /** Whether WebAuthn (passkey) is enabled for this user */
-  @Column({ default: false })
-  webauthnEnabled: boolean;
 
   /** Type of MFA (e.g., 'TOTP', 'SMS', 'WEBAUTHN'). */
-  @Column({
-    type: 'varchar',
-    length: 20,
-    nullable: true,
-    enum: ['totp', 'sms', 'email', 'webauthn'],
-  })
-  mfaType: string | null;
+  // @Column({
+  //   type: 'varchar',
+  //   length: 20,
+  //   nullable: true,
+  //   enum: ['totp', 'sms', 'email', 'webauthn'],
+  // })
+  // mfaType: string | null;
 
   /** Hashed MFA secret (for TOTP) – hash only. */
-  @Column({ type: 'varchar', nullable: true, length: 64 })
-  mfaSecretHash: string | null;
-
-  /** Hashed backup codes (for account recovery). */
-  @Column('simple-array', { nullable: true })
-  mfaBackupCodesHash: string[] | null;
+  // @Column({ type: 'varchar', nullable: true, length: 64 })
+  // mfaSecretHash: string | null;
 
   /** Current Yemeni verification level. */
   @Column({
@@ -133,7 +132,7 @@ export class User extends BaseEntityExtended {
   yemeniVerifiedBy: string;
 
   /** Hashed full name (PII protection). */
-  @Column({ nullable: true, length: 255 })
+  @EncryptedColumn({ nullable: true })
   fullNameHash: string;
 
   /** Hashed date of birth. */
@@ -190,7 +189,7 @@ export class User extends BaseEntityExtended {
 
   /** URL to profile image (public CDN). */
   @Column({ type: 'varchar', nullable: true, length: 500 })
-  profileImageUrl: string;
+  profileImageUrl: string | null;
 
   /** Biography (English). */
   @Column({ type: 'text', nullable: true })
@@ -415,6 +414,11 @@ export class User extends BaseEntityExtended {
   })
   webauthnCredentials: UserWebAuthnCredential[];
 
+  @OneToMany(() => UserMfaMethod, (m) => m.user)
+  mfaMethods: UserMfaMethod[];
+
+  @OneToMany(() => UserBackupCode, (b) => b.user)
+  backupCodes: UserBackupCode[];
   @BeforeInsert()
   @BeforeUpdate()
   async hashPassword(): Promise<void> {
