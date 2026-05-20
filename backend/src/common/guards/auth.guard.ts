@@ -94,7 +94,7 @@ export class AuthGuard implements CanActivate {
   }
 
   private clearCookies(response: any) {
-    response.clearCookie('session_token', { path: '/' });
-    response.clearCookie('csrf_token', { path: '/' });
+    // response.clearCookie('session_token', { path: '/' });
+    // response.clearCookie('csrf_token', { path: '/' });
   }
 }

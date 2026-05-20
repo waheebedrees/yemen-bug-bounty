@@ -1123,7 +1123,10 @@ export interface IInstitutionService {
    * - Requires that the user is a member of the institution or an admin.
    * - Return detailed data including member list (if permitted).
    */
-  getInstitutionDetail(id: string, userId: string): Promise<ApiResponse<InstitutionDetail>>;
+  getInstitutionDetail(
+    id: string,
+    userId: string,
+  ): Promise<ApiResponse<InstitutionDetail>>;
 
   /**
    * Update institution details.

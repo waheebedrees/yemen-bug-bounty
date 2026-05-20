@@ -3,6 +3,24 @@
 // ============================================================================
 // All enums used across the schema, with JSDoc descriptions.
 
+export enum DeviceType {
+  WEB = 'web',
+  MOBILE_IOS = 'mobile_ios',
+  MOBILE_ANDROID = 'mobile_android',
+  DESKTOP_WINDOWS = 'desktop_windows',
+  DESKTOP_MAC = 'desktop_mac',
+  DESKTOP_LINUX = 'desktop_linux',
+  API = 'api',
+  OTHER = 'other',
+}
+
+export enum DeviceStatus {
+  ACTIVE = 'active',
+  SUSPENDED = 'suspended',
+  BLOCKED = 'blocked',
+  REVOKED = 'revoked',
+}
+
 /** Account lifecycle status. */
 export enum AccountStatus {
   PENDING_VERIFICATION = 'PENDING_VERIFICATION',

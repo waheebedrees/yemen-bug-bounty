@@ -29,14 +29,24 @@ export class ResourcePermissionService {
     scopeId: string = GLOBAL_SCOPE_SENTINEL,
   ): Promise<boolean> {
     // First, check if the user has the "any" permission
-    const anyResult = await this.authService.authorize(userId, anyPermission, scope, scopeId);
+    const anyResult = await this.authService.authorize(
+      userId,
+      anyPermission,
+      scope,
+      scopeId,
+    );
     if (anyResult.allowed) {
       return true;
     }
 
     // If not, check if the user is the resource owner and has the "own" permission
     if (userId === resourceOwnerId) {
-      const ownResult = await this.authService.authorize(userId, ownPermission, scope, scopeId);
+      const ownResult = await this.authService.authorize(
+        userId,
+        ownPermission,
+        scope,
+        scopeId,
+      );
       if (ownResult.allowed) {
         return true;
       }

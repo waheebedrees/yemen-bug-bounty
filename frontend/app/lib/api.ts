@@ -128,7 +128,7 @@ class ApiClient {
   }
 
   async getCurrentUser(): Promise<User> {
-    const response = await this.client.get<{ user: User }>('/api/auth/me');
+    const response = await this.client.get<{ user: User }>('/api/users/me');
     return response.data.user;
   }
 

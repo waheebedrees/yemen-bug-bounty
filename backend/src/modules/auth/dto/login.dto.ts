@@ -11,7 +11,7 @@ import { Transform } from 'class-transformer';
 export class LoginDto {
   @ApiProperty({ description: 'Username or email' })
   @IsString()
-  userEmail: string;
+  identifier: string;
 
   @IsString()
   @MaxLength(100)

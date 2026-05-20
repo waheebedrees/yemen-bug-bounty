@@ -34,8 +34,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
         exception instanceof Error ? exception.stack : '',
       );
     } else if (status === 401 || status === 403) {
-      response.clearCookie('session_token');
-      response.clearCookie('csrf_token');
+      // response.clearCookie('session_token');
+      // response.clearCookie('csrf_token');
 
       this.logger.warn(
         `${request.method} ${request.url} ${status} - ${JSON.stringify(message)}`,

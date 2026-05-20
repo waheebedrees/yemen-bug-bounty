@@ -31,3 +31,9 @@ export class Group extends BaseEntityExtended {
   @JoinColumn({ name: 'institutionId' })
   institution: Institution;
 }
+
+
+
+
+
+

@@ -55,16 +55,22 @@ export class AuthorizationService implements IAuthorizationService {
   // Core Permission Checks
   // --------------------------------------------------------------------------
 
-async checkPermission(
-  userId: string,
-  permissionCode: string,
-  scopeType: ScopeType,
-  scopeId: string,
-  options?: { includeExpired?: boolean; ignoreCache?: boolean },
-): Promise<boolean> {
-  const result = await this.authorize(userId, permissionCode, scopeType, scopeId, options);
-  return result.allowed;
-}
+  async checkPermission(
+    userId: string,
+    permissionCode: string,
+    scopeType: ScopeType,
+    scopeId: string,
+    options?: { includeExpired?: boolean; ignoreCache?: boolean },
+  ): Promise<boolean> {
+    const result = await this.authorize(
+      userId,
+      permissionCode,
+      scopeType,
+      scopeId,
+      options,
+    );
+    return result.allowed;
+  }
 
   async authorize(
     userIdOrContext: string | AuthorizationContextDto,
@@ -328,8 +334,6 @@ async checkPermission(
 
     return Array.from(permMap.values());
   }
-
-  
 
   async getUserRoles(
     userId: string,

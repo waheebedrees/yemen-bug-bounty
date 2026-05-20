@@ -49,3 +49,6 @@ export class Conversation extends BaseEntityExtended {
   @JoinColumn({ name: 'participant2Id' })
   participant2: User;
 }
+
+
+

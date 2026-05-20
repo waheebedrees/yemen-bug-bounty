@@ -531,7 +531,7 @@ export const ROLE_PERMISSIONS_MAP: Record<string, string[]> = {
     'report:update',
     'report:triage',
     'report:assign',
-    
+
     'institution:any',
     'institution:read:any',
     'institution:read:own',
@@ -1072,57 +1072,59 @@ export async function seedRolesAndPermissions(dataSource: DataSource) {
     }
   }
 
-
-  const adminEmail = 'admin@yemen-bug-bounty.ye'
+  const adminEmail = 'admin@yemen-bug-bounty.ye';
   let adminUser = await userRepo.findOne({ where: { email: adminEmail } });
   const hashedPassword = await bcrypt.hash('admin', 10);
 
-     if (!adminUser) {
-     const admin = userRepo.create({
-        username: 'admin',
-        email: 'admin@yemen-bug-bounty.ye',
-        passwordHash: hashedPassword,
-        passwordVersion: 1,
-        emailHash:"",
-        passwordChangedAt: new Date(),
-        passwordExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
-        phoneNumberHash: 'encrypted_phone', // Placeholder
-        phoneVerified: true,
-        accountStatus: AccountStatus.ACTIVE,
-        securityLevel: SecurityLevel.CRITICAL,
-        acceptedYemeniTerms: true,
-        yemeniTermsVersion: 1,
-        yemeniTermsAcceptedAt: new Date(),
-        reputationScore: 1000,
-      });
-      const savedAdmin = await userRepo.save(admin);
+  if (!adminUser) {
+    const admin = userRepo.create({
+      username: 'admin',
+      email: 'admin@yemen-bug-bounty.ye',
+      passwordHash: hashedPassword,
+      passwordVersion: 1,
+      emailHash: '',
+      passwordChangedAt: new Date(),
+      passwordExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+      phoneNumberHash: 'encrypted_phone', // Placeholder
+      phoneVerified: true,
+      accountStatus: AccountStatus.ACTIVE,
+      securityLevel: SecurityLevel.CRITICAL,
+      acceptedYemeniTerms: true,
+      yemeniTermsVersion: 1,
+      yemeniTermsAcceptedAt: new Date(),
+      reputationScore: 1000,
+    });
+    const savedAdmin = await userRepo.save(admin);
 
-      console.debug('Created admin user');
-    } else {
+    console.debug('Created admin user');
+  } else {
     console.debug('Admin user already exists');
-    }
+  }
 
+  const platformAdminRole = await roleRepo.findOne({
+    where: { roleCode: 'PLATFORM_ADMIN' },
+  });
 
+  const complianceOfficerRole = await roleRepo.findOne({
+    where: { roleCode: 'COMPLIANCE_OFFICER' },
+  });
+  const yemeniAuditorRole = await roleRepo.findOne({
+    where: { roleCode: 'YEMENI_AUDITOR' },
+  });
+  const yemeniComplianceManagerRole = await roleRepo.findOne({
+    where: { roleCode: 'YEMENI_COMPLIANCE_MANAGER' },
+  });
 
+  if (platformAdminRole && adminUser) {
+    await userRoleRepo.save({
+      userId: adminUser.id,
+      roleId: platformAdminRole.id,
+      scopeType: ScopeType.GLOBAL,
 
-   const platformAdminRole = await roleRepo.findOne({ where: { roleCode: 'PLATFORM_ADMIN' } });
-
-    const complianceOfficerRole = await roleRepo.findOne({ where: { roleCode: 'COMPLIANCE_OFFICER' } });
-    const yemeniAuditorRole = await roleRepo.findOne({ where: { roleCode: 'YEMENI_AUDITOR' } });
-    const yemeniComplianceManagerRole = await roleRepo.findOne({ where: { roleCode: 'YEMENI_COMPLIANCE_MANAGER' } });
-
-    if(platformAdminRole&& adminUser){
-
-      await userRoleRepo.save({
-           userId: adminUser.id,
-           roleId: platformAdminRole.id,
-           scopeType: ScopeType.GLOBAL,
-        
-           isActive: true,
-         });
-         console.debug('Assigned PLATFORM_ADMIN role to admin user');
-       
-    }
+      isActive: true,
+    });
+    console.debug('Assigned PLATFORM_ADMIN role to admin user');
+  }
   console.log('Seeding completed.');
 }
 

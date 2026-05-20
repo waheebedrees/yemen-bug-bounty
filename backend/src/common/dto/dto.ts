@@ -208,7 +208,7 @@ export class RegisterRequest {
 export class LoginRequest {
   @IsString()
   @MinLength(3)
-  email: string; // email or username
+  identifier: string; // email or username
 
   @IsString()
   password: string;

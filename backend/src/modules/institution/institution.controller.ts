@@ -27,7 +27,7 @@ export class InstitutionController {
   @Post()
   // @RequirePermission(PermissionCode.INSTITUTION_CREATE)
   async create(@Body() data: CreateInstitutionRequest, @Req() req: any) {
-    return this.institutionService.createInstitution( req.user.id, data);
+    return this.institutionService.createInstitution(req.user.id, data);
   }
 
   @Get(':id')
@@ -35,5 +35,4 @@ export class InstitutionController {
   async getOne(@Param('id') id: string) {
     return this.institutionService.getInstitution(id);
   }
-
 }

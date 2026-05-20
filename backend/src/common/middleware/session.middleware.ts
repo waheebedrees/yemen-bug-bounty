@@ -37,9 +37,9 @@ export class SessionMiddleware implements NestMiddleware {
         }
       } catch (error) {
         // Clear invalid cookies
-        res.clearCookie('session_token');
-        res.clearCookie('csrf_token');
-        this.logger.warn(`Invalid session: ${error.message}`);
+        // res.clearCookie('session_token');
+        // res.clearCookie('csrf_token');
+        // this.logger.warn(`Invalid session: ${error.message}`);
       }
     }
 

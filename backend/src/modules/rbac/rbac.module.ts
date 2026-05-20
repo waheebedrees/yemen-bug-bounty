@@ -50,7 +50,7 @@ import { ResourcePermissionService } from './services/resource-permission.servic
     RolePermissionService,
     RoleAllowedScopeService,
     UserRoleService,
-        ResourcePermissionService,
+    ResourcePermissionService,
     UserPermissionService,
     AuthorizationService,
     ProgramAccessService,
@@ -72,7 +72,7 @@ import { ResourcePermissionService } from './services/resource-permission.servic
     RolePermissionService,
     RoleAllowedScopeService,
     ProgramAccessService,
-    ResourcePermissionService
+    ResourcePermissionService,
   ],
 })
 export class RbacModule {}

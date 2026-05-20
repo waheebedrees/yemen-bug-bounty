@@ -37,6 +37,8 @@ import { UserWebAuthnCredential } from './user-webauthn-credential.entity';
 import { UserMfaMethod } from './user-mfa-method.entity';
 import { UserBackupCode } from './user-backup-code.entity';
 import { EncryptedColumn } from 'src/common/decorators/encrypted-column.decorator';
+import { UserSettings } from './user-settings.entity';
+import { Device } from '../device/device.entity';
 
 /**
  * Platform users – researchers, institution staff, admins, etc.
@@ -419,6 +421,13 @@ export class User extends BaseEntityExtended {
 
   @OneToMany(() => UserBackupCode, (b) => b.user)
   backupCodes: UserBackupCode[];
+
+  @OneToOne(() => UserSettings, (settings) => settings.user, { cascade: true })
+  settings: UserSettings;
+
+  @OneToMany(() => Device, (device) => device.user)
+  devices: Device[];
+
   @BeforeInsert()
   @BeforeUpdate()
   async hashPassword(): Promise<void> {

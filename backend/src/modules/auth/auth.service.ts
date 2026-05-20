@@ -141,7 +141,7 @@ export class AuthService {
     request: any,
     response: any,
   ): Promise<ApiResponse<AuthResponse>> {
-    const user = await this.userService.findByEmail(data.email);
+    const user = await this.userService.findByEmail(data.identifier);
     if (!user) throw new UnauthorizedException('Invalid credentials');
     const deviceInfo = this.deviceFingerprintService.getDeviceInfo(request);
     await this.userService.validateUser(user, deviceInfo);

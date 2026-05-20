@@ -277,6 +277,12 @@ export { UserToken } from './user/user-token.entity';
 export { UserBackupCode } from './user/user-backup-code.entity';
 export { ReportAttachment } from './report/report-attachments.entity';
 
+export { Device } from './device/device.entity';
+export { DeviceKey } from './device/device-key.entity';
+export { DeviceSession } from './device/device-session.entity';
+
+export { UserSettings } from './user/user-settings.entity';
+import { UserSettings } from './user/user-settings.entity';
 // ============================================================================
 // Convenience array of all entity classes (for TypeORM)
 // ============================================================================
@@ -351,14 +357,20 @@ import { PasswordResetToken } from './user/PasswordResetToken';
 import { EncryptionTransformer } from '../transformers/encryption.transformer';
 import { UserBackupCode } from './user/user-backup-code.entity';
 import { ReportAttachment } from './report/report-attachments.entity';
-
+import { Device } from './device/device.entity';
+import { DeviceKey } from './device/device-key.entity';
+import { DeviceSession } from './device/device-session.entity';
 export const entityClasses = [
+  Device,
+  DeviceKey,
+  DeviceSession,
   UserMfaMethod,
   UserBackupCode,
   UserToken,
   PasswordResetToken,
   BaseEntityExtended,
   User,
+  UserSettings,
   UserWebAuthnCredential,
   UserToken,
   UserSession,

@@ -30,6 +30,8 @@ import { RbacModule } from './modules/rbac/rbac.module';
 import { UserModule } from './modules/user/user.module';
 import { MfaModule } from './modules/auth/mfa/mfa.module';
 import { CustomCacheModule } from './shared/custom-cache/custom-cache.module';
+import { MessagingModule } from './shared/messaging/messaging.module';
+import { DeviceModule } from './shared/device/device.module';
 
 @Module({
   imports: [
@@ -123,6 +125,8 @@ import { CustomCacheModule } from './shared/custom-cache/custom-cache.module';
     PaymentModule,
     SessionModule,
     MfaModule,
+    DeviceModule,
+    MessagingModule,
   ],
 
   providers: [
