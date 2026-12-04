@@ -194,15 +194,145 @@ pnpm dev
 ## Project Structure
 
 ```text
-backend/src/
-├── common/       # Constants, guards, filters, middleware, pipes, and utilities
-├── config/       # Application configuration
-├── database/     # Migrations, seeds, and database setup
-├── shared/       # Database, cache, queues, storage, audit, and notification services
-├── modules/      # Domain modules and API features
-├── docs/         # API and compliance documentation
-├── scripts/      # Deployment and database scripts
-└── test/         # Unit and end-to-end tests
+yemen-bug-bounty/
+├── .gitignore
+├── LICENSE
+├── README.md
+├── docker-compose.yml
+├── markdown.md
+├── backend/
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── eslint.config.mjs
+│   ├── nest-cli.json
+│   ├── package.json
+│   ├── pnpm-lock.yaml
+│   ├── pnpm-workspace.yaml
+│   ├── seed.sh
+│   ├── tsconfig.build.json
+│   ├── tsconfig.json
+│   ├── src/
+│   │   ├── main.ts
+│   │   ├── app.module.ts
+│   │   ├── common/
+│   │   │   ├── constants/
+│   │   │   ├── decorators/
+│   │   │   ├── dto/
+│   │   │   ├── enums/
+│   │   │   ├── filters/
+│   │   │   ├── guards/
+│   │   │   ├── interceptors/
+│   │   │   ├── interfaces/
+│   │   │   ├── logger/
+│   │   │   ├── mappers/
+│   │   │   ├── middleware/
+│   │   │   ├── request-logger/
+│   │   │   ├── transformers/
+│   │   │   ├── utils/
+│   │   │   └── validators/
+│   │   ├── config/
+│   │   ├── database/
+│   │   │   ├── config/
+│   │   │   ├── entities/
+│   │   │   ├── migrations/
+│   │   │   ├── scripts/
+│   │   │   ├── seeders/
+│   │   │   ├── transformers/
+│   │   │   ├── data-source.ts
+│   │   │   ├── database.module.ts
+│   │   │   ├── new-init.sql
+│   │   │   └── setupDatabase.ts
+│   │   ├── modules/
+│   │   │   ├── auth/
+│   │   │   ├── authorization/
+│   │   │   ├── bounty/
+│   │   │   ├── institution/
+│   │   │   ├── payment/
+│   │   │   ├── program/
+│   │   │   ├── rbac/
+│   │   │   ├── report/
+│   │   │   ├── session/
+│   │   │   ├── user/
+│   │   │   └── verification/
+│   │   ├── security/
+│   │   │   └── crypto/
+│   │   ├── shared/
+│   │   │   ├── audit/
+│   │   │   ├── custom-cache/
+│   │   │   ├── device/
+│   │   │   ├── file/
+│   │   │   ├── job/
+│   │   │   ├── messaging/
+│   │   │   ├── notification/
+│   │   │   └── system/
+│   │   └── types/
+│   └── test/
+│       ├── app.e2e-spec.ts
+│       └── jest-e2e.json
+└── frontend/
+    ├── .dockerignore
+    ├── .gitignore
+    ├── Dockerfile
+    ├── README.md
+    ├── components.json
+    ├── eslint.config.mjs
+    ├── next-env.d.ts
+    ├── next.config.ts
+    ├── package.json
+    ├── pnpm-lock.yaml
+    ├── pnpm-workspace.yaml
+    ├── postcss.config.mjs
+    ├── proxy.ts
+    ├── tailwind.config.ts
+    ├── tsconfig.json
+    ├── app/
+    │   ├── (auth)/
+    │   │   ├── auth/
+    │   │   └── layout.tsx
+    │   ├── (dashboard)/
+    │   │   ├── dashboard/
+    │   │   ├── profile/
+    │   │   └── layout.tsx
+    │   ├── (main)/
+    │   │   ├── features/
+    │   │   ├── layout.tsx
+    │   │   └── page.tsx
+    │   ├── components/
+    │   │   ├── ui/
+    │   │   ├── Card.tsx
+    │   │   ├── Footer.tsx
+    │   │   ├── Hero.tsx
+    │   │   ├── Navbar.tsx
+    │   │   ├── MfaSetup.tsx
+    │   │   ├── Notifications.tsx
+    │   │   ├── ProtectedRoute.tsx
+    │   │   ├── RoleGuard.tsx
+    │   │   ├── ThemeProvider.tsx
+    │   │   └── ThemeToggle.tsx
+    │   ├── context/
+    │   ├── hooks/
+    │   ├── lib/
+    │   │   ├── api.ts
+    │   │   ├── constants.ts
+    │   │   ├── roleUtils.ts
+    │   │   ├── types.ts
+    │   │   └── utils.ts
+    │   ├── store/
+    │   │   ├── authStore.ts
+    │   │   ├── notificationStore.ts
+    │   │   └── themeStore.ts
+    │   ├── style/
+    │   ├── types/
+    │   ├── layout.tsx
+    │   └── providers.tsx
+    └── public/
+        ├── locales/
+        ├── file.svg
+        ├── globe.svg
+        ├── logo.svg
+        ├── next.svg
+        ├── vercel.svg
+        └── window.svg
 ```
 
 ## Available Scripts
